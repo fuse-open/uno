@@ -48,6 +48,11 @@ Unreleased
 - Use the shared C++ standard library (`STL=c++_shared`)
 - Draw the app edge-to-edge, as Android 15 and later require, instead of insetting the window by the system bars
 - Require Android platform 21 in the native build (`ndk.platformVersion`) and CMake 3.22
+- Make `arm64` the default for release builds as well; add `armeabi-v7a` to `Android.Architectures.Release` for 32-bit devices
+- Upgrade to Gradle 8.2 and JDK17 (#516, #518)
+- Upgrade SDKs (target 34), Gradle plugin and Kotlin (#525)
+- Export only the JNI entry point from native libraries, which removes the dynamic symbol tables (`Android.ExportAllSymbols` opts out)
+- Add `Android.Minify` and `Android.ShrinkResources` project properties for enabling R8 in release builds
 
 ### iOS
 - ~~Make iOS 11 the default deployment target (#476)~~
