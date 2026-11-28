@@ -2,9 +2,14 @@
   <Import Project="..\..\GlobalAssemblyInfo.props" />
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Uno.Compiler.Core</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Same version as fuse-preview, which loads uno in-process. -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="2.1.11" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\api\Uno.Compiler.API.csproj" />
