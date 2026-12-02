@@ -38,6 +38,7 @@
     "HttpMessageCache.uno:source",
     "HttpMessageHandler.uno:source",
     "HttpMessageHandlerRequest.uno:source",
+    "HttpObserver.uno:source",
     "HttpRequestState.uno:source",
     "HttpResponseType.uno:source",
     "HttpStatusReasonPhrase.uno:source",
