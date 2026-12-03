@@ -19,6 +19,9 @@ namespace Uno.Net.Http
 
         byte[] _optionalPayloadCache = null;
 
+        // The headers set, as name, value..., kept in preview builds for HttpObserver.
+        List<string> _observedHeaders;
+
         internal HttpMessageHandlerRequest(HttpMessageHandler handler, string method, string url, IDispatcher dispatcher)
         {
             if (handler == null) throw new ArgumentNullException("handler");
@@ -214,8 +217,71 @@ namespace Uno.Net.Http
             return (int)State >= (int)HttpRequestState.Done;
         }
 
+        void ObserveSent(byte[] body)
+        {
+            var observer = HttpObserver.Current;
+            if (observer == null)
+                return;
+            try
+            {
+                observer.Sent(this, _observedHeaders != null ? _observedHeaders.ToArray() : new string[0], body);
+            }
+            catch (Exception e)
+            {
+                Uno.Diagnostics.Log.Error("HttpObserver: " + e.Message);
+            }
+        }
+
+        // Queued before the owner's handler, which may dispose of the request.
+        void ObserveEnded(HttpRequestState state, string error)
+        {
+            if (HttpObserver.Current != null)
+                _dispatcher.Invoke(new ObserveEnd(this, state, error).Run);
+        }
+
+        sealed class ObserveEnd
+        {
+            readonly HttpMessageHandlerRequest _request;
+            readonly HttpRequestState _state;
+            readonly string _error;
+
+            public ObserveEnd(HttpMessageHandlerRequest request, HttpRequestState state, string error)
+            {
+                _request = request;
+                _state = state;
+                _error = error;
+            }
+
+            public void Run()
+            {
+                var observer = HttpObserver.Current;
+                if (observer == null || _request._httpRequest == null)
+                    return;
+                // The observer reads the request in its final state; the state is put back after,
+                // as the owner's handler, which runs next, does nothing for a request already
+                // complete. Both run on the dispatcher, one after the other.
+                var previous = _request._state;
+                try
+                {
+                    _request._state = _state;
+                    observer.Ended(_request, _state, _error);
+                }
+                catch (Exception e)
+                {
+                    Uno.Diagnostics.Log.Error("HttpObserver: " + e.Message);
+                }
+                finally
+                {
+                    _request._state = previous;
+                }
+            }
+        }
+
         internal void OnAborted()
         {
+            if defined(PREVIEW)
+                ObserveEnded(HttpRequestState.Aborted, null);
+
             Action<HttpMessageHandlerRequest> handler = Aborted;
             if (handler != null)
                 _dispatcher.Invoke(new DispatchClosure(HttpRequestState.Aborted, handler, this).Run);
@@ -223,6 +289,9 @@ namespace Uno.Net.Http
 
         internal void OnError(string platformspesificErrorMessage)
         {
+            if defined(PREVIEW)
+                ObserveEnded(HttpRequestState.Errored, platformspesificErrorMessage);
+
             Action<HttpMessageHandlerRequest, string> handler = Error;
             if (handler != null)
                 _dispatcher.Invoke(new DispatchClosure<string>(HttpRequestState.Errored, handler, this, platformspesificErrorMessage).Run);
@@ -230,6 +299,9 @@ namespace Uno.Net.Http
 
         internal void OnTimeout()
         {
+            if defined(PREVIEW)
+                ObserveEnded(HttpRequestState.TimedOut, null);
+
             Action<HttpMessageHandlerRequest> handler = Timeout;
             if (handler != null)
                 _dispatcher.Invoke(new DispatchClosure(HttpRequestState.TimedOut, handler, this).Run);
@@ -237,6 +309,9 @@ namespace Uno.Net.Http
 
         internal void OnDone()
         {
+            if defined(PREVIEW)
+                ObserveEnded(HttpRequestState.Done, null);
+
             Action<HttpMessageHandlerRequest> handler = Done;
             if (handler != null)
                 _dispatcher.Invoke(new DispatchClosure(HttpRequestState.Done, handler, this).Run);
@@ -281,6 +356,17 @@ namespace Uno.Net.Http
                 throw new Exception("Not allowed to set header \"" + name + "\" on this target.");
 
             _httpRequest.SetHeader(name, value);
+
+            if defined(PREVIEW)
+            {
+                if (HttpObserver.Current != null)
+                {
+                    if (_observedHeaders == null)
+                        _observedHeaders = new List<string>();
+                    _observedHeaders.Add(name);
+                    _observedHeaders.Add(value);
+                }
+            }
         }
 
         public void SetTimeout(int timeoutInMilliseconds)
@@ -331,6 +417,9 @@ namespace Uno.Net.Http
                 _httpRequest.SendAsync(data);
             }
 
+            if defined(PREVIEW)
+                ObserveSent(data);
+
             OnStateChanged();
         }
 
@@ -349,6 +438,9 @@ namespace Uno.Net.Http
             else
                 _httpRequest.SendAsync(data);
 
+            if defined(PREVIEW)
+                ObserveSent(string.IsNullOrEmpty(data) || HttpObserver.Current == null ? null : Uno.Text.Utf8.GetBytes(data));
+
             OnStateChanged();
         }
 
@@ -362,6 +454,10 @@ namespace Uno.Net.Http
             // Change state now, but delay notification until SendAsync returns.
             _state = HttpRequestState.Sent;
             _httpRequest.SendAsync();
+
+            if defined(PREVIEW)
+                ObserveSent(null);
+
             OnStateChanged();
         }
 
