@@ -1,3 +1,4 @@
+#include <mutex>
 #include <uno.h>
 
 #include <@{Uno.Byte:include}>
@@ -73,6 +74,13 @@ void PurgeSharedCache()
 }
 
 
+struct HttpRequest::Shared
+{
+    std::recursive_mutex lock;
+    HttpRequest *request;
+    bool aborted;
+};
+
 struct HttpRequest::Private
 {
     Private(const HttpRequest *r) : this_(const_cast<HttpRequest *>(r)) {}
@@ -103,7 +111,11 @@ struct HttpRequest::Private
 
     void Abort()
     {
-        [task() cancel];
+        {
+            std::lock_guard<std::recursive_mutex> guard(this_->shared_->lock);
+            this_->shared_->aborted = true;
+            [task() cancel];
+        }
 
         uAutoReleasePool pool;
         @{Uno.Net.Http.HttpMessageHandlerRequest:of(this_->unoRequest_).OnAborted():call()};
@@ -161,13 +173,24 @@ HttpRequest::HttpRequest(
         uString *method, uString *url)
     : unoRequest_(unoRequest)
     , requestTaskOrResponse_(nil)
+    , shared_(std::make_shared<Shared>())
 {
+    shared_->request = this;
     NSMutableURLRequest *request = [[NSMutableURLRequest alloc]
         initWithURL:[NSURL
             URLWithString:uString2NSString(url)]];
     request.HTTPMethod = uString2NSString(method);
 
     requestTaskOrResponse_ = request;
+}
+
+HttpRequest::~HttpRequest()
+{
+    {
+        std::lock_guard<std::recursive_mutex> guard(shared_->lock);
+        shared_->request = nullptr;
+    }
+    requestTaskOrResponse_ = nil;
 }
 
 void HttpRequest::SetTimeout(int ms)
@@ -215,12 +238,15 @@ void HttpRequest::SendAsync(const void *data, size_t length)
     if (!session)
         session = [NSURLSession sharedSession];
 
+    std::shared_ptr<Shared> shared = shared_;
     NSURLSessionDataTask *task = [session
         dataTaskWithRequest:Private(this).request()
         completionHandler:^void (NSData *d, NSURLResponse *r, NSError *e)
         {
             dispatch_async(dispatch_get_main_queue(), ^{
-                Private(this).Completed(d, (NSHTTPURLResponse *) r, e);
+                std::lock_guard<std::recursive_mutex> guard(shared->lock);
+                if (shared->request && !shared->aborted)
+                    Private(shared->request).Completed(d, (NSHTTPURLResponse *) r, e);
             });
         }];
 
@@ -294,14 +320,26 @@ uString *HttpRequest::GetResponseHeaders() const
 
 uString *HttpRequest::GetResponseContentString() const
 {
-    return uAs< uString *>(
+    uString *result = uAs< uString *>(
         (uObject *&)responseContent_, @{string:typeof});
+    if (result)
+    {
+        uRetain(result);
+        uAutoRelease(result);
+    }
+    return result;
 }
 
 uArray *HttpRequest::GetResponseContentByteArray() const
 {
-    return uAs< uArray *>(
+    uArray *result = uAs< uArray *>(
         (uObject *&)responseContent_, @{byte[]:typeof});
+    if (result)
+    {
+        uRetain(result);
+        uAutoRelease(result);
+    }
+    return result;
 }
 
 }}}} // namespace Uno::Net::Http::Implementation::iOS

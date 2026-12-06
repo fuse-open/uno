@@ -10,6 +10,7 @@ namespace Uno.Net.Http.Implementation
 {
     internal extern(ANDROID) sealed class AndroidHttpRequest : Android.com.fuse.ExperimentalHttp.HttpRequest, IHttpRequest
     {
+        [WeakReference]
         HttpMessageHandlerRequest _request;
         List<byte[]> _responseData;
         byte[] _result;
@@ -28,7 +29,9 @@ namespace Uno.Net.Http.Implementation
 
         public void Dispose()
         {
-            // ?
+            _request = null;
+            _responseData = null;
+            _result = null;
         }
 
         public void EnableCache(bool enableCache)
@@ -83,31 +86,43 @@ namespace Uno.Net.Http.Implementation
 
         public override void OnAborted()
         {
-            _request.OnAborted();
+            var request = _request;
+            if (request != null)
+                request.OnAborted();
         }
 
         public override void OnTimeout()
         {
-            _request.OnTimeout();
+            var request = _request;
+            if (request != null)
+                request.OnTimeout();
         }
 
         public override void OnDone()
         {
-            _request.OnDone();
+            var request = _request;
+            if (request != null)
+                request.OnDone();
         }
 
         public override void OnHeadersReceived()
         {
-            _request.OnHeadersReceived();
+            var request = _request;
+            if (request != null)
+                request.OnHeadersReceived();
         }
 
         public override void OnProgress(int current, int total, bool hasTotal)
         {
-            _request.OnProgress(current, total, hasTotal);
+            var request = _request;
+            if (request != null)
+                request.OnProgress(current, total, hasTotal);
         }
 
         public override void OnDataReceived(IJWrapper arg0, int arg1)
         {
+            if (_responseData == null)
+                return;
             if (arg1 == -1) {
                 if (_responseLength==0) return;
 
@@ -118,6 +133,7 @@ namespace Uno.Net.Http.Implementation
                     Array.Copy(chunk, 0, _result, pos, chunkLength);
                     pos += chunkLength;
                 }
+                _responseData.Clear();
             } else {
                 // still downloading
                 _responseData.Add(Android.Base.Types.Arrays.JavaToUnoByteArray(arg0._GetJavaObject(), arg1));
@@ -127,7 +143,9 @@ namespace Uno.Net.Http.Implementation
 
         public override void OnError(IJWrapper arg0)
         {
-            _request.OnError(Android.Base.Types.String.JavaToUno(arg0));
+            var request = _request;
+            if (request != null)
+                request.OnError(Android.Base.Types.String.JavaToUno(arg0));
         }
     }
 }

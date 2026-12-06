@@ -1,5 +1,6 @@
 #pragma once
 #include <uno.h>
+#include <memory>
 
 #ifdef __OBJC__
 @class NSObject;
@@ -25,6 +26,8 @@ struct HttpRequest
         @{Uno.Net.Http.HttpMessageHandlerRequest} unoRequest,
         uString *method, uString *url);
 
+    ~HttpRequest();
+
     void SetTimeout(int ms);
     void SetCacheEnabled(bool isCacheEnabled);
     void SetHeader(uString *key, uString *value);
@@ -48,6 +51,9 @@ private:
 
     NSObject *requestTaskOrResponse_;
     uStrong<uObject *> responseContent_;
+
+    struct Shared;
+    std::shared_ptr<Shared> shared_;
 };
 
 }}}} // namespace Uno::Net::Http::Implementation::iOS
