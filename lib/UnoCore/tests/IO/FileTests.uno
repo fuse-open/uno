@@ -2,6 +2,7 @@ using Uno;
 using Uno.Collections;
 using Uno.Testing;
 using Uno.IO;
+using Uno.Compiler.ExportTargetInterop;
 using Uno.Text;
 using Uno.Time;
 
@@ -143,6 +144,32 @@ namespace UnoCore_Uno_IO
             Assert.AreEqual(true, File.Exists("file.tst"));
             var fileData = File.ReadAllBytes("file.tst");
             Assert.AreEqual(_testBytesData, fileData);
+        }
+
+        [Test]
+        public void ReadReadOnlyFile()
+        {
+            File.WriteAllText("readonly.tst", "string line 1\nstring line 2");
+            SetReadOnly("readonly.tst", true);
+            try
+            {
+                Assert.AreEqual("string line 1\nstring line 2", File.ReadAllText("readonly.tst"));
+                Assert.AreEqual(new string[] { "string line 1", "string line 2" }, File.ReadAllLines("readonly.tst"));
+                Assert.AreEqual(27, File.ReadAllBytes("readonly.tst").Length);
+            }
+            finally
+            {
+                SetReadOnly("readonly.tst", false);
+            }
+        }
+
+        [Require("source.include", "sys/stat.h")]
+        static void SetReadOnly(string filename, bool readOnly)
+        {
+            if defined(CPLUSPLUS && !WIN32)
+            @{
+                chmod(uCString($0).Ptr, $1 ? 0444 : 0644);
+            @}
         }
 
         [Test]

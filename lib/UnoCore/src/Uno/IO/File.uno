@@ -179,14 +179,14 @@ namespace Uno.IO
 
         public static string ReadAllText(string filename)
         {
-            using (var r = new StreamReader(Open(filename, FileMode.Open)))
+            using (var r = new StreamReader(OpenRead(filename)))
                 return r.ReadToEnd();
         }
 
         public static string[] ReadAllLines(string filename)
         {
             var lines = new List<string>();
-            using (var r = new StreamReader(Open(filename, FileMode.Open)))
+            using (var r = new StreamReader(OpenRead(filename)))
                 while (!r.EndOfStream)
                     lines.Add(r.ReadLine());
             return lines.ToArray();
@@ -194,7 +194,7 @@ namespace Uno.IO
 
         public static byte[] ReadAllBytes(string filename)
         {
-            using (var f = Open(filename, FileMode.Open))
+            using (var f = OpenRead(filename))
             {
                 var result = new byte[(int) f.Length];
                 f.Read(result, 0, result.Length);
