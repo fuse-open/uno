@@ -165,7 +165,7 @@ uArray* uGetNativeStackTrace(int skipFrames)
     return uArray::New(@{Uno.IntPtr[]:typeof}, callStackDepth - skipFrames, callStack + skipFrames);
 }
 
-#elif defined(__GNUC__) && !defined(ANDROID)
+#elif defined(__GNUC__)
 
 #include <unwind.h>
 
