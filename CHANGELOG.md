@@ -26,13 +26,16 @@ Unreleased
 - Reduce the size of release builds (#539)
 
 ### iOS
-- Enable `arm64` simulator builds (#536)
+- Enable `arm64` simulator builds (#536, #547)
+- Make iOS 15 the default deployment target (#547)
 - Adopt the `UIScene` life cycle for Xcode 27 (#531)
 - Resolve source and header path casing in generated Xcode projects (#530)
 - Reduce the size of release builds (#539)
 
 ### macOS
 - Use the `arm64` app loader on Apple Silicon (#533)
+- Build `pinvoke` libraries for `x86_64` and `arm64` (#547)
+- Update native libs and tools for `arm64` (#547)
 
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)
