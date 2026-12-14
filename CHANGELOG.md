@@ -20,6 +20,9 @@ Unreleased
   automatic Android SDK/JDK detection (#532)
 - Build Android apps on Windows and Linux hosts with cross-platform image resizing and
   package extraction (#538)
+- Select the default emulator ABI from the host architecture (#547)
+
+### Android and iOS
 - Reduce the size of release builds (#539)
 
 ### iOS

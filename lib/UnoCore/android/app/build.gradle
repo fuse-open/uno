@@ -55,7 +55,7 @@ android {
 
         ndk {
 #if @(ANDROID_EMU:defined)
-            abiFilters = ["@(config.android.emulator.architecture || 'x86_64')"]
+            abiFilters = ["@(config.android.emulator.architecture || android.emulator.defaultArchitecture)"]
 #elif @(DEBUG:defined)
             abiFilters = [@(project.android.architectures.debug:join(', ', '\'', '\''))]
 #else
