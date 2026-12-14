@@ -1,5 +1,6 @@
-cmake_minimum_required(VERSION 3.6)
+cmake_minimum_required(VERSION 3.10)
 project(@(project.name:quoteSpace))
+
 include_directories(@(headerDirectory)@(includeDirectory:quoteSpace:join('', ' ')))
 link_directories(@(linkDirectory:quoteSpace:join(' ')))
 add_definitions(@(preprocessorDefinition:join(' ', '-D')))

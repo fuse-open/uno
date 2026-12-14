@@ -1,5 +1,6 @@
-cmake_minimum_required(VERSION 2.6)
+cmake_minimum_required(VERSION 3.10)
 project(@(project.name:quoteSpace))
+
 include_directories(@(headerDirectory)@(includeDirectory:quoteSpace:join('', ' ')))
 link_directories(@(linkDirectory:quoteSpace:join(' ')))
 add_definitions(@(preprocessorDefinition:join(' ', '-D')))
@@ -17,7 +18,7 @@ endif()
 
 if (APPLE)
     set(CMAKE_MACOSX_RPATH 1)
-    set(CMAKE_OSX_ARCHITECTURES "x86_64;i386")
+    set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64")
     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS}@(xcode.framework:join('', ' -Wl,-framework,'))")
 elseif (MSVC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /GR-")

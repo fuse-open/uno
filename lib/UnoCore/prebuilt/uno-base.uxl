@@ -100,5 +100,8 @@
     <require condition="OSX" xcode.framework="AudioToolbox" />
     <require condition="OSX" xcode.framework="AudioUnit" />
     <require condition="OSX" xcode.framework="AVFoundation" />
+    <require condition="OSX" xcode.framework="CoreHaptics" />
+    <require condition="OSX" xcode.framework="GameController" />
+    <require condition="OSX" xcode.framework="Metal" />
 
 </extensions>

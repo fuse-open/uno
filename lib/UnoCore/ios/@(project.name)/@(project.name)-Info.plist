@@ -62,7 +62,7 @@
 	<true/>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 #if @(project.ios.plist.UIRequiredDeviceCapabilities:isSet)
 		@(project.ios.plist.UIRequiredDeviceCapabilities:splitAndJoin('\n\t\t', '<string>', '</string>'))
 #endif
