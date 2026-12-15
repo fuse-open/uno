@@ -20,8 +20,8 @@ bool uPosixSetResetEvent(uPosixResetEvent* resetEvent)
 {
     pthread_mutex_lock(&resetEvent->mutex);
     resetEvent->flag = true;
-    pthread_mutex_unlock(&resetEvent->mutex);
     pthread_cond_signal(&resetEvent->cond);
+    pthread_mutex_unlock(&resetEvent->mutex);
 
     return true;
 }
@@ -73,6 +73,9 @@ bool uPosixWaitOneResetEvent(uPosixResetEvent* resetEvent, int timeoutMillis)
 
 void uPosixDisposeResetEvent(uPosixResetEvent* resetEvent)
 {
+    if (!resetEvent)
+        return;
+
     pthread_mutex_destroy(&resetEvent->mutex);
     pthread_cond_destroy(&resetEvent->cond);
     delete resetEvent;

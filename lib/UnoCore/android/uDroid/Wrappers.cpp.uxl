@@ -138,6 +138,18 @@ return result;
         uWeakObject* weak = (uWeakObject*)ptr;
         uAutoReleasePool pool;
         @{JWrapper} wrapper = (@{JWrapper})uLoadWeak(weak);
+        if (wrapper)
+        {
+            jobject jobj = @{JWrapper:of(wrapper)._javaObject};
+            if (jobj)
+            {
+                if (env->GetObjectRefType(jobj) == JNIWeakGlobalRefType)
+                    env->DeleteWeakGlobalRef(jobj);
+                else
+                    env->DeleteGlobalRef(jobj);
+                @{JWrapper:of(wrapper)._javaObject} = nullptr;
+            }
+        }
         uStoreWeak(&weak, 0);
         }
         void __Register_Finalizer()

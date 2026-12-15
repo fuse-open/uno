@@ -65,6 +65,22 @@ namespace Uno.UX.Markup.UXIL
                 objs.Bind(e.Node);
         }
 
+        public bool[] WeakEntries
+        {
+            get
+            {
+                var inTree = new HashSet<Node> { _scope };
+                foreach (var n in _scope.NodesIncludingRoot)
+                    foreach (var lp in n.ListPropertiesWithValues)
+                        if (lp.Facet.Name == "Children")
+                            foreach (var src in lp.Sources)
+                                if (src is NodeSource)
+                                    inTree.Add(((NodeSource)src).Source);
+
+                return Entries.Select(e => inTree.Contains(e.Node)).ToArray();
+            }
+        }
+
         public override Reflection.IDataType DeclaredType => _nameTableType;
     }
 }

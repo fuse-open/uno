@@ -33,12 +33,14 @@ namespace Uno.UX
 
         public virtual byte[] ReadAllBytes()
         {
-            return new BinaryReader(OpenRead()).ReadAllBytes();
+            using (var stream = OpenRead())
+                return new BinaryReader(stream).ReadAllBytes();
         }
 
         public virtual string ReadAllText()
         {
-            return new StreamReader(OpenRead()).ReadToEnd();
+            using (var stream = OpenRead())
+                return new StreamReader(stream).ReadToEnd();
         }
     }
 

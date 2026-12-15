@@ -7,10 +7,12 @@
   "includes": [
     "AutoResetEventTest.uno:source",
     "ConcurrentDictionary.Test.uno:source",
+    "DisposeTests.uno:source",
     "DummyException.uno:source",
     "DummyObject.uno:source",
     "Helpers.uno:source",
     "MutexTests.uno:source",
+    "PromiseLeakTests.uno:source",
     "PromiseTests_2_1_2.uno:source",
     "PromiseTests_2_1_3.uno:source",
     "PromiseTests_2_2_2.uno:source",

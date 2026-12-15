@@ -14,6 +14,7 @@ namespace Uno.Threading
     {
         extern(WIN32) readonly Win32Helpers.ResetEventHandle _resetEventHandle;
         extern(UNIX) readonly PthreadHelpers.ResetEventHandle _resetEventHandle;
+        bool _disposed;
 
         public EventWaitHandle(bool initialState, EventResetMode mode)
         {
@@ -62,12 +63,21 @@ namespace Uno.Threading
 
         public void Dispose()
         {
+            if (_disposed)
+                return;
+            _disposed = true;
+
             if defined(UNIX)
                 PthreadHelpers.DisposeResetEvent(_resetEventHandle);
             else if defined(WIN32)
                 Win32Helpers.DisposeResetEvent(_resetEventHandle);
             else
                 build_error;
+        }
+
+        ~EventWaitHandle()
+        {
+            Dispose();
         }
     }
 }

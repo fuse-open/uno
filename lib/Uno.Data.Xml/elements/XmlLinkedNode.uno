@@ -13,7 +13,13 @@ namespace Uno.Data.Xml
             Attributes = new XmlAttributeCollection(this);
         }
 
-        public XmlLinkedNode Parent { get; internal set; }
+        [WeakReference]
+        XmlLinkedNode _parent;
+        public XmlLinkedNode Parent
+        {
+            get { return _parent; }
+            internal set { _parent = value; }
+        }
 
         public XmlLinkedNodeCollection Children { get; private set; }
 
@@ -25,7 +31,13 @@ namespace Uno.Data.Xml
 
         public XmlLinkedNode NextSibling { get; internal set; }
 
-        public XmlLinkedNode PreviousSibling { get; internal set; }
+        [WeakReference]
+        XmlLinkedNode _previousSibling;
+        public XmlLinkedNode PreviousSibling
+        {
+            get { return _previousSibling; }
+            internal set { _previousSibling = value; }
+        }
 
         public XmlLinkedNode FirstChild { get { return Children.FirstChild; } }
 

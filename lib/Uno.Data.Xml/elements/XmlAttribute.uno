@@ -19,7 +19,13 @@ namespace Uno.Data.Xml
 
         public XmlAttribute NextSibling { get; internal set; }
 
-        public XmlAttribute PreviousSibling { get; internal set; }
+        [WeakReference]
+        XmlAttribute _previousSibling;
+        public XmlAttribute PreviousSibling
+        {
+            get { return _previousSibling; }
+            internal set { _previousSibling = value; }
+        }
 
         public XmlAttribute Clone()
         {

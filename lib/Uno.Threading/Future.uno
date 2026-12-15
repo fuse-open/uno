@@ -73,6 +73,8 @@ namespace Uno.Threading
                     _chainables.Dequeue().Reject(exception);
             }
 
+            _catchables.Clear();
+
             _mutex.ReleaseMutex();
         }
 
@@ -101,6 +103,8 @@ namespace Uno.Threading
                 while (_chainables.Count != 0)
                     _chainables.Dequeue().Reject(exception);
             }
+
+            _thenables.Clear();
 
             _mutex.ReleaseMutex();
         }

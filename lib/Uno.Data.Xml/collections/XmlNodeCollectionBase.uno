@@ -11,6 +11,7 @@ namespace Uno.Data.Xml
             get { return _children ?? (_children = new List<T>()); }
         }
 
+        [WeakReference]
         protected readonly XmlLinkedNode _owner;
 
         protected XmlNodeCollectionBase(XmlLinkedNode owner)
