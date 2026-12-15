@@ -388,6 +388,7 @@
 #endif
 				OTHER_CFLAGS = (
 					"-Wno-invalid-offsetof",
+					"-Wno-nontrivial-memcall",
 					"-Wno-unused-value",
 					"-Wno-dangling-else",
 					"-Wno-switch",
@@ -456,6 +457,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				OTHER_CFLAGS = (
 					"-Wno-invalid-offsetof",
+					"-Wno-nontrivial-memcall",
 					"-Wno-unused-value",
 					"-Wno-dangling-else",
 					"-Wno-switch",
