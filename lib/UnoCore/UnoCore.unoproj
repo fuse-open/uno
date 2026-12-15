@@ -301,6 +301,7 @@
     "src/Uno/Graphics/GraphicsController.uno:source",
     "src/Uno/Graphics/IndexBuffer.uno:source",
     "src/Uno/Graphics/IndexTypeHelpers.uno:source",
+    "src/Uno/Graphics/OpenGL/GLResourceReaper.uno:source",
     "src/Uno/Graphics/OpenGL/GLCompiledProgram.uno:source",
     "src/Uno/Graphics/OpenGL/GLConverter.uno:source",
     "src/Uno/Graphics/OpenGL/GLDrawCall.uno:source",

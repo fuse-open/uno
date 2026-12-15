@@ -98,6 +98,8 @@ namespace Uno.Graphics
             private set;
         }
 
+        extern(OPENGL) bool _ownsGLTextureHandle;
+
         public extern(OPENGL) Texture2D(GLTextureHandle handle, int2 size, int mipCount, Format format)
         {
             GLTextureHandle = handle;
@@ -109,7 +111,11 @@ namespace Uno.Graphics
         public Texture2D(int2 size, Format format, bool mipmap)
         {
             if defined(OPENGL)
+            {
+                GLResourceReaper.Collect();
                 GLTextureHandle = GL.CreateTexture();
+                _ownsGLTextureHandle = true;
+            }
             else
                 build_error;
 
@@ -118,6 +124,15 @@ namespace Uno.Graphics
             MipCount = mipmap ? TextureHelpers.GetMipCount(size) : 1;
 
             Update((byte[])null);
+        }
+
+        ~Texture2D()
+        {
+            if defined(OPENGL)
+            {
+                if (_ownsGLTextureHandle && !IsDisposed)
+                    GLResourceReaper.ScheduleTexture(GLTextureHandle);
+            }
         }
 
         public bool IsDisposed

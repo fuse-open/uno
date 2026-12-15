@@ -42,15 +42,36 @@ namespace Uno.Graphics
             set;
         }
 
+        internal object _attachment;
+
         internal RenderTarget()
         {
+        }
+
+        ~RenderTarget()
+        {
+            if defined(OPENGL)
+            {
+                if (!IsDisposed)
+                {
+                    if (OwnsGLDepthBufferHandle && GLDepthBufferHandle != GLRenderbufferHandle.Zero)
+                        GLResourceReaper.ScheduleRenderbuffer(GLDepthBufferHandle);
+
+                    if (OwnsGLFramebufferHandle && GLFramebufferHandle != GLFramebufferHandle.Zero)
+                        GLResourceReaper.ScheduleFramebuffer(GLFramebufferHandle);
+                }
+            }
         }
 
         [DotNetOverride]
         public static RenderTarget Create(texture2D texture, int mip, bool depth)
         {
             if defined(OPENGL)
-                return GLHelper.CreateRenderTarget(GLTextureTarget.Texture2D, texture.GLTextureHandle, mip, TextureHelpers.GetMipSize(texture, mip), depth);
+            {
+                var result = GLHelper.CreateRenderTarget(GLTextureTarget.Texture2D, texture.GLTextureHandle, mip, TextureHelpers.GetMipSize(texture, mip), depth);
+                result._attachment = texture;
+                return result;
+            }
             else
                 build_error;
         }
@@ -59,7 +80,11 @@ namespace Uno.Graphics
         public static RenderTarget Create(textureCube texture, CubeFace face, int mip, bool depth)
         {
             if defined(OPENGL)
-                return GLHelper.CreateRenderTarget((GLTextureTarget)((int)GLTextureTarget.TextureCubeMapPositiveX + (int)face), texture.GLTextureHandle, mip, TextureHelpers.GetMipSize(texture, mip), depth);
+            {
+                var result = GLHelper.CreateRenderTarget((GLTextureTarget)((int)GLTextureTarget.TextureCubeMapPositiveX + (int)face), texture.GLTextureHandle, mip, TextureHelpers.GetMipSize(texture, mip), depth);
+                result._attachment = texture;
+                return result;
+            }
             else
                 build_error;
         }
