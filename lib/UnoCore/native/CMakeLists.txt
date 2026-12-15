@@ -18,7 +18,7 @@ endif()
 
 if (APPLE)
     set(CMAKE_XCODE_ATTRIBUTE_CLANG_CXX_LIBRARY "libc++")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++ -fobjc-arc")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++ -fobjc-arc -Wno-nontrivial-memcall")
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS}@(xcode.framework:join('', ' -Wl,-framework,')) -w")
     set(CMAKE_MACOSX_RPATH 1)
 elseif (MSVC)
