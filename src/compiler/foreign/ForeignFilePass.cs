@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using Uno.Compiler.API.Domain.Extensions;
 using Uno.Compiler.API.Domain.IL;
 using Uno.Compiler.Backends.CPlusPlus;
@@ -76,35 +77,31 @@ namespace Uno.Compiler.Foreign
 
         SourceValue? GetRequiredDestination(ForeignItem fsource, Source projectSource)
         {
-            if (fsource.SourceKind != ForeignItem.Kind.Java)
+            if (fsource.SourceKind != ForeignItem.Kind.Java && fsource.SourceKind != ForeignItem.Kind.Kotlin)
                 return null;
 
-            var fullJavaSourcePath = fsource.UnixPath.UnixToNative()
+            var sourceDirectory = Environment.GetString("java.sourceDirectory");
+            if (string.IsNullOrEmpty(sourceDirectory))
+                return null;
+
+            var fullSourcePath = fsource.UnixPath.UnixToNative()
                     .ToFullPath(projectSource.Bundle.SourceDirectory);
-            var packageName = GetJavaPackageName(fullJavaSourcePath);
-            return new SourceValue(projectSource, Environment.GetString("java.sourceDirectory") + "/" + packageName.Replace('.', '/') + Path.GetFileName(fsource.UnixPath));
+            var packageName = GetPackageName(fullSourcePath, fsource.SourceKind);
+            return new SourceValue(projectSource, sourceDirectory + "/" + packageName.Replace('.', '/') + Path.GetFileName(fsource.UnixPath));
         }
 
-        string GetJavaPackageName(string path)
+        static string GetPackageName(string path, ForeignItem.Kind kind)
         {
-            // this is super dumb, will make more robust soon
-            using (var sr = new StreamReader(path))
-            {
-                var package = "";
-                while(!sr.EndOfStream)
-                {
-                    var line = sr.ReadLine().Trim();
-                    if (line.Length > 8 && line.Substring(0,8) == "package ")
-                    {
-                        if (line[line.Length - 1] != ';')
-                            throw new Exception("Foreign Code Error: Malformed java package line. Missing semicolon");
-                        package = line.Substring(8, line.Length-9) + ".";
-                        break;
-                    }
-                }
+            var code = Regex.Replace(File.ReadAllText(path), @"/\*.*?\*/|//[^\n]*", "", RegexOptions.Singleline);
+            var match = Regex.Match(code, @"^\s*package\s+([\w.]+)\s*(;?)", RegexOptions.Multiline);
 
-                return package;
-            }
+            if (!match.Success)
+                return "";
+
+            if (kind == ForeignItem.Kind.Java && match.Groups[2].Length == 0)
+                throw new Exception("Foreign Code Error: Malformed java package line. Missing semicolon");
+
+            return match.Groups[1].Value + ".";
         }
     }
 }

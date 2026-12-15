@@ -107,6 +107,23 @@ namespace Uno.Compiler.Foreign.Java.Converters
                 }
                 return "com.foreign." + name;
             }
+
+            public string ComForeignKotlinClassName(DataType dt)
+            {
+                if (dt.IsNestedType)
+                    return ComForeignKotlinClassName(dt.ParentType) + "." + dt.Name + "Kotlin";
+
+                return ComForeignClassName(dt) + "Kotlin";
+            }
+
+            public string KotlinObjectName(DataType dt) => dt.Name + "Kotlin";
+
+            public string ComForeignClassName(DataType dt, JvmDialect dialect)
+            {
+                return dialect.IsKotlin()
+                    ? ComForeignKotlinClassName(dt)
+                    : ComForeignClassName(dt);
+            }
         }
     }
 }

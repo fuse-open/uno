@@ -180,6 +180,55 @@ namespace Uno.Compiler.Foreign.Java.Converters
                 return result;
             }
 
+            static readonly Dictionary<string, string> _kotlinTypes = new Dictionary<string, string>
+            {
+                { "void", "Unit" },
+                { "float", "Float" },
+                { "double", "Double" },
+                { "long", "Long" },
+                { "short", "Short" },
+                { "char", "Char" },
+                { "int", "Int" },
+                { "sbyte", "Byte" },
+                { "bool", "Boolean" },
+            };
+
+            public bool IsKotlinPrimitive(DataType dt)
+            {
+                return dt.IsEnum || _kotlinTypes.ContainsKey(dt.FullName);
+            }
+
+            public string UnoToKotlinType(DataType dt, bool nullableReferences = false, bool anyForUnoObject = false)
+            {
+                if (dt.IsEnum)
+                    return UnoToKotlinType(dt.Base, false);
+
+                string result;
+                if (_kotlinTypes.TryGetValue(dt.FullName, out result))
+                    return result;
+
+                if (!_javaTypes.TryGetValue(dt.FullName, out result))
+                {
+                    if (dt.IsSubclassOfOrEqual(_essentials.Delegate))
+                        result = _convert.Name.JavaDelegateName((DelegateType)dt, true);
+                    else if (dt == _boxedJavaObject || anyForUnoObject)
+                        result = "Any";
+                    else
+                        result = "UnoObject";
+                }
+                else if (result == "Object")
+                {
+                    result = "Any";
+                }
+
+                return nullableReferences ? result + "?" : result;
+            }
+
+            public bool IsKotlinNullable(DataType dt)
+            {
+                return !dt.IsVoid && !IsKotlinPrimitive(dt);
+            }
+
             public string CastJniToUno(DataType unoType, string line, bool stackArg)
             {
                 var unbox = stackArg ? "Unbox" : "UnboxFreeingLocalRef";
