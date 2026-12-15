@@ -5,9 +5,49 @@ Unreleased
 ----------
 
 ### Architecture
-- Port codebase to .NET 6.0 and Visual Studio 2022 (#424)
+- Move the codebase and packages to .NET 10 (#538)
+- Kill entire process trees when cancelling builds, including on Linux. On macOS, this may
+  stop the Gradle daemon and make the next build slower to start (#538)
+- Rebuild only libraries that changed (#535)
+
+### `unoconfig`
+- Append every `+=` value instead of only the last one (#534)
+
+### Android
+- Modernize the toolchain: Gradle 9.9.1, Android Gradle plugin 9.5.1, JDK 17 or later,
+  NDK 30 with 16 KB page alignment, CMake 3.22, native platform 21, compile and target
+  SDK 36, the shared C++ library, built-in Kotlin support, edge-to-edge layout, and
+  automatic Android SDK/JDK detection (#532)
+- Build Android apps on Windows and Linux hosts with cross-platform image resizing and
+  package extraction (#538)
+- Reduce the size of release builds (#539)
+
+### iOS
+- Enable `arm64` simulator builds (#536)
+- Adopt the `UIScene` life cycle for Xcode 27 (#531)
+- Resolve source and header path casing in generated Xcode projects (#530)
+- Reduce the size of release builds (#539)
+
+### macOS
+- Use the `arm64` app loader on Apple Silicon (#533)
+
+### Compiler
+- Read UX metadata from builds with flattened constructors (#537)
+
+### `Uno.Net.Http` library
+- Add `HttpObserver` for preview builds (#540)
+
+### Dependencies
+- Update `lodash` (#526, #527) and `shell-quote` (#529)
+
+[`v3.0.0-beta.11...master`](https://github.com/fuse-open/uno/compare/v3.0.0-beta.11...master)
+
+v3.0.0-beta.11 (2023-2024)
+--------------------------
+
+### Architecture
+- ~~Port codebase to .NET 6.0 and Visual Studio 2022 (#424, #436)~~
 - Update default output directory (#435)
-- Update packaging for .NET 6.0 (#436)
 - Remove version directory inside built libraries (#437, #515)
 - Update terminology on library vs. package (#440, #502)
 - Print `arm` and `arm64` architectures in lowercase (#468)
@@ -20,21 +60,20 @@ Unreleased
 - Rename manifest file in libraries (#495)
 - Remove framework directory from output path (#501)
 - Various tweaks and improvements (#490, #493, #496)
-- Kill process trees with .NET's `Process.Kill(entireProcessTree)`, which works on Linux too. On macOS this also stops a Gradle daemon that a cancelled build started, so the next build may take longer to start the daemon.
 
-### unoconfig
+### `unoconfig`
 - Remove `isRoot` and `skipIfRoot` properties (#451)
 - Rename `packages` -> `searchPaths` properties (#453)
 - Rename `packages.default` -> `references.default` (#464)
 
-### unoproj
+### `unoproj`
 - Rename `packages` -> `references` (#454)
 - Accept `lowerCamelCase` property names (#466)
-- Update unoproj and unoconfig files (#474)
+- Update `unoproj` and `unoconfig` files (#474)
 - Add `outputType` property (#483)
 - Add `outputType.appTest` option (#494)
 
-### uxl
+### `uxl`
 - Use `lowerCamelCase` syntax (#517, #519, #520)
 
 ### Android
@@ -53,10 +92,12 @@ Unreleased
 - Upgrade SDKs (target 34), Gradle plugin and Kotlin (#525)
 - Export only the JNI entry point from native libraries, which removes the dynamic symbol tables (`Android.ExportAllSymbols` opts out)
 - Add `Android.Minify` and `Android.ShrinkResources` project properties for enabling R8 in release builds
+- ~~Upgrade to Gradle 8.2 and JDK 17 (#516, #518)~~
+- ~~Upgrade SDKs (target 34), Gradle plugin and Kotlin (#525)~~
 
 ### iOS
 - ~~Make iOS 11 the default deployment target (#476)~~
-- Make iOS 13 the default deployment target (#525)
+- ~~Make iOS 13 the default deployment target (#525)~~
 - Upgrade Swift to version 5 (#525)
 
 ### macOS
@@ -101,16 +142,16 @@ Unreleased
 - Fix solution on .NET 6.0 (#499)
 - Embed resources and upgrade packages (#500)
 
-### UnoCore
+### `UnoCore` library
 - Remove legacy `Uno.Buffer` class (#441)
 - Remove legacy `Uno.Diagnostics.Debug` class (#442)
 - Publish `FuseOpen.UnoCore` package on NuGet (#460)
 - Use `params` in Foreign attributes (#491)
 
-### Uno.Graphics.Utils
+### `Uno.Graphics.Utils` library
 - Remove reference to `Experimental.TextureLoader` (#444)
 
-### Uno.Permissions
+### `Uno.Permissions` library
 - Remove legacy `Uno.Permissions` library (#443)
 
 ### Other changes
