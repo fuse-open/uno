@@ -183,7 +183,9 @@ namespace Uno.Compiler.Core.IL.Validation
                 while ((pt = pt.ParentType) != null);
             }
 
-            if (entity.IsPublic ||
+            // Shader functions copy bodies whose access was checked in their original scope.
+            if (Function is ShaderFunction ||
+                entity.IsPublic ||
                 entity.IsInternal && type.Bundle == entity.Bundle ||
                 declType.MasterDefinition == type.MasterDefinition ||
                 type.MasterDefinition.IsChildClassOf(declType.MasterDefinition) ||
