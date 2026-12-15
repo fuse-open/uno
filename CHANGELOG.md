@@ -5,7 +5,7 @@ Unreleased
 ----------
 
 ### Architecture
-- Move the codebase and packages to .NET 10 (#538)
+- Move the codebase and packages to .NET 10 (#538, #547)
 - Kill entire process trees when cancelling builds, including on Linux. On macOS, this may
   stop the Gradle daemon and make the next build slower to start (#538)
 - Rebuild only libraries that changed (#535)

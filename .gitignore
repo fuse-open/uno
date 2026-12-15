@@ -61,4 +61,5 @@ buildlog.txt
 TMP_DL
 GeneratedTestData
 temp.unoproj
+*.generated.nuspec
 *.rfile

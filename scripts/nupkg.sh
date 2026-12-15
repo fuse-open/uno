@@ -6,6 +6,11 @@ source scripts/common.sh
 # Detect version info
 VERSION=`bash scripts/get-version.sh`
 
-# Build and pack
+# Build
 uno build lib/UnoCore --release
-nuget pack lib/UnoCore -Version $VERSION
+
+# Pack
+sed "s|<version>.*</version>|<version>$VERSION</version>|" \
+    lib/UnoCore/UnoCore.nuspec > lib/UnoCore/UnoCore.generated.nuspec
+dotnet pack lib/UnoCore/UnoCore.generated.nuspec
+rm lib/UnoCore/UnoCore.generated.nuspec

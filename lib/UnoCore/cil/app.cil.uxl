@@ -77,6 +77,7 @@
     <copyFile name="@(loaderDirectory)/System.Drawing.dll" targetName="@(assemblyDirectory)/System.Drawing.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Dynamic.Runtime.dll" targetName="@(assemblyDirectory)/System.Dynamic.Runtime.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Formats.Asn1.dll" targetName="@(assemblyDirectory)/System.Formats.Asn1.dll" condition="HOST_MAC" />
+    <copyFile name="@(loaderDirectory)/System.Formats.Tar.dll" targetName="@(assemblyDirectory)/System.Formats.Tar.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Globalization.Calendars.dll" targetName="@(assemblyDirectory)/System.Globalization.Calendars.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Globalization.Extensions.dll" targetName="@(assemblyDirectory)/System.Globalization.Extensions.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Globalization.dll" targetName="@(assemblyDirectory)/System.Globalization.dll" condition="HOST_MAC" />
@@ -93,8 +94,10 @@
     <copyFile name="@(loaderDirectory)/System.IO.MemoryMappedFiles.dll" targetName="@(assemblyDirectory)/System.IO.MemoryMappedFiles.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.IO.Pipes.AccessControl.dll" targetName="@(assemblyDirectory)/System.IO.Pipes.AccessControl.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.IO.Pipes.dll" targetName="@(assemblyDirectory)/System.IO.Pipes.dll" condition="HOST_MAC" />
+    <copyFile name="@(loaderDirectory)/System.IO.Pipelines.dll" targetName="@(assemblyDirectory)/System.IO.Pipelines.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.IO.UnmanagedMemoryStream.dll" targetName="@(assemblyDirectory)/System.IO.UnmanagedMemoryStream.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.IO.dll" targetName="@(assemblyDirectory)/System.IO.dll" condition="HOST_MAC" />
+    <copyFile name="@(loaderDirectory)/System.Linq.AsyncEnumerable.dll" targetName="@(assemblyDirectory)/System.Linq.AsyncEnumerable.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Linq.Expressions.dll" targetName="@(assemblyDirectory)/System.Linq.Expressions.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Linq.Parallel.dll" targetName="@(assemblyDirectory)/System.Linq.Parallel.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Linq.Queryable.dll" targetName="@(assemblyDirectory)/System.Linq.Queryable.dll" condition="HOST_MAC" />
@@ -111,6 +114,7 @@
     <copyFile name="@(loaderDirectory)/System.Net.Quic.dll" targetName="@(assemblyDirectory)/System.Net.Quic.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Net.Requests.dll" targetName="@(assemblyDirectory)/System.Net.Requests.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Net.Security.dll" targetName="@(assemblyDirectory)/System.Net.Security.dll" condition="HOST_MAC" />
+    <copyFile name="@(loaderDirectory)/System.Net.ServerSentEvents.dll" targetName="@(assemblyDirectory)/System.Net.ServerSentEvents.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Net.ServicePoint.dll" targetName="@(assemblyDirectory)/System.Net.ServicePoint.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Net.Sockets.dll" targetName="@(assemblyDirectory)/System.Net.Sockets.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Net.WebClient.dll" targetName="@(assemblyDirectory)/System.Net.WebClient.dll" condition="HOST_MAC" />
@@ -143,6 +147,7 @@
     <copyFile name="@(loaderDirectory)/System.Runtime.CompilerServices.VisualC.dll" targetName="@(assemblyDirectory)/System.Runtime.CompilerServices.VisualC.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Runtime.Extensions.dll" targetName="@(assemblyDirectory)/System.Runtime.Extensions.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Runtime.Handles.dll" targetName="@(assemblyDirectory)/System.Runtime.Handles.dll" condition="HOST_MAC" />
+    <copyFile name="@(loaderDirectory)/System.Runtime.InteropServices.JavaScript.dll" targetName="@(assemblyDirectory)/System.Runtime.InteropServices.JavaScript.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Runtime.InteropServices.RuntimeInformation.dll" targetName="@(assemblyDirectory)/System.Runtime.InteropServices.RuntimeInformation.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Runtime.InteropServices.dll" targetName="@(assemblyDirectory)/System.Runtime.InteropServices.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Runtime.Intrinsics.dll" targetName="@(assemblyDirectory)/System.Runtime.Intrinsics.dll" condition="HOST_MAC" />
@@ -164,6 +169,7 @@
     <copyFile name="@(loaderDirectory)/System.Security.Cryptography.Primitives.dll" targetName="@(assemblyDirectory)/System.Security.Cryptography.Primitives.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Security.Cryptography.ProtectedData.dll" targetName="@(assemblyDirectory)/System.Security.Cryptography.ProtectedData.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Security.Cryptography.X509Certificates.dll" targetName="@(assemblyDirectory)/System.Security.Cryptography.X509Certificates.dll" condition="HOST_MAC" />
+    <copyFile name="@(loaderDirectory)/System.Security.Cryptography.dll" targetName="@(assemblyDirectory)/System.Security.Cryptography.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Security.Permissions.dll" targetName="@(assemblyDirectory)/System.Security.Permissions.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Security.Principal.Windows.dll" targetName="@(assemblyDirectory)/System.Security.Principal.Windows.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Security.Principal.dll" targetName="@(assemblyDirectory)/System.Security.Principal.dll" condition="HOST_MAC" />
@@ -177,6 +183,7 @@
     <copyFile name="@(loaderDirectory)/System.Text.Encodings.Web.dll" targetName="@(assemblyDirectory)/System.Text.Encodings.Web.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Text.Json.dll" targetName="@(assemblyDirectory)/System.Text.Json.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Text.RegularExpressions.dll" targetName="@(assemblyDirectory)/System.Text.RegularExpressions.dll" condition="HOST_MAC" />
+    <copyFile name="@(loaderDirectory)/System.Threading.AccessControl.dll" targetName="@(assemblyDirectory)/System.Threading.AccessControl.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Threading.Channels.dll" targetName="@(assemblyDirectory)/System.Threading.Channels.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Threading.Overlapped.dll" targetName="@(assemblyDirectory)/System.Threading.Overlapped.dll" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/System.Threading.Tasks.Dataflow.dll" targetName="@(assemblyDirectory)/System.Threading.Tasks.Dataflow.dll" condition="HOST_MAC" />
@@ -206,22 +213,21 @@
     <copyFile name="@(loaderDirectory)/System.dll" targetName="@(assemblyDirectory)/System.dll" condition="HOST_MAC" />
     <!--<copyFile name="@(loaderDirectory)/UnoCore.dll" targetName="@(assemblyDirectory)/UnoCore.dll" condition="HOST_MAC" />-->
     <copyFile name="@(loaderDirectory)/WindowsBase.dll" targetName="@(assemblyDirectory)/WindowsBase.dll" condition="HOST_MAC" />
-    <copyFile name="@(loaderDirectory)/createdump" targetName="@(assemblyDirectory)/createdump" condition="HOST_MAC" isExecutable="true" />
     <copyFile name="@(loaderDirectory)/libSystem.Globalization.Native.dylib" targetName="@(assemblyDirectory)/libSystem.Globalization.Native.dylib" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/libSystem.IO.Compression.Native.dylib" targetName="@(assemblyDirectory)/libSystem.IO.Compression.Native.dylib" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/libSystem.Native.dylib" targetName="@(assemblyDirectory)/libSystem.Native.dylib" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/libSystem.Net.Security.Native.dylib" targetName="@(assemblyDirectory)/libSystem.Net.Security.Native.dylib" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/libSystem.Security.Cryptography.Native.Apple.dylib" targetName="@(assemblyDirectory)/libSystem.Security.Cryptography.Native.Apple.dylib" condition="HOST_MAC" />
-    <copyFile name="@(loaderDirectory)/libSystem.Security.Cryptography.Native.OpenSsl.dylib" targetName="@(assemblyDirectory)/libSystem.Security.Cryptography.Native.OpenSsl.dylib" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/libX11.6.dylib" targetName="@(assemblyDirectory)/libX11.6.dylib" condition="HOST_MAC && !HOST_ARM64" />
     <copyFile name="@(loaderDirectory)/libXau.6.dylib" targetName="@(assemblyDirectory)/libXau.6.dylib" condition="HOST_MAC && !HOST_ARM64" />
     <copyFile name="@(loaderDirectory)/libXdmcp.6.dylib" targetName="@(assemblyDirectory)/libXdmcp.6.dylib" condition="HOST_MAC && !HOST_ARM64" />
     <copyFile name="@(loaderDirectory)/libXext.6.dylib" targetName="@(assemblyDirectory)/libXext.6.dylib" condition="HOST_MAC && !HOST_ARM64" />
     <copyFile name="@(loaderDirectory)/libXrender.1.dylib" targetName="@(assemblyDirectory)/libXrender.1.dylib" condition="HOST_MAC && !HOST_ARM64" />
     <copyFile name="@(loaderDirectory)/libcairo.2.dylib" targetName="@(assemblyDirectory)/libcairo.2.dylib" condition="HOST_MAC && !HOST_ARM64" />
+    <copyFile name="@(loaderDirectory)/libclrgc.dylib" targetName="@(assemblyDirectory)/libclrgc.dylib" condition="HOST_MAC" />
+    <copyFile name="@(loaderDirectory)/libclrgcexp.dylib" targetName="@(assemblyDirectory)/libclrgcexp.dylib" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/libclrjit.dylib" targetName="@(assemblyDirectory)/libclrjit.dylib" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/libcoreclr.dylib" targetName="@(assemblyDirectory)/libcoreclr.dylib" condition="HOST_MAC" />
-    <copyFile name="@(loaderDirectory)/libdbgshim.dylib" targetName="@(assemblyDirectory)/libdbgshim.dylib" condition="HOST_MAC" />
     <copyFile name="@(loaderDirectory)/libfontconfig.1.dylib" targetName="@(assemblyDirectory)/libfontconfig.1.dylib" condition="HOST_MAC && !HOST_ARM64" />
     <copyFile name="@(loaderDirectory)/libfreetype.6.dylib" targetName="@(assemblyDirectory)/libfreetype.6.dylib" condition="HOST_MAC && !HOST_ARM64" />
     <copyFile name="@(loaderDirectory)/libgdiplus.0.dylib" targetName="@(assemblyDirectory)/libgdiplus.0.dylib" condition="HOST_MAC && !HOST_ARM64" />
