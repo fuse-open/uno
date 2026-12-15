@@ -31,6 +31,8 @@ namespace Uno.Graphics
             private set;
         }
 
+        extern(OPENGL) bool _ownsGLTextureHandle;
+
         public extern(OPENGL) TextureCube(GLTextureHandle handle, int size, int mipCount, Format format)
         {
             GLTextureHandle = handle;
@@ -43,7 +45,11 @@ namespace Uno.Graphics
         public TextureCube(int size, Format format, bool mipmap)
         {
             if defined(OPENGL)
+            {
+                GLResourceReaper.Collect();
                 GLTextureHandle = GL.CreateTexture();
+                _ownsGLTextureHandle = true;
+            }
             else
                 build_error;
 
@@ -53,6 +59,15 @@ namespace Uno.Graphics
 
             for (int i = 0; i < 6; i++)
                 Update((CubeFace)i, (byte[])null);
+        }
+
+        ~TextureCube()
+        {
+            if defined(OPENGL)
+            {
+                if (_ownsGLTextureHandle && !IsDisposed)
+                    GLResourceReaper.ScheduleTexture(GLTextureHandle);
+            }
         }
 
         public bool IsDisposed

@@ -33,6 +33,7 @@ namespace Uno.Graphics
 
         protected extern(OPENGL) void GLInit(GLBufferTarget target)
         {
+            GLResourceReaper.Collect();
             GLBufferTarget = target;
             GLBufferHandle = GL.CreateBuffer();
         }
@@ -58,6 +59,15 @@ namespace Uno.Graphics
         {
             get;
             private set;
+        }
+
+        ~DeviceBuffer()
+        {
+            if defined(OPENGL)
+            {
+                if (!IsDisposed)
+                    GLResourceReaper.ScheduleBuffer(GLBufferHandle);
+            }
         }
 
         public void Dispose()

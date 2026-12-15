@@ -82,6 +82,7 @@ namespace Uno.Graphics.OpenGL
 
             var prevHandle = GL.GetFramebufferBinding();
 
+            GLResourceReaper.Collect();
             var handle = GL.CreateFramebuffer();
             result.GLFramebufferHandle = handle;
             result.OwnsGLFramebufferHandle = true;
@@ -110,6 +111,7 @@ namespace Uno.Graphics.OpenGL
         {
             var prevHandle = GL.GetRenderbufferBinding();
 
+            GLResourceReaper.Collect();
             var handle = GL.CreateRenderbuffer();
 
             GL.BindRenderbuffer(GLRenderbufferTarget.Renderbuffer, handle);
