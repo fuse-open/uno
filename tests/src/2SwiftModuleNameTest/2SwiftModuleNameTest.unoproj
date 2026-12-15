@@ -1,0 +1,10 @@
+{
+  "rootNamespace": "",
+  "references": [
+    "Uno.Testing",
+    "UnoCore"
+  ],
+  "includes": [
+    "*.uno"
+  ]
+}

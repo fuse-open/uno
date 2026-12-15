@@ -20,6 +20,7 @@ namespace Uno.Compiler.Foreign.Java
         public string JniToUnoCoversion;
         public string CallForm;
         public string JavaArgCast;
+        public readonly Func<string, string> KotlinArgConversion;
         public bool HasPointerArg;
         public bool IsThis;
         public HashSet<DataType> EntrypointIncludes = new HashSet<DataType>();
@@ -36,6 +37,7 @@ namespace Uno.Compiler.Foreign.Java
             CppArgName = p.Name + _javaArgPointerPostfix;
             CppTypedName = UnoToJniParameter(p, convert);
             JavaArgCast = "(" + convert.Type.UnoToJavaType(p.Type, false) + ")";
+            KotlinArgConversion = KotlinConversion(p.Type, convert);
             JavaTypedName = convert.Param.UnoToJavaParameter(p);
             JniToUnoCoversion = GenToUnoConversion(p, unoArgName, convert, helpers);
             if (!helpers.IsPrimitive(p) && p.Type.IsStruct)
@@ -43,6 +45,28 @@ namespace Uno.Compiler.Foreign.Java
             CallForm = callForm;
             HasPointerArg = convert.Type.IsJavaObject(p.Type);
             IsThis = isThis;
+        }
+
+        static Func<string, string> KotlinConversion(DataType dt, Converters.Converter convert)
+        {
+            var type = dt.IsEnum ? dt.Base : dt;
+            switch (convert.Type.UnoToKotlinType(type))
+            {
+                case "Double": return x => "(" + x + ").toDouble()";
+                case "Float": return x => "(" + x + ").toFloat()";
+                case "Long": return x => "(" + x + ").toLong()";
+                case "Int": return x => "(" + x + ").toInt()";
+                case "Short": return x => "(" + x + ").toShort()";
+                case "Byte": return x => "(" + x + ").toByte()";
+                case "Char":
+                case "Boolean":
+                case "Unit":
+                    return x => x;
+            }
+
+            if (dt.IsStruct || dt == convert.Essentials.String)
+                return x => x;
+            return x => "(" + x + " as " + convert.Type.UnoToKotlinType(dt) + "?)";
         }
 
         static string UnoToJniParameter(Parameter p, Converters.Converter convert)

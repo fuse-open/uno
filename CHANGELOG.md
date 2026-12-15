@@ -88,6 +88,7 @@ v3.0.0-beta.11 (2023-2024)
 - Draw the app edge-to-edge, as Android 15 and later require, instead of insetting the window by the system bars
 - Require Android platform 21 in the native build (`ndk.platformVersion`) and CMake 3.22
 - Make `arm64` the default for release builds as well; add `armeabi-v7a` to `Android.Architectures.Release` for 32-bit devices
+- Add `android.kotlinVersion` project property for overriding the Kotlin version
 - Upgrade to Gradle 8.2 and JDK17 (#516, #518)
 - Upgrade SDKs (target 34), Gradle plugin and Kotlin (#525)
 - Export only the JNI entry point from native libraries, which removes the dynamic symbol tables (`Android.ExportAllSymbols` opts out)
@@ -107,6 +108,21 @@ v3.0.0-beta.11 (2023-2024)
 - Remove `xamarin-mac` dependency (#479)
 - Use `xcode-devteams` for information (#511)
 - Fix native library loading on .NET 6.0 (#513)
+
+### Foreign code
+- Add `[Foreign(Language.Kotlin)]` for Android
+    - Kotlin bodies are emitted as `object` types with `@JvmStatic` methods and reuse the existing JNI plumbing
+    - The Kotlin Gradle plugin and standard library are enabled automatically when Kotlin foreign code is used
+- Add `[Foreign(Language.Swift)]` for iOS
+    - Swift bodies are emitted as `@objc` classes that are called from the generated Objective-C++ code
+    - UXL macros inside Swift bodies are routed through generated Objective-C bridge methods
+    - A Swift bridging header with the generated bridge types is set up automatically
+- Add `kotlin` file type for `.kt` files in `unoproj` includes
+- Foreign code limitations
+    - Swift, compile error: generic types, instance methods on structs, struct parameters, `out`/`ref` parameters, returning delegates, and library builds (`-DLIBRARY`)
+    - Kotlin and Java, compile error: generic types, `out`/`ref` parameters and `byte` (use `sbyte`)
+    - Kotlin: Uno references and delegates are nullable, so call delegates with `?.`
+- Report an error when foreign code is written in a language that is not available for the target
 
 ### Compiler
 - Remove `GRADLE` and `UNO_TEST` defines (#455)

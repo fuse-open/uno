@@ -128,6 +128,7 @@
     "ios/MetalANGLE.uxl:extensions",
     "ios/Podfile:file",
     "ios/run.sh:file",
+    "ios/uSwift.h:file",
     "ios/Uno-iOS.uxl:extensions",
     "ios/Uno-iOS/AppDelegate.h:file",
     "ios/Uno-iOS/AppDelegate.mm:file",
