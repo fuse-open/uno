@@ -42,9 +42,23 @@ namespace Uno.Data.Xml
         public string Encoding { get; set; }
         public string Version { get; set; }
 
-        public XmlNodeHandle Parent { get; set; }
+        [WeakReference]
+        XmlNodeHandle _parent;
+        public XmlNodeHandle Parent
+        {
+            get { return _parent; }
+            set { _parent = value; }
+        }
+
         public XmlNodeHandle NextSibling { get; set; }
-        public XmlNodeHandle PrevSibling { get; set; }
+
+        [WeakReference]
+        XmlNodeHandle _prevSibling;
+        public XmlNodeHandle PrevSibling
+        {
+            get { return _prevSibling; }
+            set { _prevSibling = value; }
+        }
 
         public XmlNodeHandle FirstChild
         {

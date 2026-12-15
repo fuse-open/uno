@@ -8,7 +8,7 @@ namespace Uno.UX
 
         public readonly string[] Entries;
 
-        List<object> _objects = new List<Object>();
+        readonly IList<object> _objects;
         public IList<object> Objects { get { return _objects; } }
 
         IList<Property> _properties = new List<Property>();
@@ -31,6 +31,7 @@ namespace Uno.UX
             }
         }
 
+        [WeakReference]
         object _this;
         public object This
         {
@@ -44,6 +45,78 @@ namespace Uno.UX
         {
             ParentTable = parentTable;
             Entries = entries;
+            _objects = new List<object>();
+        }
+
+        public NameTable(NameTable parentTable, string[] entries, bool[] weakEntries)
+        {
+            ParentTable = parentTable;
+            Entries = entries;
+            _objects = new NameTableObjects(weakEntries);
+        }
+    }
+
+    public sealed class NameTableObjects: IList<object>
+    {
+        sealed class Entry
+        {
+            public object Strong;
+            [WeakReference]
+            public object Weak;
+            public object Value { get { return Strong ?? Weak; } }
+        }
+
+        readonly bool[] _weak;
+        readonly List<Entry> _entries = new List<Entry>();
+
+        public NameTableObjects(bool[] weak)
+        {
+            _weak = weak;
+        }
+
+        Entry Make(int index, object item)
+        {
+            var e = new Entry();
+            if (_weak != null && index < _weak.Length && _weak[index])
+                e.Weak = item;
+            else
+                e.Strong = item;
+            return e;
+        }
+
+        public void Add(object item) { _entries.Add(Make(_entries.Count, item)); }
+        public void Insert(int index, object item) { _entries.Insert(index, Make(index, item)); }
+        public void RemoveAt(int index) { _entries.RemoveAt(index); }
+        public void Clear() { _entries.Clear(); }
+        public int Count { get { return _entries.Count; } }
+        public object this[int index] { get { return _entries[index].Value; } }
+
+        public int IndexOf(object item)
+        {
+            for (int i = 0; i < _entries.Count; i++)
+            {
+                var v = _entries[i].Value;
+                if (v == null ? item == null : v.Equals(item)) return i;
+            }
+            return -1;
+        }
+
+        public bool Contains(object item) { return IndexOf(item) != -1; }
+
+        public bool Remove(object item)
+        {
+            var i = IndexOf(item);
+            if (i == -1) return false;
+            _entries.RemoveAt(i);
+            return true;
+        }
+
+        public IEnumerator<object> GetEnumerator()
+        {
+            var values = new List<object>();
+            for (int i = 0; i < _entries.Count; i++)
+                values.Add(_entries[i].Value);
+            return ((IEnumerable<object>)values).GetEnumerator();
         }
     }
 

@@ -74,6 +74,8 @@ namespace Uno.UX.Markup.Reflection
     {
         string Name { get; }
         string DelegateName { get; }
+        string DelegateReturnType { get; }
+        string[] DelegateParameterTypes { get; }
     }
 
     public interface IAttachedEvent: IEvent

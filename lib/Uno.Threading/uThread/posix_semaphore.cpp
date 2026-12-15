@@ -22,6 +22,9 @@ uPosixSemaphore* uPosixCreateSemaphore(int initialCount, int maxCount)
 
 void uPosixDisposeSemaphore(uPosixSemaphore* semaphoreHandle)
 {
+    if (!semaphoreHandle)
+        return;
+
     pthread_mutex_destroy(&semaphoreHandle->mutex);
     pthread_cond_destroy(&semaphoreHandle->cond);
     delete semaphoreHandle;

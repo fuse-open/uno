@@ -240,6 +240,8 @@ namespace Uno.UX.Markup.CodeGeneration
 
         void EndClass(Scope scope)
         {
+            EmitWeakHandlerClasses(scope);
+
             foreach (var s in scope.Selectors)
             {
                 Emit("static global::Uno.UX.Selector " + scope.SelectorToName(s.Key) + " = " + s.Key.ToLiteral() + ";");
@@ -542,7 +544,8 @@ namespace Uno.UX.Markup.CodeGeneration
                     {
                         var nt = (NameTableNode)n;
                         var pt = (nt.ParentTable != null ? "__parent.__g_nametable" : "null");
-                        Emit(n.Name + " = new global::Uno.UX.NameTable(" + pt + ", __g_static_nametable);");
+                        var weak = nt.WeakEntries.Any(x => x) ? ", __g_static_nametable_weak" : "";
+                        Emit(n.Name + " = new global::Uno.UX.NameTable(" + pt + ", __g_static_nametable" + weak + ");");
                     }
                     else if (n is ResourceRefNode)
                     {
@@ -575,6 +578,10 @@ namespace Uno.UX.Markup.CodeGeneration
                 Emit("\"" + e.Name + "\"" + (i < n.Entries.Length-1 ? "," : ""));
             }
             _tw.Unindent("};");
+
+            var weak = n.WeakEntries;
+            if (weak.Any(x => x))
+                Emit("static bool[] __g_static_nametable_weak = new bool[] { " + string.Join(", ", weak.Select(x => x ? "true" : "false")) + " };");
         }
 
         string EventHandlerToString(Scope scope, UXIL.EventHandler eh)
@@ -591,19 +598,84 @@ namespace Uno.UX.Markup.CodeGeneration
             }
         }
 
+        sealed class WeakHandler
+        {
+            public string ClassName;
+            public string Method;
+            public string ReturnType;
+            public string[] ParameterTypes;
+        }
+
+        readonly Dictionary<Scope, List<WeakHandler>> _weakHandlers = new Dictionary<Scope, List<WeakHandler>>();
+
+        string EventHandlerToString(Scope scope, Reflection.IEvent facet, UXIL.EventHandler eh)
+        {
+            var em = eh as EventMethod;
+            if (em != null && scope.DocumentScope is ClassNode)
+            {
+                var ret = facet.DelegateReturnType;
+                var pars = facet.DelegateParameterTypes;
+                if (ret != null && pars != null)
+                {
+                    List<WeakHandler> list;
+                    if (!_weakHandlers.TryGetValue(scope, out list))
+                        _weakHandlers.Add(scope, list = new List<WeakHandler>());
+
+                    var wh = new WeakHandler
+                    {
+                        ClassName = "__WeakHandler" + list.Count,
+                        Method = em.Name,
+                        ReturnType = ret,
+                        ParameterTypes = pars
+                    };
+                    list.Add(wh);
+                    return "new " + wh.ClassName + "(this).Invoke";
+                }
+            }
+            return EventHandlerToString(scope, eh);
+        }
+
+        void EmitWeakHandlerClasses(Scope scope)
+        {
+            List<WeakHandler> list;
+            if (!_weakHandlers.TryGetValue(scope, out list))
+                return;
+
+            var owner = ((ClassNode)scope.DocumentScope).GeneratedClassName.Surname;
+            foreach (var wh in list)
+            {
+                var pars = string.Join(", ", wh.ParameterTypes.Select((t, i) => t + " a" + i));
+                var args = string.Join(", ", wh.ParameterTypes.Select((t, i) => "a" + i));
+
+                Emit("sealed class " + wh.ClassName);
+                PushScope();
+                Emit("[Uno.WeakReference] readonly " + owner + " _owner;");
+                Emit("public " + wh.ClassName + "(" + owner + " owner) { _owner = owner; }");
+                Emit("public " + wh.ReturnType + " Invoke(" + pars + ")");
+                PushScope();
+                Emit("var owner = _owner;");
+                if (wh.ReturnType == "void")
+                    Emit("if (owner != null) owner." + wh.Method + "(" + args + ");");
+                else
+                    Emit("return owner != null ? owner." + wh.Method + "(" + args + ") : default(" + wh.ReturnType + ");");
+                PopScope();
+                PopScope();
+            }
+        }
+
         void EmitEventHandlers(Scope scope, Node node)
         {
             foreach (var e in node.EventsWithHandler)
             {
                 if (e.Facet is Reflection.IRegularEvent)
                 {
-                    Emit(scope.GetUniqueIdentifier(node) + "." + e.Facet.Name + " += " + EventHandlerToString(scope, e.Handler) + ";");
+                    Emit(scope.GetUniqueIdentifier(node) + "." + e.Facet.Name + " += " + EventHandlerToString(scope, e.Facet, e.Handler) + ";");
                 }
                 else if (e.Facet is Reflection.IAttachedEvent)
                 {
                     var iae = (Reflection.IAttachedEvent)e.Facet;
 
-                    Emit("global::" + iae.DeclaringType.FullName + "." + iae.AddMethodName + "(" + scope.GetUniqueIdentifier(node) + ", " + EventHandlerToString(scope, e.Handler) + ");");
+                    Emit("global::" + iae.DeclaringType.FullName + "." + iae.AddMethodName + "(" + scope.GetUniqueIdentifier(node) + ", " + EventHandlerToString(scope, e.Facet, e.Handler) + ");");
                 }
             }
         }

@@ -93,7 +93,7 @@ namespace Uno.Threading
     class TaskFuture<T> : Future<T>
     {
 
-        readonly Func<T> _func;
+        Func<T> _func;
         readonly Task _task;
 
         public TaskFuture(IDispatcher dispatcher, Func<T> func) : base(dispatcher)
@@ -112,9 +112,11 @@ namespace Uno.Threading
         {
             try
             {
+                var func = _func;
+                _func = null;
                 var result = default(T);
-                if (_func != null)
-                    result = _func();
+                if (func != null)
+                    result = func();
                 InternalResolve(result);
             }
             catch (Exception e)

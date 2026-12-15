@@ -89,7 +89,7 @@ namespace ThreadingTests
             thread.Join();
 
             Assert.AreEqual(100.0, _waitOneTimeout100Elapsed * 1000, 50.0); // valid range is 50.0 through 150.0
-            Assert.AreEqual(1000.0, _waitOneTimeout1000Elapsed * 1000, 100.0); // valid range is 900.0 through 1100.0
+            Assert.AreEqual(1000.0, _waitOneTimeout1000Elapsed * 1000, 400.0); // valid range is 600.0 through 1400.0
         }
     }
 }

@@ -100,7 +100,7 @@ namespace Uno.Threading//.Tasks
         readonly ManualResetEvent _manualResetEvent =
             new ManualResetEvent(false);
 
-        readonly TaskDelegate _taskDelegate;
+        TaskDelegate _taskDelegate;
 
         public Task(TaskDelegate taskDelegate)
         {
@@ -137,6 +137,7 @@ namespace Uno.Threading//.Tasks
             }
             finally
             {
+                ReleaseTaskDelegate();
                 _manualResetEvent.Set();
             }
         }
@@ -145,6 +146,11 @@ namespace Uno.Threading//.Tasks
         {
             if (_taskDelegate != null)
                 _taskDelegate(CancellationTokenSource.Token);
+        }
+
+        protected virtual void ReleaseTaskDelegate()
+        {
+            _taskDelegate = null;
         }
 
         public static Task Run(TaskDelegate taskDelegate, ITaskScheduler scheduler)
@@ -187,7 +193,7 @@ namespace Uno.Threading//.Tasks
 
         TResult _result = default(TResult);
 
-        readonly TaskDelegate<TResult> _taskDelegate;
+        TaskDelegate<TResult> _taskDelegate;
 
         public Task(TaskDelegate<TResult> taskDelegate) : base(null)
         {
@@ -200,6 +206,11 @@ namespace Uno.Threading//.Tasks
                 _result = _taskDelegate(CancellationTokenSource.Token);
         }
 
+        protected override void ReleaseTaskDelegate()
+        {
+            base.ReleaseTaskDelegate();
+            _taskDelegate = null;
+        }
     }
 
     internal interface ITaskScheduler : IDisposable

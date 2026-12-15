@@ -9,6 +9,7 @@ namespace Uno.Threading
     {
         extern(WIN32) readonly Win32Helpers.SemaphoreHandle _semaphoreHandle;
         extern(UNIX) readonly PthreadHelpers.SemaphoreHandle _semaphoreHandle;
+        bool _disposed;
 
         public Semaphore(int initialCount, int maxCount)
         {
@@ -61,12 +62,21 @@ namespace Uno.Threading
 
         public void Dispose()
         {
+            if (_disposed)
+                return;
+            _disposed = true;
+
             if defined(WIN32)
                 Win32Helpers.DisposeSemaphore(_semaphoreHandle);
             else if defined(UNIX)
                 PthreadHelpers.DisposeSemaphore(_semaphoreHandle);
             else
                 build_error;
+        }
+
+        ~Semaphore()
+        {
+            Dispose();
         }
     }
 }

@@ -394,6 +394,34 @@ namespace Uno.UX.Markup.Reflection
         public abstract string Name { get; }
 
         public abstract string DelegateName { get; }
+
+        protected abstract DataType DelegateType { get; }
+
+        public string DelegateReturnType
+        {
+            get
+            {
+                var dt = DelegateType as DelegateType;
+                return dt != null && dt.ReturnType != null ? dt.ReturnType.ToString() : null;
+            }
+        }
+
+        public string[] DelegateParameterTypes
+        {
+            get
+            {
+                var dt = DelegateType as DelegateType;
+                if (dt == null || dt.Parameters == null) return null;
+                var res = new string[dt.Parameters.Length];
+                for (int i = 0; i < res.Length; i++)
+                {
+                    var p = dt.Parameters[i];
+                    if (p.Modifier != 0) return null;
+                    res[i] = p.Type.ToString();
+                }
+                return res;
+            }
+        }
     }
 
     sealed class RegularEventReflector: EventReflector, Uno.UX.Markup.Reflection.IRegularEvent
@@ -408,6 +436,8 @@ namespace Uno.UX.Markup.Reflection
         public override string Name => _e.Name;
 
         public override string DelegateName => _e.ReturnType.ToString();
+
+        protected override DataType DelegateType => _e.ReturnType;
     }
 
     sealed class AttachedEventReflector: EventReflector, Uno.UX.Markup.Reflection.IAttachedEvent
@@ -430,6 +460,8 @@ namespace Uno.UX.Markup.Reflection
         public override string Name => _ae.Name;
 
         public override string DelegateName => _ae.DataType.ToString();
+
+        protected override DataType DelegateType => _ae.DataType;
     }
 
 

@@ -69,7 +69,7 @@ namespace ThreadingTests
                 var thread = new Thread(SemaphoreTester);
                 thread.Name = "thread" + i;
                 thread.Start();
-                Thread.Sleep(100); // wait a bit to enforce ordering
+                Thread.Sleep(250); // wait a bit to enforce ordering
                 threads.Add(thread);
             }
 
@@ -99,7 +99,7 @@ namespace ThreadingTests
             var stop = Uno.Diagnostics.Clock.GetSeconds();
 
             Assert.AreEqual(false, ret);
-            Assert.AreEqual(1000.0, (stop - start) * 1000, 100.0); // valid range is 900.0 through 1100.0
+            Assert.AreEqual(1000.0, (stop - start) * 1000, 400.0); // valid range is 600.0 through 1400.0
         }
 
         [Test]

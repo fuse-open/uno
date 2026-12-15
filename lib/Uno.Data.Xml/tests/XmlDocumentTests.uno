@@ -1168,5 +1168,39 @@ namespace XmlTests
             var comment = new XmlComment();
             comment.AppendChild(new XmlElement());
         }
+
+        [Test]
+        public void DocumentIsFreed()
+        {
+            var root = new WeakReference<XmlLinkedNode>(null);
+            var child = new WeakReference<XmlLinkedNode>(null);
+            var attribute = new WeakReference<XmlAttribute>(null);
+            LoadAndDrop(root, child, attribute);
+
+            if defined(CPLUSPLUS)
+            {
+                XmlLinkedNode n;
+                XmlAttribute a;
+                Assert.IsFalse(root.TryGetTarget(out n));
+                Assert.IsFalse(child.TryGetTarget(out n));
+                Assert.IsFalse(attribute.TryGetTarget(out a));
+            }
+        }
+
+        static void LoadAndDrop(WeakReference<XmlLinkedNode> root, WeakReference<XmlLinkedNode> child,
+            WeakReference<XmlAttribute> attribute)
+        {
+            if defined(CPLUSPLUS)
+                extern "::uAutoReleasePool __pool";
+            var document = XmlDocument.Load(xml3);
+            var mesh = document.DocumentElement.FindByName("mesh");
+            var node = mesh.FindByName("node");
+            Assert.AreEqual(mesh, node.Parent);
+            Assert.AreEqual("value1", node.Attributes["attr1"].Value.AsString());
+            Assert.AreEqual(node.Attributes.FirstChild, node.Attributes.LastChild.PreviousSibling);
+            root.SetTarget(document.DocumentElement);
+            child.SetTarget(node);
+            attribute.SetTarget(node.Attributes.LastChild);
+        }
     }
 }

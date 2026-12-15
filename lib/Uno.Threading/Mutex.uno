@@ -9,6 +9,7 @@ namespace Uno.Threading
     {
         extern(WIN32) readonly Win32Helpers.MutexHandle _mutexHandle;
         extern(UNIX) PthreadHelpers.MutexHandle _mutexHandle;
+        bool _disposed;
 
         public Mutex()
         {
@@ -47,12 +48,21 @@ namespace Uno.Threading
 
         public void Dispose()
         {
+            if (_disposed)
+                return;
+            _disposed = true;
+
             if defined(WIN32)
                 Win32Helpers.DisposeMutex(_mutexHandle);
             else if defined(UNIX)
                 PthreadHelpers.DisposeMutex(ref _mutexHandle);
             else
                 build_error;
+        }
+
+        ~Mutex()
+        {
+            Dispose();
         }
     }
 }
