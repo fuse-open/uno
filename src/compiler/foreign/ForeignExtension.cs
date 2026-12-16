@@ -23,6 +23,10 @@ namespace Uno.Compiler.Foreign
 
             var languages = new HashSet<string> { "CPlusPlus" };
 
+            AddTransform(new InlineNativeViewPass(Input.Bundle, _backend,
+                IsDefined("FOREIGN_SWIFT_SUPPORTED"), IsDefined("ANDROID")));
+            AddTransform(new InlineNativeViewStripPass(_backend));
+
             if (IsDefined("ANDROID"))
             {
                 AddTransform(new ForeignJavaPass(_backend));
