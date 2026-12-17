@@ -1,0 +1,7 @@
+<extensions backend="cil">
+    <require assembly="@('SixLabors.ImageSharp/lib/net8.0/SixLabors.ImageSharp.dll':path)" />
+    <require assembly="@('SixLabors.Fonts/lib/net8.0/SixLabors.Fonts.dll':path)" />
+    <require assembly="@('SixLabors.ImageSharp.Drawing/lib/net8.0/SixLabors.ImageSharp.Drawing.dll':path)" />
+    <require assembly="@('SixLabors.PolygonClipper/lib/net8.0/SixLabors.PolygonClipper.dll':path)" />
+    <require assembly="@('System.IO.Hashing/lib/net6.0/System.IO.Hashing.dll':path)" />
+</extensions>

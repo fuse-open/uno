@@ -1,5 +1,6 @@
 using Uno.Compiler.ExportTargetInterop;
 using Uno.Graphics.Utils.Text;
+using Uno.Graphics.Utils.ImageSharp;
 using Uno.IO;
 
 namespace Uno.Graphics.Utils.DotNet
@@ -7,11 +8,11 @@ namespace Uno.Graphics.Utils.DotNet
     extern(DOTNET)
     class DotNetFontFace : FontFace
     {
-        readonly Native.Fonts.FontFace _ff;
+        readonly ImageSharpFontFace _ff;
 
         public DotNetFontFace(Stream stream)
         {
-            _ff = new Native.Fonts.FontFace(stream);
+            _ff = new ImageSharpFontFace(stream);
         }
 
         public override void Dispose()
@@ -41,7 +42,7 @@ namespace Uno.Graphics.Utils.DotNet
 
         public override RenderedGlyph RenderGlyph(float size, char glyph)
         {
-            var g = _ff.RenderGlyph(size, glyph, Uno.Native.Fonts.FontRenderMode.Normal);
+            var g = _ff.RenderGlyph(size, glyph);
             return new RenderedGlyph
             {
                 Advance = new Float2(g.AdvanceX, g.AdvanceY),
