@@ -153,7 +153,7 @@
     "pinvoke/build.sh:file",
     "pinvoke/CMakeLists.txt:file",
     "pinvoke/pinvoke.uxl:extensions",
-    "cpp/ConvertUTF/ConvertUTF.c:file",
+    "cpp/ConvertUTF/ConvertUTF.cpp:file",
     "cpp/ConvertUTF/ConvertUTF.h:file",
     "src/Uno/Platform/Native/SDL2/SDL2GraphicsContext.uno:source",
     "src/Uno/Platform/Native/Win32/Win32GraphicsContext.uno:source",
