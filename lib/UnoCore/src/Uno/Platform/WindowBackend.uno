@@ -66,5 +66,43 @@ namespace Uno.Platform
         {
             return int2(0, 0);
         }
+
+        public virtual bool GetExtendContentIntoTitleBar()
+        {
+            return false;
+        }
+
+        public virtual void SetExtendContentIntoTitleBar(bool extend)
+        {
+        }
+
+        public virtual bool GetIsMaximized()
+        {
+            return false;
+        }
+
+        public virtual void Minimize()
+        {
+        }
+
+        public virtual void Maximize()
+        {
+        }
+
+        public virtual void Restore()
+        {
+        }
+
+        public virtual void ToggleMaximize()
+        {
+        }
+
+        public virtual void BeginMove()
+        {
+        }
+
+        public virtual void ShowSystemMenu(int2 clientPosition)
+        {
+        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using OpenGL;
 using OpenTK;
@@ -78,10 +79,86 @@ namespace Uno.AppLoader.WinForms
             GL = new GL();
         }
 
+        const int WM_NCHITTEST = 0x0084;
+        const int HTTRANSPARENT = -1;
+        const int SM_CYSIZEFRAME = 33;
+        const int SM_CXPADDEDBORDER = 92;
+
         public void SetDensity(float density)
         {
             CoreWindow.SetDensity(density);
         }
+
+        int GetTopResizeBorderThickness()
+        {
+            var dpiScale = CoreWindow.GetDensity();
+            var dpi = dpiScale > 0 ? (uint)System.Math.Round(dpiScale * 96.0) : 96u;
+            int nativeBorder;
+            try
+            {
+                nativeBorder = GetSystemMetricsForDpi(SM_CYSIZEFRAME, dpi)
+                    + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                nativeBorder = GetSystemMetrics(SM_CYSIZEFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
+            }
+
+            var minBorder = (int)System.Math.Ceiling(6.0 * (dpiScale > 0 ? dpiScale : 1.0));
+            return System.Math.Max(nativeBorder, minBorder);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_NCHITTEST &&
+                Window != null &&
+                Window.ExtendContentIntoTitleBar &&
+                !Window.IsFullscreen &&
+                !Window.IsMaximized)
+            {
+                var screenX = unchecked((short)(m.LParam.ToInt64() & 0xFFFF));
+                var screenY = unchecked((short)((m.LParam.ToInt64() >> 16) & 0xFFFF));
+                var topForm = FindForm();
+                if (topForm != null && topForm.IsHandleCreated && GetWindowRect(topForm.Handle, out var wr))
+                {
+                    if (screenX >= wr.Left && screenX < wr.Right &&
+                        screenY >= wr.Top && screenY < wr.Top + GetTopResizeBorderThickness())
+                    {
+                        m.Result = new IntPtr(HTTRANSPARENT);
+                        return;
+                    }
+                }
+                else
+                {
+                    var clientPt = PointToClient(new Point(screenX, screenY));
+                    if (clientPt.Y >= 0 && clientPt.Y < GetTopResizeBorderThickness())
+                    {
+                        m.Result = new IntPtr(HTTRANSPARENT);
+                        return;
+                    }
+                }
+            }
+
+            base.WndProc(ref m);
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [DllImport("user32.dll")]
+        static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [DllImport("user32.dll")]
+        static extern int GetSystemMetrics(int nIndex);
+
+        [DllImport("user32.dll")]
+        static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
 
         public void Initialize(IUnoWindow parent)
         {

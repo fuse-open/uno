@@ -149,6 +149,47 @@ namespace Uno.Platform
             set { Backend.SetFullscreen(value); }
         }
 
+        public bool ExtendContentIntoTitleBar
+        {
+            get { return Backend.GetExtendContentIntoTitleBar(); }
+            set { Backend.SetExtendContentIntoTitleBar(value); }
+        }
+
+        public bool IsMaximized
+        {
+            get { return Backend.GetIsMaximized(); }
+        }
+
+        public void Minimize()
+        {
+            Backend.Minimize();
+        }
+
+        public void Maximize()
+        {
+            Backend.Maximize();
+        }
+
+        public void Restore()
+        {
+            Backend.Restore();
+        }
+
+        public void ToggleMaximize()
+        {
+            Backend.ToggleMaximize();
+        }
+
+        public void BeginMove()
+        {
+            Backend.BeginMove();
+        }
+
+        public void ShowSystemMenu(int2 clientPosition)
+        {
+            Backend.ShowSystemMenu(clientPosition);
+        }
+
         [Obsolete("Deprecated: Please use Uno.Platform.EventSources.TextSource.IsTextInputActive")]
         public bool IsTextInputActive
         {

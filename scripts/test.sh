@@ -44,6 +44,8 @@ if [[ "$TARGET" == dotnet ]]; then
     if [[ "$OS" == Windows_NT ]]; then
         h1 "Testing Windows keyboard modifiers"
         dotnet run --project tests/WindowsKeyboard --configuration "$CONFIGURATION"
+        h1 "Testing Windows custom title bar"
+        dotnet run --project tests/WindowsTitleBar --configuration "$CONFIGURATION"
     fi
 fi
 
