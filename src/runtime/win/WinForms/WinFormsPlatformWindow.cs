@@ -8,6 +8,7 @@ namespace Uno.AppLoader.WinForms
         readonly UnoGLControl _control;
 
         PointerCursor _cursor = PointerCursor.Default;
+        bool _cursorHidden = false;
         bool _isTextInputActive = false;
         float _density = 1.0f;
 
@@ -101,9 +102,33 @@ namespace Uno.AppLoader.WinForms
             _cursor = p;
 
             if (p == PointerCursor.None)
-                Cursor.Hide();
+            {
+                if (!_cursorHidden)
+                {
+                    Cursor.Hide();
+                    _cursorHidden = true;
+                }
+            }
             else
-                _control.Cursor = WinFormsHelper.TryGetCursor(p);
+            {
+                if (_control != null)
+                    _control.Cursor = WinFormsHelper.TryGetCursor(p);
+
+                if (_cursorHidden)
+                {
+                    Cursor.Show();
+                    _cursorHidden = false;
+                }
+            }
+        }
+
+        internal void RestoreCursorVisibility()
+        {
+            if (_cursorHidden)
+            {
+                Cursor.Show();
+                _cursorHidden = false;
+            }
         }
 
         public override PointerCursor GetPointerCursor()

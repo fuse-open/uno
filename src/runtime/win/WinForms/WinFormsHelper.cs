@@ -36,28 +36,20 @@ namespace Uno.AppLoader.WinForms
                     return Cursors.AppStarting;
 
                 case PointerCursor.ResizeNorth:
-                    return Cursors.PanNorth;
+                case PointerCursor.ResizeSouth:
+                    return Cursors.SizeNS;
 
                 case PointerCursor.ResizeEast:
-                    return Cursors.PanEast;
-
-                case PointerCursor.ResizeSouth:
-                    return Cursors.PanSouth;
-
                 case PointerCursor.ResizeWest:
-                    return Cursors.PanWest;
+                    return Cursors.SizeWE;
 
                 case PointerCursor.ResizeNorthEast:
-                    return Cursors.PanNE;
+                case PointerCursor.ResizeSouthWest:
+                    return Cursors.SizeNESW;
 
                 case PointerCursor.ResizeNorthWest:
-                    return Cursors.PanNW;
-
                 case PointerCursor.ResizeSouthEast:
-                    return Cursors.PanSE;
-
-                case PointerCursor.ResizeSouthWest:
-                    return Cursors.PanSW;
+                    return Cursors.SizeNWSE;
 
                 case PointerCursor.IBeam:
                     return Cursors.IBeam;

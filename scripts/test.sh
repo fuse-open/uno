@@ -50,6 +50,8 @@ if [[ "$TARGET" == dotnet ]]; then
         dotnet run --project tests/WindowsWindowing --configuration "$CONFIGURATION"
         h1 "Testing Windows idle loop and zero-alloc ticks"
         dotnet run --project tests/WindowsIdleLoop --configuration "$CONFIGURATION"
+        h1 "Testing Windows pointer cursors"
+        dotnet run --project tests/WindowsCursor --configuration "$CONFIGURATION"
     fi
 fi
 

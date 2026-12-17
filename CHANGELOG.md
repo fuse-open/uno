@@ -45,6 +45,8 @@ Unreleased
   updates, and horizontal mouse wheel scrolling (`WM_MOUSEHWHEEL` and Shift+wheel)
 - Reuse `TimerEventArgs` across ticks for zero-allocation updates and adaptively throttle
   idle and minimized `MainLoop` wakeups via `MsgWaitForMultipleObjects`
+- Map resize `PointerCursor` values to standard resize cursors instead of pan cursors and
+  balance `Cursor.Hide()`/`Cursor.Show()` when transitioning away from `PointerCursor.None`
 
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)
