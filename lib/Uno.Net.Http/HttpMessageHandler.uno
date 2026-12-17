@@ -41,7 +41,7 @@ namespace Uno.Net.Http
                 if defined(CIL)
                     CilHttpMessageHandler.ProcessEvents();
                 if defined(LINUX || MSVC)
-                    XliHttpMessageHandler.ProcessEvents();
+                    CurlHttpClient.ProcessEvents();
             }
         }
 

@@ -5,7 +5,6 @@
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 #include <GLES2/gl2ext.h>
-#include <uBase/Vector2.h>
 #include <jni.h>
 
 class GLHelper
@@ -19,6 +18,7 @@ private:
     static EGLConfig _eglRenderConfig;
     static EGLContext _eglSurfaceContext;
     static EGLContext _eglWorkerThreadContext;
+    static EGLSurface _eglWorkerThreadSurface;
     static EGLDisplay _eglDisplay;
 
     static GLuint _dummyTexture;

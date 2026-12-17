@@ -5,7 +5,11 @@
   "outputType": "library",
   "includes": [
     "Bitmap.uno:source",
+    "cpp/ImageCodecs.uxl:extensions",
+    "cpp/FreeType.uxl:extensions",
+    "cpp/CppFreeType.h:file",
     "cpp/CppFontFace.uno:source",
+    "cpp/JpegHelper.h:file",
     "cpp/CppTexture.uno:source",
     "dotnet/DotNetFontFace.uno:source",
     "dotnet/DotNetTexture.uno:source",

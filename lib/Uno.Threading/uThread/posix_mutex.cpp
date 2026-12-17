@@ -1,7 +1,8 @@
 #include <uThread/posix_mutex.h>
 #include <pthread.h>
 #include <errno.h>
-#include <uBase/Time.h>
+#include <chrono>
+#include <sched.h>
 
 bool uPthreadCreateMutex(pthread_mutex_t* mutex)
 {
@@ -21,14 +22,14 @@ bool uPthreadWaitOneMutex(pthread_mutex_t* mutexHandle, int millisecondsTimeout)
         return pthread_mutex_trylock(mutexHandle) == 0;
 
     // spin-based emulation
-    long long timeout = uBase::GetTicks() + millisecondsTimeout * 10000ll;
-    while (pthread_mutex_trylock(mutexHandle) == EBUSY)
+    auto timeout = std::chrono::steady_clock::now() + std::chrono::milliseconds(millisecondsTimeout);
+    int result;
+    while ((result = pthread_mutex_trylock(mutexHandle)) == EBUSY)
     {
-        long long now = uBase::GetTicks();
-        if (now >= timeout)
+        if (std::chrono::steady_clock::now() >= timeout)
             return false;
 
         sched_yield();
     }
-    return true;
+    return result == 0;
 }

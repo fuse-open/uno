@@ -1,0 +1,19 @@
+<extensions backend="cplusplus">
+    <template name="jpeg">
+        <processFile headerFile="JpegHelper.h" />
+        <require linkLibrary="jpeg" condition="!ANDROID" />
+        <require staticLibrary="@(base.linkDirectory)/libjpeg.a" condition="ANDROID" />
+    </template>
+
+    <template name="png">
+        <require linkLibrary="png" condition="!ANDROID" />
+        <require staticLibrary="@(base.linkDirectory)/libpng.a" condition="ANDROID" />
+    </template>
+
+    <template name="ImageCodecs">
+        <require template="jpeg" />
+        <require template="png" />
+        <require linkLibrary="z" />
+        <require linkLibrary="bz2" condition="MAC" />
+    </template>
+</extensions>

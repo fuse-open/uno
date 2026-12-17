@@ -17,8 +17,6 @@ namespace Uno.Net.Http
         HttpRequestState _state;
         HttpResponseType _responseType;
 
-        byte[] _optionalPayloadCache = null;
-
         // The headers set, as name, value..., kept in preview builds for HttpObserver.
         List<string> _observedHeaders;
 
@@ -44,7 +42,7 @@ namespace Uno.Net.Http
             if defined(ANDROID)
                 _httpRequest = new AndroidHttpRequest(this, method, url);
             if defined(LINUX || MSVC)
-                _httpRequest = new XliHttpRequest(this, method, url);
+                _httpRequest = new CurlHttpRequest(this, method, url);
             if defined(APPLE)
                 _httpRequest = new iOSHttpRequest(this, method, url);
 
@@ -80,9 +78,6 @@ namespace Uno.Net.Http
         {
             _httpRequest.Dispose();
             _httpRequest = null;
-
-            if defined(CPLUSPLUS)
-                _optionalPayloadCache = null;
 
             GC.SuppressFinalize(this);
         }
@@ -419,17 +414,7 @@ namespace Uno.Net.Http
             if (Method == "GET" || Method == "HEAD" || data == null || data.Length == 0)
                 _httpRequest.SendAsync();
             else
-            {
-                // The following is used to protect c++ from the data being freed,
-                // in c# and js this data is captured by the http request and so
-                // it is safe during the transfer. This obviously isnt the case for
-                // c++ and so rather than hack around with the refcounts in
-                // implementation we use a field here.
-                if defined(CPLUSPLUS)
-                    _optionalPayloadCache = data;
-
                 _httpRequest.SendAsync(data);
-            }
 
             if defined(PREVIEW)
                 ObserveSent(data);

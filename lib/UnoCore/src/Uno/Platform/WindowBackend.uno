@@ -1,24 +1,9 @@
-using Uno.Compiler.ExportTargetInterop;
-
 namespace Uno.Platform
 {
-    using Xli;
-
-    public abstract class WindowBackend
+    extern(!MOBILE)
+    public abstract partial class WindowBackend
     {
         internal static WindowBackend Instance;
-
-        extern(CPLUSPLUS && !MOBILE)
-        static WindowBackend()
-        {
-            Instance = new XliWindow();
-        }
-
-        extern(DOTNET)
-        public static void SetInstance(WindowBackend instance)
-        {
-            Instance = instance;
-        }
 
         public abstract void Close();
         public abstract string GetTitle();

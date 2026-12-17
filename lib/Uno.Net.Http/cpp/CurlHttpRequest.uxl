@@ -1,0 +1,26 @@
+<extensions backend="cplusplus" condition="LINUX || MSVC">
+    <using namespace="Uno.Net.Http.Implementation" />
+
+    <type name="CurlSessionHandle"
+        typeName="::UnoCurl::Session*"
+        include="CurlNative.h" />
+
+    <type name="CurlEventHandle"
+        typeName="::UnoCurl::Event*"
+        include="CurlNative.h" />
+
+    <type name="CurlHttpClient">
+        <require source.include="CurlNative.h" />
+        <require linkLibrary="curl" />
+        <require preprocessorDefinition="CURL_STATICLIB" condition="MSVC" />
+        <require linkLibrary="ws2_32" condition="MSVC" />
+        <require linkLibrary="wldap32" condition="MSVC" />
+        <require linkLibrary="advapi32" condition="MSVC" />
+        <copyFile headerFile="CurlNative.h" />
+        <copyFile sourceFile="CurlNative.cpp" />
+    </type>
+
+    <type name="CurlHttpRequest">
+        <require source.include="CurlNative.h" />
+    </type>
+</extensions>

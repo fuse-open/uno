@@ -18,6 +18,7 @@
 #undef CreateMutex
 #undef CreateSemaphore
 #undef DeleteFile
+#undef DispatchMessage
 #undef FindFirstFile
 #undef GetCurrentDirectory
 #undef GetEnvironmentVariable

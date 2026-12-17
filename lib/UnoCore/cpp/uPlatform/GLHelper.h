@@ -6,6 +6,7 @@
 # endif
 # include <GL/glew.h>
 # include <GL/gl.h>
+# include <GL/wglew.h>
 # define U_GL_DESKTOP
 
 #elif defined(ANDROID)
