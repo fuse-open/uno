@@ -51,6 +51,51 @@ namespace Uno.AppLoader.WinForms
             _control.Window.IsFullscreen = fullscreen;
         }
 
+        public override bool GetExtendContentIntoTitleBar()
+        {
+            return _control.Window.ExtendContentIntoTitleBar;
+        }
+
+        public override void SetExtendContentIntoTitleBar(bool extend)
+        {
+            _control.Window.ExtendContentIntoTitleBar = extend;
+        }
+
+        public override bool GetIsMaximized()
+        {
+            return _control.Window.IsMaximized;
+        }
+
+        public override void Minimize()
+        {
+            _control.Window.Minimize();
+        }
+
+        public override void Maximize()
+        {
+            _control.Window.Maximize();
+        }
+
+        public override void Restore()
+        {
+            _control.Window.Restore();
+        }
+
+        public override void ToggleMaximize()
+        {
+            _control.Window.ToggleMaximize();
+        }
+
+        public override void BeginMove()
+        {
+            _control.Window.BeginMove();
+        }
+
+        public override void ShowSystemMenu(Int2 clientPosition)
+        {
+            _control.Window.ShowSystemMenu(clientPosition.X, clientPosition.Y);
+        }
+
         public override void SetPointerCursor(PointerCursor p)
         {
             _cursor = p;

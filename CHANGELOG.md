@@ -39,6 +39,8 @@ Unreleased
 
 ### Windows
 - Preserve the modifier keys of queued input events when a shortcut is released quickly.
+- Support extending app content into the native title bar (`Window.ExtendContentIntoTitleBar`)
+  with native window drag (`BeginMove`), maximize/restore/minimize, and system menu (`ShowSystemMenu`)
 
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)

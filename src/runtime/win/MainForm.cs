@@ -14,8 +14,43 @@ namespace Uno.AppLoader
 {
     public partial class MainForm : Form, IUnoWindow
     {
+        const int WM_NCCALCSIZE = 0x0083;
+        const int WM_NCHITTEST = 0x0084;
+        const int WM_NCLBUTTONDOWN = 0x00A1;
+        const int WM_SYSCOMMAND = 0x0112;
+        const int HTCLIENT = 1;
+        const int HTCAPTION = 2;
+        const int HTLEFT = 10;
+        const int HTRIGHT = 11;
+        const int HTTOP = 12;
+        const int HTTOPLEFT = 13;
+        const int HTTOPRIGHT = 14;
+        const int SM_CXSIZEFRAME = 32;
+        const int SM_CYSIZEFRAME = 33;
+        const int SM_CXPADDEDBORDER = 92;
+        const uint SWP_NOSIZE = 0x0001;
+        const uint SWP_NOMOVE = 0x0002;
+        const uint SWP_NOZORDER = 0x0004;
+        const uint SWP_NOACTIVATE = 0x0010;
+        const uint SWP_FRAMECHANGED = 0x0020;
+        const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
+        const uint MF_BYCOMMAND = 0x00000000;
+        const uint MF_ENABLED = 0x00000000;
+        const uint MF_GRAYED = 0x00000001;
+        const uint TPM_RIGHTBUTTON = 0x0002;
+        const uint TPM_RETURNCMD = 0x0100;
+        const uint SC_SIZE = 0xF000;
+        const uint SC_MOVE = 0xF010;
+        const uint SC_MINIMIZE = 0xF020;
+        const uint SC_MAXIMIZE = 0xF030;
+        const uint SC_RESTORE = 0xF120;
+        const int DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
+        const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+
         FormWindowState _state = FormWindowState.Normal;
         FormBorderStyle _style = FormBorderStyle.Sizable;
+        Size _preFullscreenClientSize;
+        bool _extendContentIntoTitleBar;
         readonly UnoGLControl _control = new UnoGLControl();
 
         public MainForm(Action initializeApp)
@@ -44,6 +79,179 @@ namespace Uno.AppLoader
             return (string) typeof(MainForm).Assembly.CustomAttributes
                 .First(a => a.AttributeType.Name == "AssemblyTitleAttribute")
                 .ConstructorArguments.First().Value;
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            if (_extendContentIntoTitleBar)
+                ApplyTitleBarFrame();
+        }
+
+        int GetTopResizeBorderThickness()
+        {
+            var dpiScale = _control.CoreWindow.GetDensity();
+            var dpi = dpiScale > 0 ? (uint)System.Math.Round(dpiScale * 96.0) : 96u;
+            int nativeBorder;
+            try
+            {
+                nativeBorder = GetSystemMetricsForDpi(SM_CYSIZEFRAME, dpi)
+                    + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                nativeBorder = GetSystemMetrics(SM_CYSIZEFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
+            }
+
+            var minBorder = (int)System.Math.Ceiling(6.0 * (dpiScale > 0 ? dpiScale : 1.0));
+            return System.Math.Max(nativeBorder, minBorder);
+        }
+
+        int GetHorizontalResizeBorderThickness()
+        {
+            var dpiScale = _control.CoreWindow.GetDensity();
+            var dpi = dpiScale > 0 ? (uint)System.Math.Round(dpiScale * 96.0) : 96u;
+            try
+            {
+                return GetSystemMetricsForDpi(SM_CXSIZEFRAME, dpi)
+                    + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                return GetSystemMetrics(SM_CXSIZEFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
+            }
+        }
+
+        void ApplyTitleBarFrame()
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            var extended = _extendContentIntoTitleBar && !IsFullscreen;
+            try
+            {
+                var margins = new MARGINS { cyTopHeight = extended ? 1 : 0 };
+                DwmExtendFrameIntoClientArea(Handle, ref margins);
+
+                var dark = extended ? 1 : 0;
+                if (DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int)) != 0)
+                    DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, ref dark, sizeof(int));
+            }
+            catch (DllNotFoundException)
+            {
+                // DWM unavailable on older or headless Windows configurations.
+            }
+            catch (EntryPointNotFoundException)
+            {
+            }
+
+            SetWindowPos(
+                Handle,
+                IntPtr.Zero,
+                0,
+                0,
+                0,
+                0,
+                SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+
+        protected override Size SizeFromClientSize(Size clientSize)
+        {
+            if (_extendContentIntoTitleBar && !IsFullscreen && IsHandleCreated && WindowState == FormWindowState.Normal)
+            {
+                if (GetWindowRect(Handle, out var wr) && GetClientRect(Handle, out var cr))
+                {
+                    var ncWidth = (wr.Right - wr.Left) - (cr.Right - cr.Left);
+                    var ncHeight = (wr.Bottom - wr.Top) - (cr.Bottom - cr.Top);
+                    if (ncWidth >= 0 && ncHeight >= 0)
+                        return new Size(clientSize.Width + ncWidth, clientSize.Height + ncHeight);
+                }
+            }
+
+            var baseSize = base.SizeFromClientSize(clientSize);
+            if (_extendContentIntoTitleBar && !IsFullscreen)
+            {
+                var ncWidth = baseSize.Width - clientSize.Width;
+                var bottomFrame = System.Math.Max(0, ncWidth / 2);
+                return new Size(baseSize.Width, clientSize.Height + bottomFrame);
+            }
+
+            return baseSize;
+        }
+
+        protected override void SetClientSizeCore(int x, int y)
+        {
+            if (_extendContentIntoTitleBar && !IsFullscreen)
+            {
+                var windowSize = SizeFromClientSize(new Size(x, y));
+                SetBoundsCore(Location.X, Location.Y, windowSize.Width, windowSize.Height, BoundsSpecified.Size);
+                return;
+            }
+
+            base.SetClientSizeCore(x, y);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            switch (m.Msg)
+            {
+                case WM_NCCALCSIZE:
+                    if (_extendContentIntoTitleBar && !IsFullscreen && m.WParam != IntPtr.Zero && m.LParam != IntPtr.Zero)
+                    {
+                        var nccsp = Marshal.PtrToStructure<NCCALCSIZE_PARAMS>(m.LParam);
+                        var origTop = nccsp.rgrc0.Top;
+                        base.WndProc(ref m);
+                        nccsp = Marshal.PtrToStructure<NCCALCSIZE_PARAMS>(m.LParam);
+
+                        if (IsZoomed(Handle))
+                        {
+                            var monitor = MonitorFromWindow(Handle, MONITOR_DEFAULTTONEAREST);
+                            var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+                            if (monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref mi))
+                                nccsp.rgrc0.Top = System.Math.Max(origTop, mi.rcWork.Top);
+                            else
+                                nccsp.rgrc0.Top = origTop + GetTopResizeBorderThickness();
+                        }
+                        else
+                        {
+                            nccsp.rgrc0.Top = origTop;
+                        }
+
+                        Marshal.StructureToPtr(nccsp, m.LParam, false);
+                        m.Result = IntPtr.Zero;
+                        return;
+                    }
+                    break;
+
+                case WM_NCHITTEST:
+                    base.WndProc(ref m);
+                    if (_extendContentIntoTitleBar && !IsFullscreen && !IsMaximized)
+                    {
+                        var hit = m.Result.ToInt64();
+                        if (hit == HTCLIENT || hit == HTLEFT || hit == HTRIGHT)
+                        {
+                            var screenX = unchecked((short)(m.LParam.ToInt64() & 0xFFFF));
+                            var screenY = unchecked((short)((m.LParam.ToInt64() >> 16) & 0xFFFF));
+                            if (GetWindowRect(Handle, out var wr))
+                            {
+                                var topBorder = GetTopResizeBorderThickness();
+                                if (screenY >= wr.Top && screenY < wr.Top + topBorder)
+                                {
+                                    var cornerWidth = GetHorizontalResizeBorderThickness() + topBorder;
+                                    if (screenX < wr.Left + cornerWidth)
+                                        m.Result = new IntPtr(HTTOPLEFT);
+                                    else if (screenX >= wr.Right - cornerWidth)
+                                        m.Result = new IntPtr(HTTOPRIGHT);
+                                    else
+                                        m.Result = new IntPtr(HTTOP);
+                                }
+                            }
+                        }
+                    }
+                    return;
+            }
+
+            base.WndProc(ref m);
         }
 
         public void MainLoop()
@@ -128,14 +336,27 @@ namespace Uno.AppLoader
                     {
                         _style = FormBorderStyle;
                         _state = WindowState;
+                        _preFullscreenClientSize = WindowState == FormWindowState.Normal ? ClientSize : Size.Empty;
                         WindowState = FormWindowState.Normal;
                         FormBorderStyle = FormBorderStyle.None;
                         WindowState = FormWindowState.Maximized;
+                        if (_extendContentIntoTitleBar)
+                            ApplyTitleBarFrame();
                     }
                     else
                     {
                         FormBorderStyle = _style;
                         WindowState = _state;
+                        if (_extendContentIntoTitleBar)
+                        {
+                            ApplyTitleBarFrame();
+                            if (_state == FormWindowState.Normal &&
+                                _preFullscreenClientSize.Width > 0 &&
+                                _preFullscreenClientSize.Height > 0)
+                            {
+                                SetClientSizeCore(_preFullscreenClientSize.Width, _preFullscreenClientSize.Height);
+                            }
+                        }
                     }
                 }
             }
@@ -145,6 +366,206 @@ namespace Uno.AppLoader
         {
             ClientSize = new Size(width, height);
         }
+
+        // Set at run time only; the designer must not save them.
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool ExtendContentIntoTitleBar
+        {
+            get { return _extendContentIntoTitleBar; }
+            set
+            {
+                if (value == _extendContentIntoTitleBar)
+                    return;
+
+                var preserveClientSize = IsHandleCreated && !IsFullscreen && WindowState == FormWindowState.Normal;
+                var previousClientSize = ClientSize;
+
+                _extendContentIntoTitleBar = value;
+                ApplyTitleBarFrame();
+
+                if (preserveClientSize && !IsDisposed)
+                    SetClientSizeCore(previousClientSize.Width, previousClientSize.Height);
+            }
+        }
+
+        public bool IsMaximized
+        {
+            get
+            {
+                if (IsFullscreen)
+                    return false;
+
+                if (IsHandleCreated && Visible)
+                    return IsZoomed(Handle);
+
+                return WindowState == FormWindowState.Maximized;
+            }
+        }
+
+        public void Minimize()
+        {
+            if (IsDisposed)
+                return;
+
+            WindowState = FormWindowState.Minimized;
+        }
+
+        public void Maximize()
+        {
+            if (IsDisposed || IsFullscreen)
+                return;
+
+            WindowState = FormWindowState.Maximized;
+        }
+
+        public void Restore()
+        {
+            if (IsDisposed)
+                return;
+
+            if (IsFullscreen)
+                IsFullscreen = false;
+
+            WindowState = FormWindowState.Normal;
+        }
+
+        public void ToggleMaximize()
+        {
+            if (IsDisposed || IsFullscreen)
+                return;
+
+            if (IsMaximized)
+                Restore();
+            else
+                Maximize();
+        }
+
+        public void BeginMove()
+        {
+            if (IsDisposed || !IsHandleCreated || IsFullscreen || WindowState == FormWindowState.Minimized)
+                return;
+
+            _control.RaiseMouseUp();
+
+            if (!Visible)
+                return;
+
+            ReleaseCapture();
+            SendMessage(Handle, WM_NCLBUTTONDOWN, new IntPtr(HTCAPTION), IntPtr.Zero);
+        }
+
+        public void ShowSystemMenu(int x, int y)
+        {
+            if (IsDisposed || !IsHandleCreated || !Visible)
+                return;
+
+            var hMenu = GetSystemMenu(Handle, false);
+            if (hMenu == IntPtr.Zero)
+                return;
+
+            var maximized = IsMaximized;
+            EnableMenuItem(hMenu, SC_RESTORE, MF_BYCOMMAND | (maximized ? MF_ENABLED : MF_GRAYED));
+            EnableMenuItem(hMenu, SC_MAXIMIZE, MF_BYCOMMAND | (maximized ? MF_GRAYED : MF_ENABLED));
+            EnableMenuItem(hMenu, SC_MOVE, MF_BYCOMMAND | (maximized ? MF_GRAYED : MF_ENABLED));
+            EnableMenuItem(hMenu, SC_SIZE, MF_BYCOMMAND | (maximized ? MF_GRAYED : MF_ENABLED));
+            EnableMenuItem(hMenu, SC_MINIMIZE, MF_BYCOMMAND | MF_ENABLED);
+
+            var screenPoint = PointToScreen(new Point(x, y));
+            var cmd = TrackPopupMenuEx(
+                hMenu,
+                TPM_RETURNCMD | TPM_RIGHTBUTTON,
+                screenPoint.X,
+                screenPoint.Y,
+                Handle,
+                IntPtr.Zero);
+
+            if (cmd != 0)
+                PostMessage(Handle, WM_SYSCOMMAND, new IntPtr(cmd), IntPtr.Zero);
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct NCCALCSIZE_PARAMS
+        {
+            public RECT rgrc0;
+            public RECT rgrc1;
+            public RECT rgrc2;
+            public IntPtr lppos;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct MONITORINFO
+        {
+            public int cbSize;
+            public RECT rcMonitor;
+            public RECT rcWork;
+            public uint dwFlags;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct MARGINS
+        {
+            public int cxLeftWidth;
+            public int cxRightWidth;
+            public int cyTopHeight;
+            public int cyBottomHeight;
+        }
+
+        [DllImport("user32.dll")]
+        static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+        [DllImport("user32.dll")]
+        static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [DllImport("user32.dll")]
+        static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+
+        [DllImport("user32.dll")]
+        static extern bool IsZoomed(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+        [DllImport("user32.dll")]
+        static extern int GetSystemMetrics(int nIndex);
+
+        [DllImport("user32.dll")]
+        static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
+
+        [DllImport("user32.dll")]
+        static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll")]
+        static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        static extern IntPtr GetSystemMenu(IntPtr hWnd, bool bRevert);
+
+        [DllImport("user32.dll")]
+        static extern int EnableMenuItem(IntPtr hMenu, uint uIDEnableItem, uint uEnable);
+
+        [DllImport("user32.dll")]
+        static extern int TrackPopupMenuEx(IntPtr hMenu, uint fuFlags, int x, int y, IntPtr hwnd, IntPtr lptpm);
+
+        [DllImport("dwmapi.dll")]
+        static extern int DwmExtendFrameIntoClientArea(IntPtr hWnd, ref MARGINS pMarInset);
+
+        [DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr hWnd, int attr, ref int attrValue, int attrSize);
 
         [DllImport("gdi32.dll")]
         static extern IntPtr CreateDC(string strDriver, string strDevice, string strOutput, IntPtr pData);
