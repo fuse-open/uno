@@ -15,6 +15,12 @@ namespace Uno.Platform
             return new Native.SDL2.SDL2Window(title);
         }
 
+        extern(SDL3)
+        internal static WindowBackend CreateNativeBackend(string title)
+        {
+            return new Native.SDL3.SDL3Window(title);
+        }
+
         protected bool _closed;
 
         public static void Initialize(string title)

@@ -9,8 +9,9 @@
     <require linkDirectory="/usr/local/lib" condition="MAC" />
 
     <!-- Config -->
-    <define SDL2="MAC || LINUX" />
-    
+    <define SDL2="0" />
+    <define SDL3="(MAC || LINUX) && !SDL2" />
+
     <!-- Dependencies -->
     <require linkLibrary="EGL" condition="ANDROID || LINUX && ARM" />
     <require linkLibrary="GLESv2" condition="ANDROID || LINUX && ARM" />
@@ -19,6 +20,7 @@
     <require linkLibrary="user32" condition="WIN32" />
     <require linkLibrary="gdi32" condition="WIN32" />
     <require linkLibrary="SDL2" condition="SDL2" />
+    <require linkLibrary="SDL3" condition="SDL3" />
     <require linkLibrary="GL" condition="LINUX" />
     <require linkLibrary="pthread" condition="LINUX" />
 
