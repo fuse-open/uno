@@ -1,0 +1,17 @@
+<extensions backend="cplusplus">
+    <template name="freetype">
+        <!-- FreeType headers on macOS (Homebrew on Apple Silicon). -->
+        <require includeDirectory="/opt/homebrew/opt/freetype/include/freetype2" condition="MAC" />
+
+        <!-- FreeType headers on macOS (Homebrew on Intel). -->
+        <require includeDirectory="/usr/local/opt/freetype/include/freetype2" condition="MAC" />
+
+        <!-- FreeType headers on Linux (standard system installation). -->
+        <require includeDirectory="/usr/include/freetype2" condition="LINUX" />
+
+        <require linkLibrary="freetype" condition="!ANDROID" />
+        <require staticLibrary="@(base.linkDirectory)/libfreetype.a" condition="ANDROID" />
+
+        <processFile headerFile="CppFreeType.h" />
+    </template>
+</extensions>

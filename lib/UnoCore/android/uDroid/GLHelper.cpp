@@ -1,6 +1,5 @@
 #include <uDroid/GLHelper.h>
 #include <uDroid/JNIHelper.h>
-#include <uBase/Console.h>
 #include <jni.h>
 @{Uno.Exception:includeDirective}
 
@@ -14,6 +13,7 @@ EGLConfig GLHelper::_eglRenderConfig;
 EGLContext GLHelper::_eglSurfaceContext = EGL_NO_CONTEXT;
 
 EGLContext GLHelper::_eglWorkerThreadContext = EGL_NO_CONTEXT;
+EGLSurface GLHelper::_eglWorkerThreadSurface = EGL_NO_SURFACE;
 
 GLuint GLHelper::_dummyTexture;
 jobject GLHelper::_dummyJavaSurface;
@@ -35,6 +35,9 @@ void GLHelper::DeInitGL()
     if (_eglPBufferSurface != EGL_NO_SURFACE)
         eglDestroySurface(_eglDisplay, _eglPBufferSurface);
 
+    if (_eglWorkerThreadSurface != EGL_NO_SURFACE)
+        eglDestroySurface(_eglDisplay, _eglWorkerThreadSurface);
+
     if (_eglDisplay != EGL_NO_DISPLAY)
         eglTerminate(_eglDisplay);
 
@@ -43,6 +46,7 @@ void GLHelper::DeInitGL()
     GLHelper::_eglDisplay = 0;
     GLHelper::_eglPBufferContext = EGL_NO_CONTEXT;
     GLHelper::_eglPBufferSurface = EGL_NO_SURFACE;
+    GLHelper::_eglWorkerThreadSurface = EGL_NO_SURFACE;
 }
 
 void GLHelper::InitGL()
@@ -62,9 +66,9 @@ void GLHelper::InitGL()
     _eglSurfaceContext = eglCreateContext(_eglDisplay, _eglRenderConfig, _eglPBufferContext, _contextAttribs);
     if (_eglSurfaceContext == EGL_NO_CONTEXT) U_THROW_IOE("Unable to create EGL Surface Context");
 
-    // Create worker-thread context: uses the config for rendering (so no buffer bit)
-    _eglWorkerThreadContext = eglCreateContext(_eglDisplay, _eglRenderConfig, _eglPBufferContext, _contextAttribs);
-    if (_eglWorkerThreadContext == EGL_NO_CONTEXT) U_THROW_IOE("Unable to create EGL Surface Context");
+    // The worker has its own pbuffer surface and shares resources with the main context.
+    _eglWorkerThreadContext = eglCreateContext(_eglDisplay, _eglPBufferConfig, _eglPBufferContext, _contextAttribs);
+    if (_eglWorkerThreadContext == EGL_NO_CONTEXT) U_THROW_IOE("Unable to create EGL worker context");
 
     // Create the surface
     CreatePBufferSurfaceAndMakeCurrent();
@@ -86,11 +90,14 @@ void GLHelper::CreatePBufferSurfaceAndMakeCurrent()
     EGLint pbufferAttribs[] = { EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE };
 
     _eglPBufferSurface = eglCreatePbufferSurface(_eglDisplay, _eglPBufferConfig, pbufferAttribs);
-    if (_eglPBufferSurface == EGL_FALSE)
+    if (_eglPBufferSurface == EGL_NO_SURFACE)
     {
-        uBase::Error->WriteLine((uBase::String)"Unable to make EGL pbuffer surface");
+        U_ERROR("Unable to make EGL pbuffer surface");
         U_THROW_IOE("Unable to make EGL pbuffer surface");
     }
+    _eglWorkerThreadSurface = eglCreatePbufferSurface(_eglDisplay, _eglPBufferConfig, pbufferAttribs);
+    if (_eglWorkerThreadSurface == EGL_NO_SURFACE)
+        U_THROW_IOE("Unable to make EGL worker pbuffer surface");
     MakeCurrent(_eglPBufferContext, _eglPBufferSurface);
 }
 
@@ -98,7 +105,7 @@ void GLHelper::MakeCurrent(EGLContext context, EGLSurface surface)
 {
     if (eglMakeCurrent(GLHelper::_eglDisplay, surface, surface, context) == EGL_FALSE)
     {
-        uBase::Error->WriteLine((uBase::String)"GLHelper::MakeCurrent: Unable to make EGL context current:" + (uBase::String)eglGetError());
+        U_ERROR("GLHelper::MakeCurrent: Unable to make EGL context current: %d", eglGetError());
         U_THROW_IOE("Unable to make EGL context current");
     }
 }
@@ -168,8 +175,8 @@ void GLHelper::SwapToDummySurface()
 
 void GLHelper::MakeWorkerThreadContextCurrent()
 {
-    if (!_eglPBufferSurface) U_LOG("PBuffer has somehow been destroyed (or was not created)");
-    MakeCurrent(_eglWorkerThreadContext, _eglPBufferSurface);
+    if (_eglWorkerThreadSurface == EGL_NO_SURFACE) U_LOG("Worker PBuffer has somehow been destroyed (or was not created)");
+    MakeCurrent(_eglWorkerThreadContext, _eglWorkerThreadSurface);
 }
 
 void GLHelper::DestroyRenderSurface(EGLSurface surface)
@@ -225,8 +232,6 @@ void GLHelper::_setEGLConfig(bool forPBuffer)
     EGLint cs = 0, cd = 0, cb = 0;
     int cc = 0;
 
-    const uBase::Vector4i& colorBits = uBase::Vector4i(8, 8, 8, 8);
-
     for (int i = 0; i < numConfigs; i++)
     {
         EGLint samples, depth, stencil, buffer, r, g, b, a, render;
@@ -240,7 +245,7 @@ void GLHelper::_setEGLConfig(bool forPBuffer)
         eglGetConfigAttrib(_eglDisplay, configs[i], EGL_SAMPLES, &samples);
 
         if (samples >= cs && depth >= cd && buffer >= cb &&
-            r <= colorBits.R && g <= colorBits.G && b <= colorBits.B && a <= colorBits.A)
+            r <= 8 && g <= 8 && b <= 8 && a <= 8)
         {
             cs = samples;
             cd = depth;

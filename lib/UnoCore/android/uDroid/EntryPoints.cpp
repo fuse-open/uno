@@ -1,8 +1,4 @@
 
-#include <uBase/Time.h>
-#include <uBase/BaseLib.h>
-#include <XliPlatform/PlatformSpecific/Android.h>
-
 #include <uDroid/GLHelper.h>
 #include <uDroid/JNIHelper.h>
 
@@ -218,9 +214,6 @@ jint JNI_OnLoad(JavaVM* vm, void* reserved)
 
     // systems
     JniHelper::Init(vm, env, activityClass, nativeExternClass);
-    uBase::BaseLib::Init();
-    Xli::PlatformSpecific::Android::PostInit();
-    Xli::PlatformSpecific::Android::SetLogTag("@(activity.name)");
 
 
     // java callbacks

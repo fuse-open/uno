@@ -1,3 +1,4 @@
+using Uno;
 using Uno.Compiler.ExportTargetInterop;
 using Uno.Graphics.Utils.Text;
 using Uno.IO;
@@ -5,116 +6,183 @@ using Uno.IO;
 namespace Uno.Graphics.Utils.Cpp
 {
     [TargetSpecificType]
-    [Set("typeName", "uImage::FontFace*")]
-    [Set("forwardDeclaration", "namespace uImage { class FontFace; }")]
-    [Require("header.include", "uImage/FontFace.h")]
-    extern(CPLUSPLUS)
-    struct CppFontFaceHandle
+    [Set("typeName", "FT_Library")]
+    [Set("include", "CppFreeType.h")]
+    extern(CPLUSPLUS) struct FreeTypeLibraryHandle {}
+
+    [TargetSpecificType]
+    [Set("typeName", "FT_Face")]
+    [Set("include", "CppFreeType.h")]
+    extern(CPLUSPLUS) struct FreeTypeFaceHandle {}
+
+    [TargetSpecificType]
+    [Set("typeName", "FT_Byte*")]
+    [Set("include", "CppFreeType.h")]
+    extern(CPLUSPLUS) struct FontDataHandle {}
+
+    [Require("source.include", "CppFreeType.h")]
+    [Require("source.include", "cstdlib")]
+    [Require("source.include", "cstring")]
+    [Require("template", "freetype")]
+    extern(CPLUSPLUS) class CppFontFace : FontFace
     {
-    }
-
-    [Require("source.include", "uBase/BufferStream.h")]
-    [Require("source.include", "uBase/Bundle.h")]
-    [Require("template", "uImage")]
-    extern(CPLUSPLUS)
-    class CppFontFace : FontFace
-    {
-        static CppFontFaceHandle LoadFontFaceHandle(string filename)
-        @{
-            uCString temp($0);
-            uBase::Auto<uBase::Stream> f = uBase::Bundle->OpenFile(uBase::String(temp.Ptr, (int)temp.Length));
-            return uImage::FontFace::Load(f);
-        @}
-
-        static CppFontFaceHandle LoadFontFaceHandle(byte []data, int offset, int length)
-        @{
-            uBase::BufferStream stream(new uBase::BufferPtr((char*)$0->Ptr() + $1, $2, false), true, false);
-            return uImage::FontFace::Load(&stream);
-        @}
-
-        CppFontFaceHandle _handle;
+        FreeTypeLibraryHandle _library;
+        FreeTypeFaceHandle _face;
+        FontDataHandle _fontData;
+        bool _disposed;
 
         public CppFontFace(BundleFile file)
         {
-            _handle = LoadFontFaceHandle(file.BundlePath);
+            byte[] data = file.ReadAllBytes();
+            Init(data, 0, data.Length);
         }
 
         public CppFontFace(byte[] data, int offset, int length)
         {
-            _handle = LoadFontFaceHandle(data, offset, length);
+            Init(data, offset, length);
         }
 
-        public override void Dispose()
+        void Init(byte[] data, int offset, int length)
+        {
+            if (data == null || offset < 0 || length < 0 || offset > data.Length - length)
+                throw new ArgumentException("data");
+
+            _library = InitLibrary();
+            try
+            {
+                _fontData = CopyFontData(data, offset, length);
+                try
+                {
+                    _face = OpenFace(_library, _fontData, length);
+                }
+                catch (Exception)
+                {
+                    extern(_fontData) "std::free($0)";
+                    throw;
+                }
+            }
+            catch (Exception)
+            {
+                extern(_library) "FT_Done_FreeType($0)";
+                throw;
+            }
+        }
+
+        static FreeTypeLibraryHandle InitLibrary()
         @{
-            @{$$._handle}->Release();
-            @{$$._handle} = 0;
+            FT_Library library = nullptr;
+            if (FT_Init_FreeType(&library))
+                U_THROW_IOE("Error initializing FreeType");
+            return library;
         @}
+
+        static FontDataHandle CopyFontData(byte[] data, int offset, int length)
+        @{
+            FT_Byte* copy = (FT_Byte*)std::malloc($2 ? $2 : 1);
+            if (!copy)
+                U_THROW_IOE("Could not allocate font data");
+            std::memcpy(copy, (const char*)$0->Ptr() + $1, $2);
+            return copy;
+        @}
+
+        static FreeTypeFaceHandle OpenFace(FreeTypeLibraryHandle library, FontDataHandle data, int length)
+        @{
+            FT_Face face = nullptr;
+            if (FT_New_Memory_Face($0, $1, $2, 0, &face))
+                U_THROW_IOE("Error loading font face");
+            return face;
+        @}
+
+        public override void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            extern(_face, _fontData, _library)
+            @{
+                FT_Done_Face($0);
+                std::free($1);
+                FT_Done_FreeType($2);
+            @}
+            _face = extern<FreeTypeFaceHandle> "nullptr";
+            _fontData = extern<FontDataHandle> "nullptr";
+            _library = extern<FreeTypeLibraryHandle> "nullptr";
+        }
 
         public override string FamilyName
         {
-            get
-            @{
-                const auto temp = @{$$._handle}->GetFamilyName();
-                return uString::Utf8(temp.Ptr(), temp.Length());
-            @}
+            get { return extern<string>(_face) "uString::Utf8($0->family_name)"; }
         }
 
         public override string StyleName
         {
-            get
-            @{
-                const auto temp = @{$$._handle}->GetStyleName();
-                return uString::Utf8(temp.Ptr(), temp.Length());
-            @}
+            get { return extern<string>(_face) "uString::Utf8($0->style_name)"; }
         }
 
         public override float GetAscender(float size)
-        @{
-            return @{$$._handle}->GetAscender($0);
-        @}
+        {
+            return extern<float>(_face, size)
+                "$1 * (float)$0->ascender / (float)$0->units_per_EM";
+        }
 
         public override float GetDescender(float size)
-        @{
-            return @{$$._handle}->GetDescender($0);
-        @}
+        {
+            return extern<float>(_face, size)
+                "-$1 * (float)$0->descender / (float)$0->units_per_EM";
+        }
 
         public override float GetLineHeight(float size)
-        @{
-            return @{$$._handle}->GetLineHeight($0);
-        @}
+        {
+            return extern<float>(_face, size)
+                "$1 * (float)$0->height / (float)$0->units_per_EM";
+        }
 
         public override bool ContainsGlyph(float size, char glyph)
-        @{
-            return @{$$._handle}->ContainsGlyph($0, $1);
-        @}
+        {
+            return extern<bool>(_face, glyph) "FT_Get_Char_Index($0, $1) != 0";
+        }
 
-        [Require("source.include", "uImage/Bitmap.h")]
         public override RenderedGlyph RenderGlyph(float size, char glyph)
         @{
-            uBase::Vector2 advance, bearing;
-            uBase::Auto<uImage::Bitmap> bitmap = @{$$._handle}->RenderGlyph($0, $1, uImage::FontRenderModeNormal, &advance, &bearing);
-            uArray* bytes = uArray::New(@{byte[]:typeof}, bitmap->GetSizeInBytes(), bitmap->GetPtr());
+            if (FT_Set_Pixel_Sizes(@{$$._face}, 0, (FT_UInt)$0) ||
+                FT_Load_Char(@{$$._face}, $1, FT_LOAD_RENDER))
+                U_THROW_IOE("Error rendering font glyph");
+
+            FT_GlyphSlot slot = @{$$._face}->glyph;
+            int width = slot->bitmap.width;
+            int height = slot->bitmap.rows;
+            uArray* bytes = uArray::New(@{byte[]:typeof}, width * height);
+            unsigned char* dst = (unsigned char*)bytes->Ptr();
+            for (int y = 0; y < height; y++)
+            {
+                const unsigned char* src = slot->bitmap.buffer +
+                    (slot->bitmap.pitch >= 0 ? y * slot->bitmap.pitch :
+                     (height - 1 - y) * -slot->bitmap.pitch);
+                std::memcpy(dst + y * width, src, width);
+            }
 
             return @{RenderedGlyph(float2,float2,int2,Format,byte[]):New(
-                @{float2(float,float):new(advance.X, advance.Y)},
-                @{float2(float,float):new(bearing.X, bearing.Y)},
-                @{int2(int,int):new(bitmap->GetWidth(), bitmap->GetHeight())},
-                @{Uno.Graphics.Format.L8},
-                bytes)};
+                @{float2(float,float):new((float)slot->advance.x / 64.0f, (float)slot->advance.y / 64.0f)},
+                @{float2(float,float):new((float)slot->bitmap_left, (float)-slot->bitmap_top)},
+                @{int2(int,int):new(width, height)},
+                @{Uno.Graphics.Format.L8}, bytes)};
         @}
 
         public override bool TryGetKerning(float size, char left, char right, out float2 result)
         @{
-            uBase::Vector2 kerning;
-            if (@{$$._handle}->TryGetKerning($0, $1, $2, &kerning))
-            {
-                $3->X = kerning.X;
-                $3->Y = kerning.Y;
-                return true;
-            }
+            if (FT_Set_Pixel_Sizes(@{$$._face}, 0, (FT_UInt)$0))
+                U_THROW_IOE("Error setting font size");
 
-            $3->X = $3->Y = 0;
-            return false;
+            FT_Vector kerning;
+            if (FT_Get_Kerning(@{$$._face}, FT_Get_Char_Index(@{$$._face}, $1),
+                FT_Get_Char_Index(@{$$._face}, $2), FT_KERNING_DEFAULT, &kerning))
+            {
+                $3->X = $3->Y = 0;
+                return false;
+            }
+            $3->X = (float)kerning.x / 64.0f;
+            $3->Y = (float)kerning.y / 64.0f;
+            return true;
         @}
     }
 }

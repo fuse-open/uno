@@ -1,6 +1,32 @@
 <extensions backend="cplusplus">
 
-    <require template="XliPlatform" />
+    <!-- Homebrew headers and libraries on macOS (Apple Silicon). -->
+    <require includeDirectory="/opt/homebrew/include" condition="MAC" />
+    <require linkDirectory="/opt/homebrew/lib" condition="MAC" />
+
+    <!-- Homebrew headers and libraries on macOS (Intel). -->
+    <require includeDirectory="/usr/local/include" condition="MAC" />
+    <require linkDirectory="/usr/local/lib" condition="MAC" />
+
+    <!-- Config -->
+    <define SDL2="MAC || LINUX" />
+    
+    <!-- Dependencies -->
+    <require linkLibrary="EGL" condition="ANDROID || LINUX && ARM" />
+    <require linkLibrary="GLESv2" condition="ANDROID || LINUX && ARM" />
+    <require linkLibrary="GLEW" condition="WIN32 || MAC || LINUX && !ARM" />
+    <require linkLibrary="opengl32" condition="WIN32" />
+    <require linkLibrary="user32" condition="WIN32" />
+    <require linkLibrary="gdi32" condition="WIN32" />
+    <require linkLibrary="SDL2" condition="SDL2" />
+    <require linkLibrary="GL" condition="LINUX" />
+    <require linkLibrary="pthread" condition="LINUX" />
+
+    <!-- Unicode conversion -->
+    <copyFile name="ConvertUTF/ConvertUTF.h" targetName="@(headerDirectory)/ConvertUTF.h" />
+    <require headerFile="ConvertUTF.h" />
+    <copyFile name="ConvertUTF/ConvertUTF.c" targetName="@(sourceDirectory)/ConvertUTF.c" />
+    <require sourceFile="ConvertUTF.c" />
 
     <!-- Core source code -->
     <processFile headerFile="uno.h" />
@@ -20,12 +46,45 @@
     <processFile headerFile="uno/WinAPI.h" condition="WIN32" />
 
     <!-- Graphics headers -->
-    <processFile headerFile="uPlatform/GraphicsContext.h" condition="!MOBILE && OPENGL" />
-    <processFile headerFile="uPlatform/GLHelper.h" condition="OPENGL" />
+    <processFile headerFile="uPlatform/GLHelper.h" condition="OPENGL || !MOBILE && !CONSOLE" />
 
     <!-- Entrypoint -->
     <processFile sourceFile="main-app.cpp" condition="!MOBILE && !CONSOLE"/>
+    <processFile sourceFile="uPlatform/Win32Window.cpp" condition="WIN32 && !CONSOLE" />
     <processFile sourceFile="main-console.cpp" condition="!MOBILE && CONSOLE"/>
     <processFile sourceFile="main-mobile.cpp" condition="MOBILE" />
+
+    <!-- Android dependencies -->
+    <require condition="ANDROID" linkLibrary="android" />
+    <require condition="ANDROID" linkLibrary="log" />
+
+    <!-- iOS dependencies -->
+    <require condition="IOS" xcode.framework="AudioToolbox" />
+    <require condition="IOS" xcode.framework="AVFoundation" />
+    <require condition="IOS" xcode.framework="CFNetwork" />
+    <require condition="IOS" xcode.framework="CoreAudio" />
+    <require condition="IOS" xcode.framework="CoreGraphics" />
+    <require condition="IOS" xcode.framework="CoreMotion" />
+    <require condition="IOS" xcode.framework="Foundation" />
+    <require condition="IOS && !METAL" xcode.framework="OpenGLES" />
+    <require condition="IOS" xcode.framework="QuartzCore" />
+    <require condition="IOS" xcode.framework="UIKit" />
+
+    <!-- macOS dependencies -->
+    <require condition="MAC" linkLibrary="m" />
+    <require condition="MAC" linkLibrary="iconv" />
+    <require condition="MAC" xcode.framework="OpenGL" />
+    <require condition="MAC" xcode.framework="ForceFeedback" />
+    <require condition="MAC" xcode.framework="Cocoa" />
+    <require condition="MAC" xcode.framework="Carbon" />
+    <require condition="MAC" xcode.framework="IOKit" />
+    <require condition="MAC" xcode.framework="CoreAudio" />
+    <require condition="MAC" xcode.framework="CoreVideo" />
+    <require condition="MAC" xcode.framework="AudioToolbox" />
+    <require condition="MAC" xcode.framework="AudioUnit" />
+    <require condition="MAC" xcode.framework="AVFoundation" />
+    <require condition="MAC" xcode.framework="CoreHaptics" />
+    <require condition="MAC" xcode.framework="GameController" />
+    <require condition="MAC" xcode.framework="Metal" />
 
 </extensions>
