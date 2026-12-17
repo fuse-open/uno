@@ -1007,10 +1007,10 @@ uString* uString::Utf8(const char* mutf8, size_t length)
 
     // Convert UTF-8 to UTF-16
     uString* string = New(length);
-    const UTF8* src_p = (const UTF8*)src;
-    UTF16* dst_p = (UTF16*)string->_ptr;
+    const llvm::UTF8* src_p = (const llvm::UTF8*)src;
+    llvm::UTF16* dst_p = (llvm::UTF16*)string->_ptr;
 
-    if (ConvertUTF8toUTF16(&src_p, src_p + length, &dst_p, dst_p + length, lenientConversion) != conversionOK)
+    if (llvm::ConvertUTF8toUTF16(&src_p, src_p + length, &dst_p, dst_p + length, llvm::lenientConversion) != llvm::conversionOK)
     {
         if (src != mutf8)
             free(src);
@@ -1020,7 +1020,7 @@ uString* uString::Utf8(const char* mutf8, size_t length)
     if (src != mutf8)
         free(src);
 
-    string->_length = (size_t)(dst_p - (UTF16*)string->_ptr);
+    string->_length = (size_t)(dst_p - (llvm::UTF16*)string->_ptr);
     string->_ptr[string->_length] = 0;
     return string;
 }
@@ -1127,19 +1127,19 @@ char* uAllocCStr(const uString* string, size_t* length)
 
     // Convert UTF-16 to UTF-8
     size_t src_len = string->_length;
-    const UTF16* src_p = (const UTF16*)string->_ptr;
+    const llvm::UTF16* src_p = (const llvm::UTF16*)string->_ptr;
 
     size_t dst_len = src_len * 4;
     char* dst = (char*)malloc(dst_len + 1);
-    UTF8* dst_p = (UTF8*)dst;
+    llvm::UTF8* dst_p = (llvm::UTF8*)dst;
 
-    if (ConvertUTF16toUTF8(&src_p, src_p + src_len, &dst_p, dst_p + dst_len, lenientConversion) != conversionOK)
+    if (llvm::ConvertUTF16toUTF8(&src_p, src_p + src_len, &dst_p, dst_p + dst_len, llvm::lenientConversion) != llvm::conversionOK)
     {
         free(dst);
         U_THROW_IOE("Invalid UTF-16 string");
     }
 
-    dst_len = (size_t)(dst_p - (UTF8*)dst);
+    dst_len = (size_t)(dst_p - (llvm::UTF8*)dst);
     size_t null_count = 0;
 
     // Check for modified UTF-8

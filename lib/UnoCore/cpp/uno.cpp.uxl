@@ -25,8 +25,8 @@
     <!-- Unicode conversion -->
     <copyFile name="ConvertUTF/ConvertUTF.h" targetName="@(headerDirectory)/ConvertUTF.h" />
     <require headerFile="ConvertUTF.h" />
-    <copyFile name="ConvertUTF/ConvertUTF.c" targetName="@(sourceDirectory)/ConvertUTF.c" />
-    <require sourceFile="ConvertUTF.c" />
+    <copyFile name="ConvertUTF/ConvertUTF.cpp" targetName="@(sourceDirectory)/ConvertUTF.cpp" />
+    <require sourceFile="ConvertUTF.cpp" />
 
     <!-- Core source code -->
     <processFile headerFile="uno.h" />
