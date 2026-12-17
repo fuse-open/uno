@@ -46,6 +46,8 @@ if [[ "$TARGET" == dotnet ]]; then
         dotnet run --project tests/WindowsKeyboard --configuration "$CONFIGURATION"
         h1 "Testing Windows custom title bar"
         dotnet run --project tests/WindowsTitleBar --configuration "$CONFIGURATION"
+        h1 "Testing Windows windowing, DPI, and wheel input"
+        dotnet run --project tests/WindowsWindowing --configuration "$CONFIGURATION"
     fi
 fi
 

@@ -32,13 +32,11 @@ namespace Uno.AppLoader.WinForms
         {
             get
             {
-                const int CS_VREDRAW = 0x1;
-                const int CS_HREDRAW = 0x2;
                 const int CS_OWNDC = 0x20;
 
                 var cp = base.CreateParams;
-                // Setup necessary class style for OpenGL on windows
-                cp.ClassStyle |= CS_VREDRAW | CS_HREDRAW | CS_OWNDC;
+                // Setup necessary class style for OpenGL on windows (avoid CS_HREDRAW/CS_VREDRAW resize wobble)
+                cp.ClassStyle |= CS_OWNDC;
                 return cp;
             }
         }
@@ -80,6 +78,7 @@ namespace Uno.AppLoader.WinForms
         }
 
         const int WM_NCHITTEST = 0x0084;
+        const int WM_MOUSEHWHEEL = 0x020E;
         const int HTTRANSPARENT = -1;
         const int SM_CYSIZEFRAME = 33;
         const int SM_CXPADDEDBORDER = 92;
@@ -106,6 +105,22 @@ namespace Uno.AppLoader.WinForms
 
             var minBorder = (int)System.Math.Ceiling(6.0 * (dpiScale > 0 ? dpiScale : 1.0));
             return System.Math.Max(nativeBorder, minBorder);
+        }
+
+        public void NotifySizeChanged()
+        {
+            Bootstrapper.OnWindowSizeChanged(CoreWindow);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            // Rendered completely by OpenGL.
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (!DesignMode && Application.Current != null && ClientSize.Width > 0 && ClientSize.Height > 0)
+                OnRender();
         }
 
         protected override void WndProc(ref Message m)
@@ -139,6 +154,23 @@ namespace Uno.AppLoader.WinForms
                 }
             }
 
+            if (m.Msg == WM_MOUSEHWHEEL)
+            {
+                var rawDelta = unchecked((short)((m.WParam.ToInt64() >> 16) & 0xFFFF));
+                var numLinesPerScroll = SystemInformation.MouseWheelScrollLines;
+                var deltaMode = numLinesPerScroll > 0
+                    ? WheelDeltaMode.DeltaLine
+                    : WheelDeltaMode.DeltaPage;
+
+                var delta = deltaMode == WheelDeltaMode.DeltaLine
+                    ? (rawDelta / 120.0f) * numLinesPerScroll
+                    : rawDelta / 120.0f;
+                // Positive WM_MOUSEHWHEEL tilts right; Uno wheel delta follows scroll-content sign.
+                Bootstrapper.OnMouseWheel(CoreWindow, -delta, 0, (int)deltaMode);
+                m.Result = IntPtr.Zero;
+                return;
+            }
+
             base.WndProc(ref m);
         }
 
@@ -159,6 +191,7 @@ namespace Uno.AppLoader.WinForms
 
         [DllImport("user32.dll")]
         static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
+
 
         public void Initialize(IUnoWindow parent)
         {
@@ -203,7 +236,10 @@ namespace Uno.AppLoader.WinForms
                     : WheelDeltaMode.DeltaPage;
 
                 var delta = deltaMode == WheelDeltaMode.DeltaLine ? (e.Delta / 120.0f) * numLinesPerScroll : e.Delta / 120.0f;
-                Bootstrapper.OnMouseWheel(CoreWindow, 0, delta, (int)deltaMode);
+                if ((ModifierKeys & Keys.Shift) != 0)
+                    Bootstrapper.OnMouseWheel(CoreWindow, delta, 0, (int)deltaMode);
+                else
+                    Bootstrapper.OnMouseWheel(CoreWindow, 0, delta, (int)deltaMode);
             };
 
             PreviewKeyDown += (sender, e) =>
@@ -283,60 +319,84 @@ namespace Uno.AppLoader.WinForms
         }
 
         Size _oldClientSize;
-        bool _wasResized;
+        bool _isRendering;
+
         public bool OnRender()
         {
-            var redraw = _wasResized;
+            if (IsDisposed || Disposing)
+                return false;
 
-            /*
-             * The size of the backbuffer may not be up to date with the Native window size,
-             * before after a swap, according to the EGL Specification at this section '3.10.1.1 - Native Windows Resizing'.
-             * So a redraw is neccessary the next frame if the Window size has changed.
-             */
-            if (_oldClientSize != ClientSize)
-            {
-                _oldClientSize = ClientSize;
-                _wasResized = true;
-            }
-            else
-            {
-                _wasResized = false;
-            }
+            if (_isRendering || ClientSize.Width <= 0 || ClientSize.Height <= 0)
+                return true;
 
-            if (Application.Current != null)
-            {
-                OnPreUpdate();
-                Bootstrapper.OnUpdate();
-                redraw = redraw || Bootstrapper.DrawNextFrame;
-                if (redraw)
-                {
-                    Bootstrapper.OnDraw();
-                    OnPostDraw();
-                }
-            }
-            else
-            {
-                const float R = 30.0f / 255.0f;
-                const float G = 30.0f / 255.0f;
-                const float B = 30.0f / 255.0f;
-
-                GL.ClearColor(R, G, B, 1);
-                GL.Clear(GLClearBufferMask.ColorBufferBit);
-            }
-
+            _isRendering = true;
             try
             {
-                if (redraw)
+                /*
+                 * Per EGL 3.10.1.1 (Native Windows Resizing), ANGLE detects the resized HWND
+                 * and reallocates the swapchain on SwapBuffers. Flush/reallocate before drawing
+                 * the new layout so we never render the new viewport into the old-sized buffer.
+                 */
+                var sizeChanged = _oldClientSize != ClientSize;
+                if (sizeChanged)
                 {
-                    _glContext.SwapBuffers();
+                    var hadPreviousSize = _oldClientSize.Width > 0 && _oldClientSize.Height > 0;
+                    _oldClientSize = ClientSize;
+                    _glContext.Update(_glWindow);
+                    if (hadPreviousSize)
+                    {
+                        try
+                        {
+                            _glContext.SwapBuffers();
+                        }
+                        catch
+                        {
+                            return false;
+                        }
+                    }
                 }
 
-                return true;
+                var redraw = sizeChanged;
+
+                if (Application.Current != null)
+                {
+                    OnPreUpdate();
+                    Bootstrapper.OnUpdate();
+                    redraw = redraw || Bootstrapper.DrawNextFrame;
+                    if (redraw)
+                    {
+                        Bootstrapper.OnDraw();
+                        OnPostDraw();
+                    }
+                }
+                else
+                {
+                    const float R = 30.0f / 255.0f;
+                    const float G = 30.0f / 255.0f;
+                    const float B = 30.0f / 255.0f;
+
+                    GL.ClearColor(R, G, B, 1);
+                    GL.Clear(GLClearBufferMask.ColorBufferBit);
+                }
+
+                try
+                {
+                    if (redraw)
+                    {
+                        _glContext.SwapBuffers();
+                    }
+
+                    return true;
+                }
+                catch
+                {
+                    // Window was closed, usually ...
+                    return false;
+                }
             }
-            catch
+            finally
             {
-                // Window was closed, usually ...
-                return false;
+                _isRendering = false;
             }
         }
 
