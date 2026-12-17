@@ -14,10 +14,16 @@ namespace Uno.AppLoader
 {
     public partial class MainForm : Form, IUnoWindow
     {
+        const int WM_SIZE = 0x0005;
+        const int WM_ERASEBKGND = 0x0014;
         const int WM_NCCALCSIZE = 0x0083;
         const int WM_NCHITTEST = 0x0084;
         const int WM_NCLBUTTONDOWN = 0x00A1;
         const int WM_SYSCOMMAND = 0x0112;
+        const int WM_TIMER = 0x0113;
+        const int WM_ENTERSIZEMOVE = 0x0231;
+        const int WM_EXITSIZEMOVE = 0x0232;
+        const int WM_DPICHANGED = 0x02E0;
         const int HTCLIENT = 1;
         const int HTCAPTION = 2;
         const int HTLEFT = 10;
@@ -46,23 +52,32 @@ namespace Uno.AppLoader
         const uint SC_RESTORE = 0xF120;
         const int DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
         const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+        static readonly IntPtr ResizeTimerId = new IntPtr(1);
 
         FormWindowState _state = FormWindowState.Normal;
         FormBorderStyle _style = FormBorderStyle.Sizable;
         Size _preFullscreenClientSize;
         bool _extendContentIntoTitleBar;
         readonly UnoGLControl _control = new UnoGLControl();
+        bool _inSizeMove;
+        bool _resizeTimerActive;
+        double _lastResizeRenderTime;
 
         public MainForm(Action initializeApp)
         {
             InitializeComponent();
+            ResizeRedraw = false;
             Controls.Add(_control);
             _control.Initialize(this);
             var dpi = DpiAwareness.GetDpi(Handle);
             _control.SetDensity((float)dpi);
             ClientSize = new Size((int)(375*dpi), (int)(667*dpi));
             FormClosing += (sender, e) => e.Cancel = _control.OnClosing();
-            FormClosed += (sender, e) => _control.OnClosed();
+            FormClosed += (sender, e) =>
+            {
+                StopResizeTimer();
+                _control.OnClosed();
+            };
             Title = GetAssemblyTitle();
 
             initializeApp();
@@ -191,6 +206,48 @@ namespace Uno.AppLoader
             base.SetClientSizeCore(x, y);
         }
 
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            _inSizeMove = false;
+            StopResizeTimer();
+            base.OnHandleDestroyed(e);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            // UnoGLControl fills the client area and paints via OpenGL; avoid WinForms flicker.
+        }
+
+        void StartResizeTimer()
+        {
+            if (!_resizeTimerActive && IsHandleCreated)
+                _resizeTimerActive = SetTimer(Handle, ResizeTimerId, 16, IntPtr.Zero) != IntPtr.Zero;
+        }
+
+        void StopResizeTimer()
+        {
+            if (!_resizeTimerActive)
+                return;
+
+            if (IsHandleCreated)
+                KillTimer(Handle, ResizeTimerId);
+
+            _resizeTimerActive = false;
+        }
+
+        void RenderDuringResize(bool fromTimer = false)
+        {
+            if (IsDisposed || Disposing || !IsHandleCreated || WindowState == FormWindowState.Minimized)
+                return;
+
+            var now = Clock.GetSeconds();
+            if (fromTimer && now - _lastResizeRenderTime < 0.012)
+                return;
+
+            _lastResizeRenderTime = now;
+            _control.OnRender();
+        }
+
         protected override void WndProc(ref Message m)
         {
             switch (m.Msg)
@@ -249,6 +306,68 @@ namespace Uno.AppLoader
                         }
                     }
                     return;
+
+                case WM_ERASEBKGND:
+                    m.Result = new IntPtr(1);
+                    return;
+
+                case WM_ENTERSIZEMOVE:
+                    _inSizeMove = true;
+                    StartResizeTimer();
+                    base.WndProc(ref m);
+                    return;
+
+                case WM_EXITSIZEMOVE:
+                    _inSizeMove = false;
+                    StopResizeTimer();
+                    base.WndProc(ref m);
+                    RenderDuringResize();
+                    return;
+
+                case WM_SIZE:
+                    base.WndProc(ref m);
+                    if (_inSizeMove)
+                        RenderDuringResize();
+                    return;
+
+                case WM_TIMER:
+                    if (m.WParam == ResizeTimerId)
+                    {
+                        if (_inSizeMove)
+                            RenderDuringResize(fromTimer: true);
+                        else
+                            StopResizeTimer();
+                        return;
+                    }
+                    break;
+
+                case WM_DPICHANGED:
+                    var dpiX = unchecked((ushort)(m.WParam.ToInt64() & 0xFFFF));
+                    if (dpiX > 0)
+                        _control.SetDensity(dpiX / 96.0f);
+
+                    if (m.LParam != IntPtr.Zero)
+                    {
+                        var suggested = Marshal.PtrToStructure<RECT>(m.LParam);
+                        var width = suggested.Right - suggested.Left;
+                        var height = suggested.Bottom - suggested.Top;
+                        if (width > 0 && height > 0)
+                        {
+                            SetWindowPos(
+                                Handle,
+                                IntPtr.Zero,
+                                suggested.Left,
+                                suggested.Top,
+                                width,
+                                height,
+                                SWP_NOZORDER | SWP_NOACTIVATE);
+                        }
+                    }
+
+                    _control.NotifySizeChanged();
+                    RenderDuringResize();
+                    m.Result = IntPtr.Zero;
+                    return;
             }
 
             base.WndProc(ref m);
@@ -280,35 +399,47 @@ namespace Uno.AppLoader
                     targetTime = 1.0 / mode.dmDisplayFrequency;
             }
 
-            while (!IsDisposed)
+            try
             {
-                var msg = new MSG();
-                while (PeekMessage(ref msg, IntPtr.Zero, 0, 0, 0x0001 /*PM_REMOVE*/))
+                while (!IsDisposed)
                 {
-                    TranslateMessage(ref msg);
-                    DispatchMessage(ref msg);
-                }
+                    var msg = new MSG();
+                    while (PeekMessage(ref msg, IntPtr.Zero, 0, 0, 0x0001 /*PM_REMOVE*/))
+                    {
+                        TranslateMessage(ref msg);
+                        DispatchMessage(ref msg);
+                    }
 
-                if (useD3DKMT)
-                {
-                    D3DKMTWaitForVerticalBlankEvent(ref waitForVblankEvent);
-
-                    if (!_control.OnRender())
-                        return;
-                }
-                else
-                {
-                    var startTime = Clock.GetSeconds();
-
-                    if (!_control.OnRender())
+                    if (IsDisposed)
                         return;
 
-                    var renderTime = Clock.GetSeconds() - startTime;
-                    var msTimeout = (int)((targetTime - renderTime) * 1000.0 + 0.5);
+                    if (useD3DKMT)
+                    {
+                        D3DKMTWaitForVerticalBlankEvent(ref waitForVblankEvent);
 
-                    if (msTimeout > 0)
-                        Thread.Sleep(msTimeout);
+                        if (!_control.OnRender())
+                            return;
+                    }
+                    else
+                    {
+                        var startTime = Clock.GetSeconds();
+
+                        if (!_control.OnRender())
+                            return;
+
+                        var renderTime = Clock.GetSeconds() - startTime;
+                        var msTimeout = (int)((targetTime - renderTime) * 1000.0 + 0.5);
+
+                        if (msTimeout > 0)
+                            Thread.Sleep(msTimeout);
+                    }
                 }
+            }
+            finally
+            {
+                StopResizeTimer();
+                if (openAdapter.hDc != IntPtr.Zero)
+                    DeleteDC(openAdapter.hDc);
             }
         }
 
@@ -569,6 +700,15 @@ namespace Uno.AppLoader
 
         [DllImport("gdi32.dll")]
         static extern IntPtr CreateDC(string strDriver, string strDevice, string strOutput, IntPtr pData);
+
+        [DllImport("gdi32.dll")]
+        static extern bool DeleteDC(IntPtr hdc);
+
+        [DllImport("user32.dll")]
+        static extern IntPtr SetTimer(IntPtr hWnd, IntPtr nIDEvent, uint uElapse, IntPtr lpTimerFunc);
+
+        [DllImport("user32.dll")]
+        static extern bool KillTimer(IntPtr hWnd, IntPtr uIDEvent);
 
         [DllImport("user32.dll")]
         static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);

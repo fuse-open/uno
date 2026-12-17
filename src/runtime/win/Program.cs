@@ -15,7 +15,7 @@ namespace Uno.AppLoader
         {
             System.Windows.Forms.Application.EnableVisualStyles();
             System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
-            DpiAwareness.SetDpiAware(DpiAwareness.ProcessDpiAwareness.SystemAware);
+            DpiAwareness.SetPerMonitorV2DpiAware();
             new MainForm(UnoGenerated).MainLoop();
         }
 

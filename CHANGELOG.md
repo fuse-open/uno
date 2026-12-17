@@ -41,6 +41,8 @@ Unreleased
 - Preserve the modifier keys of queued input events when a shortcut is released quickly.
 - Support extending app content into the native title bar (`Window.ExtendContentIntoTitleBar`)
   with native window drag (`BeginMove`), maximize/restore/minimize, and system menu (`ShowSystemMenu`)
+- Smooth live window resizing, per-monitor V2 DPI awareness with live `WM_DPICHANGED`
+  updates, and horizontal mouse wheel scrolling (`WM_MOUSEHWHEEL` and Shift+wheel)
 
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)

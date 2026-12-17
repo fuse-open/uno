@@ -9,6 +9,27 @@ namespace Uno.AppLoader
 {
     public static class DpiAwareness
     {
+        const int ERROR_ACCESS_DENIED = 5;
+        static readonly IntPtr DpiAwarenessContextPerMonitorAwareV2 = new IntPtr(-4);
+
+        public static void SetPerMonitorV2DpiAware()
+        {
+            try
+            {
+                if (NativeMethods.SetProcessDpiAwarenessContext(DpiAwarenessContextPerMonitorAwareV2))
+                    return;
+
+                if (Marshal.GetLastWin32Error() == ERROR_ACCESS_DENIED)
+                    return;
+            }
+            catch (EntryPointNotFoundException)
+            {
+                // Older Windows versions before 10 1703 fall back below.
+            }
+
+            SetDpiAware(ProcessDpiAwareness.MonitorAware);
+        }
+
         public static void SetDpiAware(ProcessDpiAwareness value)
         {
             if (Environment.OSVersion.Version >= new Version(6, 3) /* Windows 8.1 */)
@@ -29,22 +50,34 @@ namespace Uno.AppLoader
 
         public static double GetDpi(IntPtr hWnd)
         {
+            if (hWnd != IntPtr.Zero)
+            {
+                try
+                {
+                    var windowDpi = NativeMethods.GetDpiForWindow(hWnd);
+                    if (windowDpi > 0)
+                        return (double)windowDpi / 96.0;
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    // Older Windows versions before 10 1607 fall back below.
+                }
+            }
+
             if (Environment.OSVersion.Version >= new Version(6, 3) /* Windows 8.1 */)
             {
                 // Return per monitor dpi
                 var monitor = NativeMethods.MonitorFromWindow(hWnd, 0x00000002 /* MONITOR_DEFAULTTONEAREST */);
                 uint dpiX, dpiY;
-                NativeMethods.GetDpiForMonitor(monitor, 0, out dpiX, out dpiY);
-                return (double)dpiX / 96.0;
+                if (NativeMethods.GetDpiForMonitor(monitor, 0, out dpiX, out dpiY) == HRESULT.Ok && dpiX > 0)
+                    return (double)dpiX / 96.0;
             }
-            else
-            {
-                // Return system dpi
-                var hDC = NativeMethods.GetDC(IntPtr.Zero);
-                var dpiX = NativeMethods.GetDeviceCaps(hDC, DeviceCap.LOGPIXELSX);
-                NativeMethods.ReleaseDC(IntPtr.Zero, hDC);
-                return (double)dpiX / 96.0;
-            }
+
+            // Return system dpi
+            var hDC = NativeMethods.GetDC(IntPtr.Zero);
+            var systemDpiX = NativeMethods.GetDeviceCaps(hDC, DeviceCap.LOGPIXELSX);
+            NativeMethods.ReleaseDC(IntPtr.Zero, hDC);
+            return systemDpiX > 0 ? (double)systemDpiX / 96.0 : 1.0;
         }
 
         static class NativeMethods
@@ -66,6 +99,12 @@ namespace Uno.AppLoader
 
             [DllImport("user32.dll")]
             public static extern bool SetProcessDPIAware();
+
+            [DllImport("user32.dll", SetLastError = true)]
+            public static extern bool SetProcessDpiAwarenessContext(IntPtr dpiContext);
+
+            [DllImport("user32.dll")]
+            public static extern uint GetDpiForWindow(IntPtr hwnd);
 
             [DllImport("Shcore.dll")]
             public static extern HRESULT SetProcessDpiAwareness(ProcessDpiAwareness value);
