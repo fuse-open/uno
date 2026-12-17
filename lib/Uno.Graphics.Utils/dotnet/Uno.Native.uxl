@@ -1,9 +1,0 @@
-<extensions backend="cil">
-
-    <template name="Uno.Native">
-        <require assembly="@('Uno.Native/Uno.Native.dll':path)" />
-        <require unmanagedLibrary="@('Uno.Native/libuAsset.dylib':path)" condition="HOST_MAC" />
-        <require unmanagedLibrary="@('Uno.Native/uAsset.dll':path)" condition="HOST_WIN32" />
-    </template>
-
-</extensions>

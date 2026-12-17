@@ -10,11 +10,6 @@
         <require port="libpng" condition="WEBGL" />
         <require linkLibrary="png" condition="!ANDROID && !WEBGL" />
         <require staticLibrary="@(base.linkDirectory)/libpng.a" condition="ANDROID" />
-    </template>
-
-    <template name="ImageCodecs">
-        <require template="jpeg" />
-        <require template="png" />
         <require linkLibrary="z" />
         <require linkLibrary="bz2" condition="MAC" />
     </template>
