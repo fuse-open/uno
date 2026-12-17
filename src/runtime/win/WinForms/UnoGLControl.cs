@@ -441,5 +441,13 @@ namespace Uno.AppLoader.WinForms
         {
             Cursor = cursor;
         }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                CoreWindow?.RestoreCursorVisibility();
+
+            base.Dispose(disposing);
+        }
     }
 }
