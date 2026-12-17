@@ -21,6 +21,7 @@ Unreleased
 - Build Android apps on Windows and Linux hosts with cross-platform image resizing and
   package extraction (#538)
 - Select the default emulator ABI from the host architecture (#547)
+- Capture native stack traces on Android (#544)
 
 ### Android and iOS
 - Reduce the size of release builds (#539)
@@ -30,7 +31,6 @@ Unreleased
 - Make iOS 15 the default deployment target (#547)
 - Adopt the `UIScene` life cycle for Xcode 27 (#531)
 - Resolve source and header path casing in generated Xcode projects (#530)
-- Reduce the size of release builds (#539)
 
 ### macOS
 - Use the `arm64` app loader on Apple Silicon (#533)
@@ -39,9 +39,22 @@ Unreleased
 
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)
+- Fix false E4040 accessibility errors in generated shader functions (#546)
+
+### Foreign code
+- Add Kotlin and Swift foreign code support on Android and iOS (#548)
+- Generate SwiftUI and Compose native views from inline UX blocks (#549)
+
+### Runtime and resources
+- Fix leaks in threading, XML, UX name tables, file sources, and Android wrappers (#541)
+- Release GL buffers, textures, and render targets when finalized (#545)
+
+### File I/O
+- Read read-only files with read-only access (#543)
 
 ### `Uno.Net.Http` library
 - Add `HttpObserver` for preview builds (#540)
+- Fix HTTP request leaks and crashes on Android and iOS (#542)
 
 ### Dependencies
 - Update `lodash` (#526, #527) and `shell-quote` (#529)
