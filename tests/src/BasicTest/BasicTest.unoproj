@@ -1,0 +1,9 @@
+{
+  "outputType": "test",
+  "references": [
+    "Uno.Testing"
+  ],
+  "includes": [
+    "BasicTests.uno:source"
+  ]
+}

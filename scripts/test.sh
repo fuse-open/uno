@@ -17,6 +17,12 @@ uno config -v
 h1 "Starting test suite"
 ########################
 
+# CI has limited resources, so run only the basic test suite there.
+if [[ "$BASIC_TESTS_ONLY" == 1 ]]; then
+    uno test $TARGET tests/src/BasicTest/BasicTest.unoproj $UNO_TEST_ARGS
+    exit $?
+fi
+
 # Run library tests
 if [[ "$SKIP_LIB_TESTS" != 1 ]]; then
     uno test $TARGET lib $UNO_TEST_ARGS
@@ -24,7 +30,7 @@ fi
 
 # Run uno/ux tests
 if [[ "$SKIP_UNO_TESTS" != 1 ]]; then
-    uno test $TARGET tests/src/{Uno,UX}Test $UNO_TEST_ARGS
+    uno test $TARGET tests/src $UNO_TEST_ARGS
 fi
 
 # Run compiler tests
@@ -67,7 +73,7 @@ if [[ "$SKIP_LIB_TESTS" != 1 ]]; then
 fi
 
 if [[ "$SKIP_UNO_TESTS" != 1 ]]; then
-    uno test $TARGET tests/src/{Uno,UX}Test $UNO_TEST_ARGS --build-only
+    uno test $TARGET tests/src $UNO_TEST_ARGS --build-only
 fi
 
 uno build $TARGET --no-strip tests/libtest
