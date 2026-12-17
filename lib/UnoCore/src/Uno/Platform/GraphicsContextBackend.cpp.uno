@@ -21,6 +21,12 @@ namespace Uno.Platform
             return new Native.SDL2.SDL2GraphicsContext(windowHandle);
         }
 
+        extern(SDL3)
+        static GraphicsContextBackend CreateNativeContext(long windowHandle)
+        {
+            return new Native.SDL3.SDL3GraphicsContext(windowHandle);
+        }
+
         public static void Shutdown()
         {
             var context = GraphicsContextBackend.Instance;

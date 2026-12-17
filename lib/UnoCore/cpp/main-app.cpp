@@ -21,7 +21,11 @@
 #if WIN32
 #include <uno/WinAPI.h>
 #else
+#if @(SDL3:defined)
+#include <SDL3/SDL.h>
+#elif @(SDL2:defined)
 #include <SDL2/SDL.h>
+#endif
 #endif
 
 #ifdef DEBUG_DUMPS
