@@ -1,0 +1,28 @@
+if DOTNET {
+    FuseOpen.Native.Fonts: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Fonts/2.0.0#sha256=4f6eb1d04876cbcf4ffcad175f5b30c601e39f83158aad5eb486abd71b766302"
+    FuseOpen.Native.Images: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Images/2.0.0#sha256=a12a63b604f3ca3a049b838b89fe97e8aecd150c5b7b705e69311a8e36c55344"
+}
+if DOTNET && HOST_LINUX && HOST_ARM64 {
+    FuseOpen.Native.Fonts.Stb.linux-arm64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Fonts.Stb.linux-arm64/2.0.0#sha256=69f204f6d5a7599689786c60b15d0a366f4b2646aeff918e3707f34fb6eb3e40"
+    FuseOpen.Native.Images.Stb.linux-arm64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Images.Stb.linux-arm64/2.0.0#sha256=bc71352b6f0650ddb1c6793e68b44708e73be8313360b430b22da6f62fdd66d5"
+}
+if DOTNET && HOST_LINUX && HOST_X64 {
+    FuseOpen.Native.Fonts.Stb.linux-x64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Fonts.Stb.linux-x64/2.0.0#sha256=2d300f2812fdef5ff448dd20f9bfaed8ef4f9d513e9dc3440086cd66683dea81"
+    FuseOpen.Native.Images.Stb.linux-x64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Images.Stb.linux-x64/2.0.0#sha256=fef0d6d5344f0570b521bd6fccd893ee6742b771bf7aee1becb7cb9384feba5b"
+}
+if DOTNET && HOST_MAC && HOST_ARM64 {
+    FuseOpen.Native.Fonts.Stb.osx-arm64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Fonts.Stb.osx-arm64/2.0.0#sha256=ea7d88e3f9166d235ca577983b13cc111ca40ab6ce3a7ac657b1434c8eaa09cf"
+    FuseOpen.Native.Images.Stb.osx-arm64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Images.Stb.osx-arm64/2.0.0#sha256=5f9dfdb1655a734e22f213497a30b2422ec8a84d88090683623427719cc6c2b3"
+}
+if DOTNET && HOST_MAC && HOST_X64 {
+    FuseOpen.Native.Fonts.Stb.osx-x64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Fonts.Stb.osx-x64/2.0.0#sha256=666e0c28723603b72caa102af15468911b1faed7b53ab5d976868472ffaf75f4"
+    FuseOpen.Native.Images.Stb.osx-x64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Images.Stb.osx-x64/2.0.0#sha256=f5436c29756880f778fabd0fae2a46a8e14399a641ba0fa51ee15f9d26cc5810"
+}
+if DOTNET && HOST_WIN32 && HOST_ARM64 {
+    FuseOpen.Native.Fonts.Stb.win-arm64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Fonts.Stb.win-arm64/2.0.0#sha256=27f690dc8ae2f7a89f8ec341f5271cd89e08e8de4ab20b46a8c8d8bfb0547022"
+    FuseOpen.Native.Images.Stb.win-arm64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Images.Stb.win-arm64/2.0.0#sha256=e22b689986cc1233e9cfb720e71c5d7bdca0524841e26d958982bdf8d4330c01"
+}
+if DOTNET && HOST_WIN32 && HOST_X64 {
+    FuseOpen.Native.Fonts.Stb.win-x64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Fonts.Stb.win-x64/2.0.0#sha256=4921f9249aacbd90c1cf2c54cc9491d3099c7e23166803692384d10b664d02d8"
+    FuseOpen.Native.Images.Stb.win-x64: "https://www.nuget.org/api/v2/package/FuseOpen.Native.Images.Stb.win-x64/2.0.0#sha256=3db6a68507981e23e50a9bd5e7a680be6cab20ae209ace2a2b0bd5d3f955c9a6"
+}

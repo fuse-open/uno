@@ -128,6 +128,7 @@ namespace Uno.Graphics
         RGBA8888 = 3,
         RGBA4444 = 4,
         RGBA5551 = 5,
-        RGB565 = 6
+        RGB565 = 6,
+        RGB888 = 7
     }
 }

@@ -1,6 +1,0 @@
-if DOTNET && HOST_WIN32 {
-    /* 1.44MB */ Uno.Native: "https://www.nuget.org/api/v2/package/uno-asset-importer-win32-x64/1.0.0#sha256=a8a165ab3c26bbd8c7e12a9a245838a4444fd68fb9053a1bf980764be80ed69f"
-}
-if DOTNET && HOST_MAC {
-    /* 1.08MB */ Uno.Native: "https://www.nuget.org/api/v2/package/uno-asset-importer-macOS/1.0.0#sha256=2453fce2e764d76b45cd93e84860d0a5aeb4af69d1b50f289b512dd4981f495c"
-}
