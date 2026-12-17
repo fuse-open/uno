@@ -41,6 +41,10 @@ if [[ "$TARGET" == dotnet ]]; then
     dotnet test --verbosity detailed \
         src/test/tests/bin/$CONFIGURATION/net10.0/Uno.TestRunner.Tests.dll \
         src/ux/tests/bin/$CONFIGURATION/net10.0/Uno.UX.Markup.Tests.dll
+    if [[ "$OS" == Windows_NT ]]; then
+        h1 "Testing Windows keyboard modifiers"
+        dotnet run --project tests/WindowsKeyboard --configuration "$CONFIGURATION"
+    fi
 fi
 
 if [[ "$SKIP_SUBSEQUENT" == 1 ]]; then

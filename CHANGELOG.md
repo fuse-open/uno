@@ -37,6 +37,9 @@ Unreleased
 - Build `pinvoke` libraries for `x86_64` and `arm64` (#547)
 - Update native libs and tools for `arm64` (#547)
 
+### Windows
+- Preserve the modifier keys of queued input events when a shortcut is released quickly.
+
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)
 - Fix false E4040 accessibility errors in generated shader functions (#546)

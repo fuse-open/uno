@@ -72,8 +72,10 @@ namespace Uno.AppLoader.WinForms
 
         public static bool GetKeyState(Key key)
         {
+            // Dispatch the modifiers of the queued input message. A physical
+            // key may have been released before the UI thread handles it.
             Keys vKey;
-            return TryGetVKey(key, out vKey) && (GetAsyncKeyState(vKey) & 0x8000) != 0;
+            return TryGetVKey(key, out vKey) && (GetKeyState(vKey) & 0x8000) != 0;
         }
 
         static bool TryGetVKey(MouseButton button, out Keys result)
@@ -923,5 +925,8 @@ namespace Uno.AppLoader.WinForms
 
         [DllImport("user32.dll")]
         static extern short GetAsyncKeyState(Keys vKey);
+
+        [DllImport("user32.dll")]
+        static extern short GetKeyState(Keys vKey);
     }
 }
