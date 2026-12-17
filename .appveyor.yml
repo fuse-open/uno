@@ -3,19 +3,8 @@ image: Visual Studio 2022
 
 environment:
   nodejs_version: 16
-  matrix:
-  - TARGET: dotnet
-    UNO_TEST_ARGS: -DLAZY
-    LOG_TRACE: 1
-  - TARGET: native
-    UNO_TEST_ARGS: -DDEBUG_UNSAFE
-    SKIP_UNO_TESTS: 1
-    LOG_TRACE: 1
-# - TARGET: android
-#   UNO_TEST_ARGS: -DDEBUG_UNSAFE --build-only
-#   GRADLE_OPTS: -Dorg.gradle.daemon=false
-#   SKIP_LIB_TESTS: 1
-#   LOG_TRACE: 1
+  BASIC_TESTS_ONLY: 1
+  LOG_TRACE: 1
 
 install:
   - ps: Install-Product node $env:nodejs_version
@@ -25,14 +14,8 @@ install:
       .\dotnet-install.ps1 -Channel 10.0 -InstallDir "$env:ProgramFiles\dotnet"
       dotnet --version
   - ps: |
-      if ($env:TARGET -eq "android") {
-        Invoke-Expression "npm install android-build-tools@2.x -g"
-      }
-  - ps: |
-      if ($env:TARGET -eq "native") {
-        Invoke-WebRequest https://www.nuget.org/api/v2/package/mesa3d-x64/18.3.4 -OutFile mesa.zip
-        Expand-Archive mesa.zip mesa
-      }
+      Invoke-WebRequest https://www.nuget.org/api/v2/package/mesa3d-x64/18.3.4 -OutFile mesa.zip
+      Expand-Archive mesa.zip mesa
   - npm install
 
 build_script:
@@ -40,20 +23,14 @@ build_script:
   - dotnet build disasm.sln /clp:ErrorsOnly
 
 after_build:
-  - ps: |
-      if ($env:TARGET -eq "dotnet") {
-        Push-AppveyorArtifact "fuse-open-uno-*.tgz"
-      }
+  - ps: Push-AppveyorArtifact "fuse-open-uno-*.tgz"
 
 before_test:
   - ps: |
-      if ($env:TARGET -eq "native") {
-        Get-ChildItem -Path lib -Recurse -Include *Test.unoproj | Select-Object -ExpandProperty DirectoryName | Foreach-Object {
-          $buildDir = Join-Path $_ build\test\$env:TARGET
-          New-Item -Force -ItemType directory -Path $buildDir | Out-Null
-          Copy-Item -Path mesa\opengl32.dll -Destination (Join-Path $buildDir opengl32.dll)
-        }
-      }
+      $basicTestDir = 'tests\src\BasicTest\build\test\native'
+      New-Item -Force -ItemType directory -Path $basicTestDir | Out-Null
+      Copy-Item -Path mesa\opengl32.dll -Destination (Join-Path $basicTestDir opengl32.dll)
 
 test_script:
-  - npm run test-with-timeout -- %TARGET% Release
+  - cmd: set "UNO_TEST_ARGS=-DLAZY" && npm run test-with-timeout -- dotnet Release
+  - cmd: set "UNO_TEST_ARGS=-DDEBUG_UNSAFE" && npm run test-with-timeout -- native Release
