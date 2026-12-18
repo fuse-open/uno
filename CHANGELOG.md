@@ -43,6 +43,8 @@ Unreleased
   with native window drag (`BeginMove`), maximize/restore/minimize, and system menu (`ShowSystemMenu`)
 - Smooth live window resizing, per-monitor V2 DPI awareness with live `WM_DPICHANGED`
   updates, and horizontal mouse wheel scrolling (`WM_MOUSEHWHEEL` and Shift+wheel)
+- Reuse `TimerEventArgs` across ticks for zero-allocation updates and adaptively throttle
+  idle and minimized `MainLoop` wakeups via `MsgWaitForMultipleObjects`
 
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)

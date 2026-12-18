@@ -35,11 +35,13 @@ namespace Uno.Platform.Internal
                 (window.GetMouseButtonState(MouseButton.Right) ? EventModifiers.RightButton : 0);
         }
 
+        static readonly TimerEventArgs _standInArgs = new TimerEventArgs(0, 0, 0);
+
         public static void OnUpdate()
         {
             // {TODO} put real data in this arg
-            var standInArgs = new TimerEventArgs(0, 0, Uno.Diagnostics.Clock.GetSeconds());
-            Uno.Platform.Displays.TickAll(standInArgs);
+            _standInArgs.Update(0, 0, Uno.Diagnostics.Clock.GetSeconds());
+            Uno.Platform.Displays.TickAll(_standInArgs);
             Application.Current.Update();
         }
 

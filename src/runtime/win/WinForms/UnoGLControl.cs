@@ -323,6 +323,12 @@ namespace Uno.AppLoader.WinForms
 
         public bool OnRender()
         {
+            return OnRender(out _);
+        }
+
+        public bool OnRender(out bool drewFrame)
+        {
+            drewFrame = false;
             if (IsDisposed || Disposing)
                 return false;
 
@@ -386,6 +392,7 @@ namespace Uno.AppLoader.WinForms
                         _glContext.SwapBuffers();
                     }
 
+                    drewFrame = redraw;
                     return true;
                 }
                 catch
