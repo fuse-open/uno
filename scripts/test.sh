@@ -48,6 +48,8 @@ if [[ "$TARGET" == dotnet ]]; then
         dotnet run --project tests/WindowsTitleBar --configuration "$CONFIGURATION"
         h1 "Testing Windows windowing, DPI, and wheel input"
         dotnet run --project tests/WindowsWindowing --configuration "$CONFIGURATION"
+        h1 "Testing Windows idle loop and zero-alloc ticks"
+        dotnet run --project tests/WindowsIdleLoop --configuration "$CONFIGURATION"
     fi
 fi
 

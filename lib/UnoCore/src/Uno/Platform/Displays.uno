@@ -43,8 +43,9 @@ namespace Uno.Platform
 
         static internal void TickAll(TimerEventArgs args)
         {
-            foreach (var d in All)
-                d.OnTick(args);
+            var displays = All;
+            for (int i = 0; i < displays.Count; i++)
+                displays[i].OnTick(args);
         }
     }
 

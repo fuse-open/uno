@@ -53,6 +53,11 @@ namespace Uno.AppLoader
         const int DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
         const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
         static readonly IntPtr ResizeTimerId = new IntPtr(1);
+        const double IdleThresholdSeconds = 0.25;
+        const uint IdleWaitMs = 32;
+        const uint MinimizedWaitMs = 50;
+        const uint QS_ALLINPUT = 0x04FF;
+        const uint WAIT_OBJECT_0 = 0;
 
         FormWindowState _state = FormWindowState.Normal;
         FormBorderStyle _style = FormBorderStyle.Sizable;
@@ -395,17 +400,20 @@ namespace Uno.AppLoader
             else
             {
                 var mode = new DEVMODE();
-                if (EnumDisplaySettings(null, ENUM_CURRENT_SETTINGS, ref mode) && mode.dmBitsPerPel > 0)
+                if (EnumDisplaySettings(null, ENUM_CURRENT_SETTINGS, ref mode) && mode.dmBitsPerPel > 0 && mode.dmDisplayFrequency > 1)
                     targetTime = 1.0 / mode.dmDisplayFrequency;
             }
 
+            var lastActiveTime = Clock.GetSeconds();
             try
             {
                 while (!IsDisposed)
                 {
+                    var pumpedMessage = false;
                     var msg = new MSG();
                     while (PeekMessage(ref msg, IntPtr.Zero, 0, 0, 0x0001 /*PM_REMOVE*/))
                     {
+                        pumpedMessage = true;
                         TranslateMessage(ref msg);
                         DispatchMessage(ref msg);
                     }
@@ -413,25 +421,57 @@ namespace Uno.AppLoader
                     if (IsDisposed)
                         return;
 
-                    if (useD3DKMT)
-                    {
-                        D3DKMTWaitForVerticalBlankEvent(ref waitForVblankEvent);
+                    if (pumpedMessage)
+                        lastActiveTime = Clock.GetSeconds();
 
-                        if (!_control.OnRender())
-                            return;
+                    var now = Clock.GetSeconds();
+                    var minimized = WindowState == FormWindowState.Minimized;
+                    var active = !minimized && (now - lastActiveTime) < IdleThresholdSeconds;
+
+                    if (active)
+                    {
+                        if (useD3DKMT)
+                        {
+                            D3DKMTWaitForVerticalBlankEvent(ref waitForVblankEvent);
+
+                            if (!_control.OnRender(out var drewFrame))
+                                return;
+
+                            if (drewFrame)
+                                lastActiveTime = Clock.GetSeconds();
+                        }
+                        else
+                        {
+                            var startTime = Clock.GetSeconds();
+
+                            if (!_control.OnRender(out var drewFrame))
+                                return;
+
+                            if (drewFrame)
+                                lastActiveTime = Clock.GetSeconds();
+
+                            var renderTime = Clock.GetSeconds() - startTime;
+                            var msTimeout = (int)((targetTime - renderTime) * 1000.0 + 0.5);
+
+                            if (msTimeout > 0)
+                                Thread.Sleep(msTimeout);
+                        }
                     }
                     else
                     {
-                        var startTime = Clock.GetSeconds();
-
-                        if (!_control.OnRender())
+                        if (!_control.OnRender(out var drewFrame))
                             return;
 
-                        var renderTime = Clock.GetSeconds() - startTime;
-                        var msTimeout = (int)((targetTime - renderTime) * 1000.0 + 0.5);
+                        if (drewFrame && !minimized)
+                        {
+                            lastActiveTime = Clock.GetSeconds();
+                            continue;
+                        }
 
-                        if (msTimeout > 0)
-                            Thread.Sleep(msTimeout);
+                        var waitMs = minimized ? MinimizedWaitMs : IdleWaitMs;
+                        var waitResult = MsgWaitForMultipleObjects(0, IntPtr.Zero, false, waitMs, QS_ALLINPUT);
+                        if (waitResult == WAIT_OBJECT_0 && !minimized)
+                            lastActiveTime = Clock.GetSeconds();
                     }
                 }
             }
@@ -709,6 +749,10 @@ namespace Uno.AppLoader
 
         [DllImport("user32.dll")]
         static extern bool KillTimer(IntPtr hWnd, IntPtr uIDEvent);
+
+        [SuppressUnmanagedCodeSecurity]
+        [DllImport("user32.dll")]
+        static extern uint MsgWaitForMultipleObjects(uint nCount, IntPtr pHandles, bool fWaitAll, uint dwMilliseconds, uint dwWakeMask);
 
         [DllImport("user32.dll")]
         static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);

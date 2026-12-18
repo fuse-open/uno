@@ -6,6 +6,11 @@ namespace Uno.Platform
     {
         public TimerEventArgs(double lastTickTimestamp, double tickDuration, double currentTime)
         {
+            Update(lastTickTimestamp, tickDuration, currentTime);
+        }
+
+        internal void Update(double lastTickTimestamp, double tickDuration, double currentTime)
+        {
             LastTickTimestamp = lastTickTimestamp;
             TickDuration = tickDuration;
             CurrentTime = currentTime;
