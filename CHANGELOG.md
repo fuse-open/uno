@@ -59,6 +59,8 @@ Unreleased
 ### Runtime and resources
 - Fix leaks in threading, XML, UX name tables, file sources, and Android wrappers (#541)
 - Release GL buffers, textures, and render targets when finalized (#545)
+- Throw `OverflowException` for negative or too large array and string lengths in native
+  builds, like on .NET, and add `OutOfMemoryException`, thrown when an allocation fails
 
 ### File I/O
 - Read read-only files with read-only access (#543)

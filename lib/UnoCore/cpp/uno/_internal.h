@@ -33,6 +33,7 @@ struct uThreadData
     uCallStackFrame* CallStackPtr;
     uCallStackFrame* CallStackEnd;
     uType* CurrentType;
+    bool OutOfMemory;
 
     uThreadData()
         : AutoReleasePtr(AutoReleaseStack - 1)
@@ -40,6 +41,7 @@ struct uThreadData
         , CallStackPtr(CallStack - 1)
         , CallStackEnd(CallStack + sizeof(CallStack) / sizeof(CallStack[0]))
         , CurrentType(nullptr)
+        , OutOfMemory(false)
     {
     }
 };
