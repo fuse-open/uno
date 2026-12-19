@@ -39,7 +39,11 @@
 #if @(project.android.supportsAndroidGo:test(1, 0))
     <uses-feature android:name="android.hardware.ram.low" android:required="true"/>
 #endif
+#if @(GLES3:defined)
+    <uses-feature android:glEsVersion="0x00030000"/>
+#else
     <uses-feature android:glEsVersion="0x00020000"/>
+#endif
 
 #if @(project.android.usesFeatures.androidHardwareLocation:isSet)
     <uses-feature android:name="android.hardware.location" android:required="@(project.android.usesFeatures.androidHardwareLocation:bool:toLower)"/>

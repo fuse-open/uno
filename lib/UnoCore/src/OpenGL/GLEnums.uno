@@ -74,6 +74,11 @@ namespace OpenGL
         WrapT = 0x2803,
         MagFilter = 0x2800,
         MinFilter = 0x2801,
+        // OpenGL ES 3.0 or desktop OpenGL with texture swizzle support.
+        SwizzleR = 0x8E42,
+        SwizzleG = 0x8E43,
+        SwizzleB = 0x8E44,
+        SwizzleA = 0x8E45,
     }
 
     public extern(OPENGL) enum GLTextureParameterValue
@@ -88,6 +93,10 @@ namespace OpenGL
         LinearMipmapNearest = 0x2701,
         NearestMipmapLinear = 0x2702,
         LinearMipmapLinear = 0x2703,
+        // Channel selectors for texture swizzle.
+        Red = 0x1903,
+        Green = 0x1904,
+        One = 1,
     }
 
     public extern(OPENGL) enum GLEnableCap
@@ -164,6 +173,9 @@ namespace OpenGL
         Rgba = 0x1908,
         Luminance = 0x1909,
         LuminanceAlpha = 0x190A,
+        // Sized formats in OpenGL ES 3.0 and desktop OpenGL 3.0.
+        R8 = 0x8229,
+        Rg8 = 0x822B,
     }
 
     public extern(OPENGL) enum GLPixelType

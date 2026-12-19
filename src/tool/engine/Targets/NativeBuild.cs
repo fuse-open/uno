@@ -26,6 +26,9 @@ namespace Uno.Build.Targets
 
         public override void Configure(ICompiler compiler)
         {
+            if (compiler.Environment.IsDefined("GLES3") && compiler.Environment.IsDefined("HOST_OSX"))
+                compiler.Log.Warning("GLES3 is not implemented for native macOS; this target uses the legacy OpenGL context.");
+
             new CMakeGenerator(compiler.Environment).Configure();
         }
     }

@@ -50,6 +50,7 @@
     <require preprocessorDefinition="DEBUG_DUMPS=1" condition="DEBUG_DUMPS" />
     <require preprocessorDefinition="DEBUG_GC=1" condition="DEBUG_GC" />
     <require preprocessorDefinition="DEBUG_UNSAFE=1" condition="DEBUG_UNSAFE" />
+    <require preprocessorDefinition="U_USE_GLES3" condition="GLES3" />
 
     <!-- UnoCore extensions -->
     <declare element="main.include" />

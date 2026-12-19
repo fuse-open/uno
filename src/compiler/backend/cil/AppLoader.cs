@@ -70,6 +70,16 @@ namespace Uno.Compiler.Backends.CIL
             }
         }
 
+        public void SetAssemblyMetadata(string key, string value)
+        {
+            var ctor = _module.ImportReference(typeof(System.Reflection.AssemblyMetadataAttribute)
+                .GetConstructor(new[] {typeof(string), typeof(string)}));
+            var attribute = new CustomAttribute(ctor);
+            attribute.ConstructorArguments.Add(new CustomAttributeArgument(_module.TypeSystem.String, key));
+            attribute.ConstructorArguments.Add(new CustomAttributeArgument(_module.TypeSystem.String, value));
+            _assembly.CustomAttributes.Add(attribute);
+        }
+
         public void SetMainClass(string type, string file, string loadClass, string loadMethod)
         {
             var ctor = _module.ImportReference(AssemblyDefinition.ReadAssembly(file).MainModule

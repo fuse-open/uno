@@ -20,7 +20,11 @@ jobject GLHelper::_dummyJavaSurface;
 ANativeWindow* GLHelper::_dummyNativeWindow = nullptr;
 EGLSurface GLHelper::_eglDummySurface;
 
+#ifdef U_USE_GLES3
+const EGLint GLHelper::_contextAttribs[] = { EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE };
+#else
 const EGLint GLHelper::_contextAttribs[] = { EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE };
+#endif
 
 void GLHelper::DeInitGL()
 {
@@ -213,14 +217,22 @@ void GLHelper::_setEGLConfig(bool forPBuffer)
         EGL_SURFACE_TYPE, (forPBuffer ? EGL_PBUFFER_BIT : EGL_WINDOW_BIT),
         EGL_RED_SIZE, 5, EGL_GREEN_SIZE, 6, EGL_BLUE_SIZE, 5,
         EGL_ALPHA_SIZE, 0, EGL_DEPTH_SIZE, 16, EGL_STENCIL_SIZE, 0,
+#ifdef U_USE_GLES3
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR, EGL_BIND_TO_TEXTURE_RGBA, EGL_TRUE,
+#else
         EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_BIND_TO_TEXTURE_RGBA, EGL_TRUE,
+#endif
         EGL_NONE
     };
     EGLint _configAttribsFallback[] = {
         EGL_SURFACE_TYPE, (forPBuffer ? EGL_PBUFFER_BIT : EGL_WINDOW_BIT),
         EGL_RED_SIZE, 5, EGL_GREEN_SIZE, 6, EGL_BLUE_SIZE, 5,
         EGL_ALPHA_SIZE, 0, EGL_DEPTH_SIZE, 16, EGL_STENCIL_SIZE, 0,
+#ifdef U_USE_GLES3
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR, EGL_NONE
+#else
         EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_NONE
+#endif
     };
 
     if (!eglChooseConfig(_eglDisplay, _configAttribsPrimary, configs, 128, &numConfigs) || (numConfigs == 0))
