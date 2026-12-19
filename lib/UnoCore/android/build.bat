@@ -32,6 +32,12 @@ for /D %%D in ("@(sdk.directory:nativePath)\cmake\*") do (
 )
 
 :BUILD
+#if !@(LIBRARY:defined) && !@(DEBUG:defined) && !@(project.android.key.store:isSet)
+echo WARNING: No keystore is configured. Building the Debug Gradle configuration, >&2
+echo          which makes a debuggable APK and bundle signed with the debug key. >&2
+echo          To build the Release configuration, set Android.Key.Store, Android.Key.Alias, >&2
+echo          Android.Key.StorePassword and Android.Key.AliasPassword in the project file. >&2
+#endif
 call gradlew @(gradle.assembleTask) %* || goto ERROR
 
 #if @(LIBRARY:defined)

@@ -22,6 +22,8 @@ Unreleased
   package extraction (#538)
 - Select the default emulator ABI from the host architecture (#547)
 - Capture native stack traces on Android (#544)
+- Warn when a release build has no keystore configured and builds the Debug Gradle
+  configuration instead, naming the `Android.Key.*` project properties to set
 
 ### Android and iOS
 - Reduce the size of release builds (#539)
