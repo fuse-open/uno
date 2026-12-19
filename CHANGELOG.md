@@ -31,11 +31,17 @@ Unreleased
 - Make iOS 15 the default deployment target (#547)
 - Adopt the `UIScene` life cycle for Xcode 27 (#531)
 - Resolve source and header path casing in generated Xcode projects (#530)
+- Keep App Transport Security enabled by default. Apps that use `Uno.Net.Http` no longer get
+  `NSAllowsArbitraryLoads` added to `Info.plist`, so iOS blocks `http://` requests unless the
+  project sets `iOS.PList.NSAllowsArbitraryLoads` to `true`, which restores the old behaviour
 
 ### macOS
 - Use the `arm64` app loader on Apple Silicon (#533)
 - Build `pinvoke` libraries for `x86_64` and `arm64` (#547)
 - Update native libs and tools for `arm64` (#547)
+- Keep App Transport Security enabled by default in app bundles. `Info.plist` no longer sets
+  `NSAllowsArbitraryLoads`, so macOS blocks `http://` requests made through system APIs unless
+  the project sets `Mac.PList.NSAllowsArbitraryLoads` to `true`, which restores the old behaviour
 
 ### Windows
 - Preserve the modifier keys of queued input events when a shortcut is released quickly.

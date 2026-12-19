@@ -22,11 +22,13 @@
 	<string>NO</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+#if @(project.mac.plist.NSAllowsArbitraryLoads:isSet)
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
-		<true/>
+		<@(project.mac.plist.NSAllowsArbitraryLoads:bool)/>
 	</dict>
+#endif
 	<key>UATitle</key>
 	<string>@(project.title)</string>
 	<key>UAAssembly</key>

@@ -8,15 +8,5 @@
     <type name="iOSHttpRequest">
         <processFile headerFile="HttpRequest.h" />
         <processFile sourceFile="HttpRequest.mm" />
-
-        <require condition="IOS" xcode.plist.element>
-            <![CDATA[
-                <key>NSAppTransportSecurity</key>
-                <dict>
-                    <key>NSAllowsArbitraryLoads</key>
-                    <true/>
-                </dict>
-            ]]>
-        </require>
     </type>
 </extensions>

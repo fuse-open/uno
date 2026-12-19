@@ -109,6 +109,14 @@
 	</array>
 #endif
 
+#if @(project.ios.plist.NSAllowsArbitraryLoads:isSet)
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<@(project.ios.plist.NSAllowsArbitraryLoads:bool)/>
+	</dict>
+#endif
+
 #if @(project.ios.plist.NSHealthShareUsageDescription:isSet)
 	<key>NSHealthShareUsageDescription</key>
 	<string>@(project.ios.plist.NSHealthShareUsageDescription)</string>
