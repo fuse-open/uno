@@ -13,6 +13,7 @@
 		5A4940FC151D17AD000ACE3F /* data in Resources */ = {isa = PBXBuildFile; fileRef = 5A4940FB151D17AD000ACE3F /* data */; };
 		5F0322E02410910C00F663AF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 5F0322DF2410910C00F663AF /* LaunchScreen.storyboard */; };
  		4DFB33E12419FE58008D5813 /* LaunchScreen.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DFB33E02419FE57008D5813 /* LaunchScreen.png */; };
+		7C5A1F212D14B6A0009E41C7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7C5A1F202D14B6A0009E41C7 /* PrivacyInfo.xcprivacy */; };
 		@(pbxproj.PBXBuildFiles)
 /* End PBXBuildFile section */
 
@@ -36,6 +37,7 @@
 		5AB0DAB218F6CF6C00975F8B /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "@(project.name)/Images.xcassets"; sourceTree = "<group>"; };
 		5F0322DF2410910C00F663AF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = "LaunchScreen.storyboard"; path = "@(project.name)/LaunchScreen.storyboard"; sourceTree = "<group>"; };
  		4DFB33E02419FE57008D5813 /* LaunchScreen.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = LaunchScreen.png; path = @(project.name)/LaunchScreen.png; sourceTree = "<group>"; };
+		7C5A1F202D14B6A0009E41C7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = "@(project.name)/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
 #if @(LIBRARY:defined)
 		5A493DA5151A216A000ACE3F /* $(Project.Name).framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = "@(project.name).framework"; sourceTree = BUILT_PRODUCTS_DIR; };
 #else
@@ -113,6 +115,7 @@
  				5F0322DF2410910C00F663AF /* LaunchScreen.storyboard */,
 				5A4940FB151D17AD000ACE3F /* data */,
 				5AB0DAB218F6CF6C00975F8B /* Images.xcassets */,
+				7C5A1F202D14B6A0009E41C7 /* PrivacyInfo.xcprivacy */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -278,6 +281,7 @@
 				4DFB33E12419FE58008D5813 /* LaunchScreen.png in Resources */,
 				5A4940FC151D17AD000ACE3F /* data in Resources */,
 				5F0322E02410910C00F663AF /* LaunchScreen.storyboard in Resources */,
+				7C5A1F212D14B6A0009E41C7 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
