@@ -90,6 +90,7 @@ namespace Uno.ProjectFormat
             {"ios.launchScreen.backgroundColor.green", PropertyType.String},
             {"ios.launchScreen.backgroundColor.blue", PropertyType.String},
             {"ios.launchScreen.backgroundColor.alpha", PropertyType.String},
+            {"ios.privacyManifest", PropertyType.Path},
             {"dotnet.defines", PropertyType.String},
             {"native.defines", PropertyType.String},
             {"mac.icon", PropertyType.Path},

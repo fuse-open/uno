@@ -18,6 +18,11 @@
     <declare element="xcode.frameworkDirectory" />
     <declare element="xcode.plist.element" />
     <declare element="xcode.prefixHeader.declaration" />
+    <declare element="xcode.privacy.activeKeyboards" />
+    <declare element="xcode.privacy.diskSpace" />
+    <declare element="xcode.privacy.fileTimestamp" />
+    <declare element="xcode.privacy.systemBootTime" />
+    <declare element="xcode.privacy.userDefaults" />
     <declare element="xcode.publicHeader" />
     <declare element="xcode.shellScript" />
     <declare element="cocoapods.platform.name" />
@@ -56,6 +61,16 @@
     <processFile name="build.sh" isExecutable="true" />
     <processFile name="run.sh" isExecutable="true" />
     <processFile name="Podfile" condition="COCOAPODS" />
+
+    <!-- Privacy manifest -->
+
+    <processFile name="@(project.ios.privacyManifest:path || '@//ios/PrivacyInfo.xcprivacy')"
+        targetName="@(project.name)/PrivacyInfo.xcprivacy" />
+
+    <!-- Required reason APIs used by UnoCore: stat() and fstat() in Uno.IO,
+         and mach_absolute_time() in Uno.Diagnostics.Clock. -->
+    <require xcode.privacy.fileTimestamp="C617.1" />
+    <require xcode.privacy.systemBootTime="35F9.1" />
 
     <!-- Icons -->
 

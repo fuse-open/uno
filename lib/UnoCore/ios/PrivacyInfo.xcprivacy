@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+#if @(xcode.privacy.fileTimestamp:isRequired)
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				@(xcode.privacy.fileTimestamp:joinSorted('\n\t\t\t\t', '<string>', '</string>'))
+			</array>
+		</dict>
+#endif
+#if @(xcode.privacy.systemBootTime:isRequired)
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				@(xcode.privacy.systemBootTime:joinSorted('\n\t\t\t\t', '<string>', '</string>'))
+			</array>
+		</dict>
+#endif
+#if @(xcode.privacy.diskSpace:isRequired)
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				@(xcode.privacy.diskSpace:joinSorted('\n\t\t\t\t', '<string>', '</string>'))
+			</array>
+		</dict>
+#endif
+#if @(xcode.privacy.activeKeyboards:isRequired)
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryActiveKeyboards</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				@(xcode.privacy.activeKeyboards:joinSorted('\n\t\t\t\t', '<string>', '</string>'))
+			</array>
+		</dict>
+#endif
+#if @(xcode.privacy.userDefaults:isRequired)
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				@(xcode.privacy.userDefaults:joinSorted('\n\t\t\t\t', '<string>', '</string>'))
+			</array>
+		</dict>
+#endif
+	</array>
+</dict>
+</plist>

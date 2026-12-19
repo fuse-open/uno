@@ -127,6 +127,7 @@
     "ios/MetalANGLE.stuff:stuff",
     "ios/MetalANGLE.uxl:extensions",
     "ios/Podfile:file",
+    "ios/PrivacyInfo.xcprivacy:file",
     "ios/run.sh:file",
     "ios/uSwift.h:file",
     "ios/Uno-iOS.uxl:extensions",

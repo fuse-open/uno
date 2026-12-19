@@ -36,6 +36,9 @@ Unreleased
 - Keep App Transport Security enabled by default. Apps that use `Uno.Net.Http` no longer get
   `NSAllowsArbitraryLoads` added to `Info.plist`, so iOS blocks `http://` requests unless the
   project sets `iOS.PList.NSAllowsArbitraryLoads` to `true`, which restores the old behaviour
+- Add a `PrivacyInfo.xcprivacy` privacy manifest to generated Xcode projects, declaring the
+  required reason APIs used by UnoCore. Libraries and apps can add reasons with the new
+  `xcode.privacy.*` UXL elements, and `iOS.PrivacyManifest` replaces the manifest with a custom file
 
 ### macOS
 - Use the `arm64` app loader on Apple Silicon (#533)
