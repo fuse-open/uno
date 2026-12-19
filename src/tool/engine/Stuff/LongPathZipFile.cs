@@ -9,10 +9,13 @@ namespace Uno.Build.Stuff
         public static void ExtractToDirectory(string zipFile, string targetDir)
         {
             var dirsCreated = new HashSet<string>();
-            var archive = ZipFile.Open(zipFile, ZipArchiveMode.Read);
+            using var archive = ZipFile.Open(zipFile, ZipArchiveMode.Read);
             foreach (var entry in archive.Entries)
             {
                 var fullName = entry.FullName.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
+
+                // Throws if the entry isn't inside the target directory
+                ArchivePaths.GetEntryPath(targetDir, fullName);
 
                 foreach (var dirsToCreate in FindDirectoriesToCreate(dirsCreated, fullName))
                 {

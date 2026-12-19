@@ -92,7 +92,7 @@ namespace Uno.Build.Stuff
             try
             {
                 if (!File.Exists(name))
-                    File.Create(name);
+                    File.Create(name).Dispose();
                 else
                     File.SetLastWriteTimeUtc(name, DateTime.UtcNow);
             }

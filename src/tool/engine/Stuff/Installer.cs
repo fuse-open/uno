@@ -174,11 +174,18 @@ namespace Uno.Build.Stuff
             var targetDir = Path.Combine(_parentDirectory, itemKey);
             var itemValue = item.Value?.ToString();
 
+            // The URL can end with "#sha256=DIGEST" to verify the file we get
+            string sha256;
+            var url = Checksum.SplitUrl(itemValue, out sha256);
+
+            if (sha256 != null && !Checksum.IsSha256(sha256))
+                throw new FormatException(item.Key + ": Expected 64 hexadecimal digits after '#sha256='");
+
             if (string.IsNullOrEmpty(itemValue) ||
                 IsItemUpToDate(Log, targetDir, itemFile, itemValue, _flags))
                 return;
 
-            using (new FileLock(Log, itemFile, DownloadCache.GetFileName(itemValue)))
+            using (new FileLock(Log, itemFile, DownloadCache.GetFileName(url)))
             {
                 if (IsItemUpToDate(Log, targetDir, itemFile, itemValue, _flags))
                     return;
@@ -188,11 +195,14 @@ namespace Uno.Build.Stuff
                     Log.Verbose("Extracting " + targetDir.ToRelativePath().Quote(), ConsoleColor.DarkGray);
 
                     // Support local files (e.g. from .STUFF-UPLOAD files)
-                    var localFile = Path.Combine(_parentDirectory, itemValue);
+                    var localFile = Path.Combine(_parentDirectory, url);
                     var isLocal = File.Exists(localFile);
                     var file = isLocal
                         ? localFile
-                        : DownloadCache.GetFile(Log, itemValue);
+                        : DownloadCache.GetFile(Log, url, sha256);
+
+                    if (isLocal && sha256 != null)
+                        Checksum.Verify(file, sha256, url);
 
                     Disk.DeleteDirectory(Log, targetDir);
                     Disk.CreateDirectory(Log, targetDir);
@@ -205,12 +215,21 @@ namespace Uno.Build.Stuff
                         {
                             // Use system tar/unzip to preserve file permissions and links
                             // (ZipFile doesn't handle this)
+                            // Check that all entries are inside the target directory first
                             if (Path.GetFileName(file).ToUpper().EndsWith(".TAR.GZ", ".TGZ"))
+                            {
+                                ArchivePaths.CheckTar(file, targetDir);
                                 Shell.Untar(Log, file, targetDir);
-                            else if (UseZipFile(OperatingSystem.IsLinux(), Shell.IsOnPath("unzip")))
-                                ZipFile.ExtractToDirectory(file, targetDir);
+                            }
                             else
-                                Shell.Unzip(Log, file, targetDir);
+                            {
+                                ArchivePaths.CheckZip(file, targetDir);
+
+                                if (UseZipFile(OperatingSystem.IsLinux(), Shell.IsOnPath("unzip")))
+                                    ZipFile.ExtractToDirectory(file, targetDir);
+                                else
+                                    Shell.Unzip(Log, file, targetDir);
+                            }
 
                             // Make sure files extracted are writable so we can touch them
                             Shell.Chmod(Log, "+w", targetDir);
@@ -258,7 +277,7 @@ namespace Uno.Build.Stuff
                 Directory.Exists(Path.Combine(targetDir, ".git")) ||
                 File.Exists(Path.Combine(targetDir, ".git")))
             {
-                DownloadCache.UpdateTimestamp(log, itemValue);
+                DownloadCache.UpdateTimestamp(log, Checksum.SplitUrl(itemValue, out _));
                 return true;
             }
 
