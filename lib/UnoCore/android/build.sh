@@ -26,6 +26,13 @@ exit 1
 export JAVA_HOME="@(jdk.directory)"
 #endif
 
+#if !@(LIBRARY:defined) && !@(DEBUG:defined) && !@(project.android.key.store:isSet)
+echo "WARNING: No keystore is configured. Building the Debug Gradle configuration," >&2
+echo "         which makes a debuggable APK and bundle signed with the debug key." >&2
+echo "         To build the Release configuration, set Android.Key.Store, Android.Key.Alias," >&2
+echo "         Android.Key.StorePassword and Android.Key.AliasPassword in the project file." >&2
+#endif
+
 ./gradlew @(gradle.assembleTask) "$@"
 
 #if @(LIBRARY:defined)
