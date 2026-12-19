@@ -3,8 +3,14 @@
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
 #include <EGL/egl.h>
-#include <GLES2/gl2.h>
-#include <GLES2/gl2ext.h>
+#include <EGL/eglext.h>
+#ifdef U_USE_GLES3
+# include <GLES3/gl3.h>
+# include <GLES3/gl3ext.h>
+#else
+# include <GLES2/gl2.h>
+# include <GLES2/gl2ext.h>
+#endif
 #include <jni.h>
 
 class GLHelper

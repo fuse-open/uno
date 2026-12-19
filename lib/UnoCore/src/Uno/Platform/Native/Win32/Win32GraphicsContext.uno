@@ -85,7 +85,19 @@ namespace Uno.Platform.Native.Win32
             if (!pixelFormat || !SetPixelFormat(dc, pixelFormat, &format))
                 throw std::runtime_error("Unable to set OpenGL pixel format");
 
-            HGLRC context = wglCreateContext(dc);
+            HGLRC context;
+#ifdef U_USE_GLES3
+            if (!wglCreateContextAttribsARB)
+                throw std::runtime_error("OpenGL 3.0 is not supported");
+            int contextAttributes[] = {
+                WGL_CONTEXT_MAJOR_VERSION_ARB, 3,
+                WGL_CONTEXT_MINOR_VERSION_ARB, 0,
+                0
+            };
+            context = wglCreateContextAttribsARB(dc, nullptr, contextAttributes);
+#else
+            context = wglCreateContext(dc);
+#endif
             if (!context || !wglMakeCurrent(dc, context))
                 throw std::runtime_error("Unable to create OpenGL context");
             glewInit();

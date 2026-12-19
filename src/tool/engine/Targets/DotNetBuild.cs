@@ -22,5 +22,11 @@ namespace Uno.Build.Targets
         {
             env.Define("DOTNET");
         }
+
+        public override void Configure(ICompiler compiler)
+        {
+            if (compiler.Environment.IsDefined("GLES3") && !compiler.Environment.IsDefined("HOST_WIN32"))
+                compiler.Log.Warning("GLES3 is only implemented by the Windows .NET loader; this target uses its default OpenGL context.");
+        }
     }
 }

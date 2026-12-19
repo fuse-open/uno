@@ -116,6 +116,9 @@ namespace Uno.Compiler.Backends.CIL
                 loader.SetAssemblyInfo(Input.Bundle.Name + "-loader",
                     Input.Bundle.ParseVersion(Log),
                     Environment.GetString);
+                // .NET app loaders create their GL contexts before constructing the Uno app.
+                if (Environment.IsDefined("GLES3"))
+                    loader.SetAssemblyMetadata("Uno.GLES3", "true");
                 loader.SetMainClass(Data.MainClass.CilTypeName(),
                     Path.Combine(_outputDir, Input.Bundle.Name + ".dll"),
                     Environment.GetString("appLoader.class"),

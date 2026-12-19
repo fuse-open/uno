@@ -14,7 +14,9 @@
 
     <!-- Dependencies -->
     <require linkLibrary="EGL" condition="ANDROID || LINUX && ARM" />
-    <require linkLibrary="GLESv2" condition="ANDROID || LINUX && ARM" />
+    <!-- Linux ARM exposes GLES3 entry points through libGLESv2. -->
+    <require linkLibrary="GLESv2" condition="ANDROID && !GLES3 || LINUX && ARM" />
+    <require linkLibrary="GLESv3" condition="ANDROID && GLES3" />
     <require linkLibrary="GLEW" condition="WIN32 || MAC || LINUX && !ARM" />
     <require linkLibrary="opengl32" condition="WIN32" />
     <require linkLibrary="user32" condition="WIN32" />

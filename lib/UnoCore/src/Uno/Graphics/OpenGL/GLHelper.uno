@@ -24,6 +24,12 @@ namespace Uno.Graphics.OpenGL
                 Log.Error("Incomplete GL framebuffer (" + status + ")");
         }
 
+        static bool SupportsGLES3TextureFormats()
+        {
+            var version = GL.GetString(GLStringName.Version);
+            return version != null && version.StartsWith("OpenGL ES 3.");
+        }
+
         public static void TexImage2DFromBytes(GLTextureTarget target, int w, int h, int mip, Format format, byte[] data)
         {
             var pin = GCHandle.Alloc(data, GCHandleType.Pinned);
@@ -43,11 +49,27 @@ namespace Uno.Graphics.OpenGL
             switch (format)
             {
             case Format.L8:
-                GL.TexImage2D(target, mip, GLPixelFormat.Luminance, w, h, 0, GLPixelFormat.Luminance, GLPixelType.UnsignedByte, data);
+                if (SupportsGLES3TextureFormats())
+                {
+                    GL.TexImage2D(target, mip, GLPixelFormat.R8, w, h, 0, GLPixelFormat.Red, GLPixelType.UnsignedByte, data);
+                    GL.TexParameter(target, GLTextureParameterName.SwizzleG, GLTextureParameterValue.Red);
+                    GL.TexParameter(target, GLTextureParameterName.SwizzleB, GLTextureParameterValue.Red);
+                    GL.TexParameter(target, GLTextureParameterName.SwizzleA, GLTextureParameterValue.One);
+                }
+                else
+                    GL.TexImage2D(target, mip, GLPixelFormat.Luminance, w, h, 0, GLPixelFormat.Luminance, GLPixelType.UnsignedByte, data);
                 break;
 
             case Format.LA88:
-                GL.TexImage2D(target, mip, GLPixelFormat.LuminanceAlpha, w, h, 0, GLPixelFormat.LuminanceAlpha, GLPixelType.UnsignedByte, data);
+                if (SupportsGLES3TextureFormats())
+                {
+                    GL.TexImage2D(target, mip, GLPixelFormat.Rg8, w, h, 0, GLPixelFormat.Rg, GLPixelType.UnsignedByte, data);
+                    GL.TexParameter(target, GLTextureParameterName.SwizzleG, GLTextureParameterValue.Red);
+                    GL.TexParameter(target, GLTextureParameterName.SwizzleB, GLTextureParameterValue.Red);
+                    GL.TexParameter(target, GLTextureParameterName.SwizzleA, GLTextureParameterValue.Green);
+                }
+                else
+                    GL.TexImage2D(target, mip, GLPixelFormat.LuminanceAlpha, w, h, 0, GLPixelFormat.LuminanceAlpha, GLPixelType.UnsignedByte, data);
                 break;
 
             case Format.RGBA8888:

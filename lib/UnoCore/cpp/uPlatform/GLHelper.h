@@ -10,16 +10,28 @@
 # define U_GL_DESKTOP
 
 #elif defined(ANDROID)
-# include <GLES2/gl2.h>
-# include <GLES2/gl2ext.h>
-# define U_GL_ES2
+# ifdef U_USE_GLES3
+#  include <GLES3/gl3.h>
+#  include <GLES3/gl3ext.h>
+#  define U_GL_ES3
+# else
+#  include <GLES2/gl2.h>
+#  include <GLES2/gl2ext.h>
+#  define U_GL_ES2
+# endif
 
 #elif defined(__APPLE__)
 # include <TargetConditionals.h>
 # if TARGET_OS_IPHONE
-#  include <OpenGLES/ES2/gl.h>
-#  include <OpenGLES/ES2/glext.h>
-#  define U_GL_ES2
+#  ifdef U_USE_GLES3
+#   include <OpenGLES/ES3/gl.h>
+#   include <OpenGLES/ES3/glext.h>
+#   define U_GL_ES3
+#  else
+#   include <OpenGLES/ES2/gl.h>
+#   include <OpenGLES/ES2/glext.h>
+#   define U_GL_ES2
+#  endif
 # else
 #  ifndef GLEW_STATIC
 #    define GLEW_STATIC
@@ -31,9 +43,15 @@
 
 #elif defined(__linux)
 # ifdef __arm__
-#  include <GLES2/gl2.h>
-#  include <GLES2/gl2ext.h>
-#  define U_GL_ES2
+#  ifdef U_USE_GLES3
+#   include <GLES3/gl3.h>
+#   include <GLES3/gl3ext.h>
+#   define U_GL_ES3
+#  else
+#   include <GLES2/gl2.h>
+#   include <GLES2/gl2ext.h>
+#   define U_GL_ES2
+#  endif
 # else
 #  include <GL/glew.h>
 #  include <GL/gl.h>

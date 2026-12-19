@@ -82,10 +82,18 @@ static uContext* instance = nil;
     {
         _uno = new uRuntime();
 #if @(METAL:defined)
+#if defined(U_USE_GLES3)
+        _glContext = [[MGLContext alloc] initWithAPI:kMGLRenderingAPIOpenGLES3];
+#else
         _glContext = [[MGLContext alloc] initWithAPI:kMGLRenderingAPIOpenGLES2];
+#endif
         [MGLContext setCurrentContext:_glContext];
 #else
+#if defined(U_USE_GLES3)
+        _glContext = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES3];
+#else
         _glContext = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES2];
+#endif
         [EAGLContext setCurrentContext:_glContext];
 #endif
 
