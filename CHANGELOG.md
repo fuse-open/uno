@@ -13,6 +13,11 @@ Unreleased
 ### `unoconfig`
 - Append every `+=` value instead of only the last one (#534)
 
+### `.stuff` files
+- Verify downloaded, cached and local files against an optional SHA-256 digest at the end of
+  the URL, for example `"https://example.com/package.zip#sha256=<64 hex digits>"`
+- Refuse to extract archives with entries outside the target directory
+
 ### Android
 - Modernize the toolchain: Gradle 9.9.1, Android Gradle plugin 9.5.1, JDK 17 or later,
   NDK 30 with 16 KB page alignment, CMake 3.22, native platform 21, compile and target

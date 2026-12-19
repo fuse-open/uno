@@ -69,15 +69,22 @@ namespace Uno.Build.Stuff
             }
         }
 
-        public static string GetFile(Log log, string url)
+        public static string GetFile(Log log, string url, string sha256 = null)
         {
             var dst = GetFileName(url);
 
             // 1) Early out if the file exists locally
             if (File.Exists(dst))
             {
-                Disk.TouchFile(log, dst);
-                return dst;
+                if (sha256 == null || Checksum.Test(dst, sha256))
+                {
+                    Disk.TouchFile(log, dst);
+                    return dst;
+                }
+
+                // Download the file again when it isn't the one we expect
+                log.Verbose("SHA-256 mismatch for cached " + url + ", downloading again", ConsoleColor.DarkGray);
+                Disk.DeleteFile(log, dst);
             }
 
             Disk.CreateDirectory(log, StuffDirectory);
@@ -99,6 +106,10 @@ namespace Uno.Build.Stuff
                     try
                     {
                         _httpClient.DownloadFile(url, dst);
+
+                        if (sha256 != null)
+                            Checksum.Verify(dst, sha256, url);
+
                         return dst;
                     }
                     catch (Exception e)
