@@ -267,6 +267,8 @@ struct uThrowable : public std::exception
     static U_NORETURN void ThrowInvalidCast(const uType* from, const uType* to, const char* func, int line);
     static U_NORETURN void ThrowInvalidOperation(const char* message, const char* func, int line);
     static U_NORETURN void ThrowNullReference(const char* func, int line);
+    static U_NORETURN void ThrowOutOfMemory(const char* func, int line);
+    static U_NORETURN void ThrowOverflow(const char* message, const char* func, int line);
 
 private:
     uThrowable& operator =(const uThrowable&) = delete;
@@ -279,6 +281,8 @@ private:
 #define U_THROW_IOE(message) uThrowable::ThrowInvalidOperation(message, U_FUNCTION, __LINE__)
 #define U_THROW_IOORE() uThrowable::ThrowIndexOutOfRange(U_FUNCTION, __LINE__)
 #define U_THROW_NRE() uThrowable::ThrowNullReference(U_FUNCTION, __LINE__)
+#define U_THROW_OE(message) uThrowable::ThrowOverflow(message, U_FUNCTION, __LINE__)
+#define U_THROW_OOME() uThrowable::ThrowOutOfMemory(U_FUNCTION, __LINE__)
 
 /** @} */
 

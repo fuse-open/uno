@@ -6,6 +6,7 @@
 #include <uno/ThreadUtils.h>
 #include <string>
 #include <sstream>
+@{Uno.OutOfMemoryException:includeDirective}
 @{Uno.Type:includeDirective}
 @{string:includeDirective}
 
@@ -18,6 +19,7 @@ static std::unordered_map<uObject*, bool>* _HeapObjects;
 #endif
 
 static bool uTryClearWeak(uObject*);
+static void* uAllocZeroed(size_t size);
 
 #if @(REFLECTION:defined)
 void uInitReflection();
@@ -622,7 +624,7 @@ static void uNewWeak(uObject* object)
     if (object->__weakptr)
         return;
 
-    uWeakObject* weak = (uWeakObject*)calloc(1, sizeof(uWeakObject));
+    uWeakObject* weak = (uWeakObject*)uAllocZeroed(sizeof(uWeakObject));
     weak->Object = object;
     weak->RefCount = 1;
     weak->ZombieState = uWeakObject::Healthy;
@@ -709,24 +711,56 @@ static uObject* uInitObject(uType* type, void* ptr, size_t size)
     return object;
 }
 
+void uThrowable::ThrowOutOfMemory(const char* file, int line)
+{
+    uThreadData* thread = uGetThreadData();
+
+    // Creating the exception allocates memory too, so give up if
+    // that is what failed.
+    if (thread->OutOfMemory)
+        U_FATAL("Out of memory");
+
+    thread->OutOfMemory = true;
+    @{Uno.Exception} exception = @{Uno.OutOfMemoryException():new()};
+    thread->OutOfMemory = false;
+    throw uThrowable(exception, file, line);
+}
+
+static void* uAllocZeroed(size_t size)
+{
+    void* ptr = calloc(1, size);
+
+    if (!ptr)
+        U_THROW_OOME();
+
+    return ptr;
+}
+
 uObject* uNew(uType* type)
 {
     U_ASSERT(type);
     size_t size = type->ObjectSize;
     U_ASSERT(size);
-    return uInitObject(type, calloc(1, size), size);
+    return uInitObject(type, uAllocZeroed(size), size);
 }
 
 uObject* uNew(uType* type, size_t size)
 {
     U_ASSERT(type && size);
-    return uInitObject(type, calloc(1, size), size);
+    return uInitObject(type, uAllocZeroed(size), size);
 }
+
+// The longest string that has a size that fits in size_t, but not longer
+// than INT32_MAX because string lengths are signed 32-bit integers in Uno.
+static const size_t uMaxStringLength =
+    (SIZE_MAX - sizeof(uString)) / sizeof(char16_t) - 1 < (size_t)INT32_MAX
+        ? (SIZE_MAX - sizeof(uString)) / sizeof(char16_t) - 1
+        : (size_t)INT32_MAX;
 
 static uString* uInitString(size_t length)
 {
     size_t size = sizeof(uString) + sizeof(char16_t) * length + sizeof(char16_t);
-    uString* string = (uString*)uInitObject(@{string:typeof}, calloc(1, size), size);
+    uString* string = (uString*)uInitObject(@{string:typeof}, uAllocZeroed(size), size);
     string->_ptr = (char16_t*)((uint8_t*)string + sizeof(uString));
     string->_length = length;
     return string;
@@ -739,6 +773,10 @@ uString* uString::New(size_t length)
         static uStrong<uString*> empty = uInitString(0);
         return empty;
     }
+
+    // A negative length is a huge value by the time it gets here.
+    if (length > uMaxStringLength)
+        U_THROW_OE("String length is negative or too large");
 
     return uInitString(length);
 }

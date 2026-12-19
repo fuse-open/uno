@@ -26,6 +26,7 @@
 @{Uno.InvalidCastException:includeDirective}
 @{Uno.InvalidOperationException:includeDirective}
 @{Uno.NullReferenceException:includeDirective}
+@{Uno.OverflowException:includeDirective}
 @{Uno.TypeInitializationException:includeDirective}
 @{Uno.Type:includeDirective}
 @{Uno.ValueType:includeDirective}
@@ -1776,13 +1777,42 @@ uArray* uArray::InitT(uType* type, size_t length, ...)
     return array;
 }
 
+// Returns false if the size of an array doesn't fit in size_t.
+// The length must not exceed INT32_MAX.
+static inline bool uTryGetArraySize(size_t elementSize, size_t length, size_t* result)
+{
+#if SIZE_MAX > UINT32_MAX
+    // The length fits in 31 bits, so the size can't wrap around
+    // unless the element size needs more than 32 bits.
+    if (elementSize > UINT32_MAX)
+        return false;
+
+    *result = sizeof(uArray) + elementSize * length;
+    return true;
+#else
+    uint64_t size = sizeof(uArray) + (uint64_t)elementSize * length;
+    *result = (size_t)size;
+    return size <= SIZE_MAX;
+#endif
+}
+
 uArray* uArray::New(uType* type, size_t length, const void* optionalData)
 {
     U_ASSERT(type && type->Type == uTypeTypeArray);
     uArrayType* arrayType = (uArrayType*)type;
     uType* elementType = arrayType->ElementType;
     size_t elementSize = elementType->ValueSize;
-    uArray* array = (uArray*)uNew(type, sizeof(uArray) + elementSize * length);
+    size_t size;
+
+    // Array lengths are signed 32-bit integers in Uno, and a negative
+    // length is a huge value by the time it gets here.
+    if (length > (size_t)INT32_MAX)
+        U_THROW_OE("Array length is negative or too large");
+
+    if (!uTryGetArraySize(elementSize, length, &size))
+        U_THROW_OOME();
+
+    uArray* array = (uArray*)uNew(type, size);
     array->_ptr = (uint8_t*)array + sizeof(uArray);
     array->_length = length;
 
@@ -1832,6 +1862,11 @@ void uThrowable::ThrowInvalidOperation(const char* message, const char* file, in
 void uThrowable::ThrowIndexOutOfRange(const char* file, int line)
 {
     throw uThrowable(@{Uno.IndexOutOfRangeException():new()}, file, line);
+}
+
+void uThrowable::ThrowOverflow(const char* message, const char* file, int line)
+{
+    throw uThrowable(@{Uno.OverflowException(string):new(uString::Utf8(message))}, file, line);
 }
 
 // Type specific operators

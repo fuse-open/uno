@@ -137,6 +137,23 @@ namespace Uno.Test
             Array.LastIndexOf(new int[] {1, 2, 3}, 5, 1, 3);
         }
 
+        [Test]
+        public void NewWithNegativeLength()
+        {
+            Assert.Throws<OverflowException>(NewIntArrayWithNegativeLength);
+            Assert.Throws<OverflowException>(NewObjectArrayWithNegativeLength);
+        }
 
+        int _negativeLength = -1;
+
+        void NewIntArrayWithNegativeLength()
+        {
+            Array.IndexOf(new int[_negativeLength], 0);
+        }
+
+        void NewObjectArrayWithNegativeLength()
+        {
+            Array.IndexOf(new object[_negativeLength], null);
+        }
     }
 }

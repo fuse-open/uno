@@ -288,6 +288,7 @@
     "src/Uno/Exceptions/NotSupportedException.uno:source",
     "src/Uno/Exceptions/NullReferenceException.uno:source",
     "src/Uno/Exceptions/ObjectDisposedException.uno:source",
+    "src/Uno/Exceptions/OutOfMemoryException.uno:source",
     "src/Uno/Exceptions/OverflowException.uno:source",
     "src/Uno/Exceptions/TypeInitializationException.uno:source",
     "src/Uno/FlagsAttribute.uno:source",
