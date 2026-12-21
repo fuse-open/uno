@@ -651,6 +651,9 @@ namespace Uno.Compiler.API.Domain.AST
                 case (AstStatementType) AstExpressionType.Ternary:
                     WriteTernary((AstTernary) obj);
                     break;
+                case (AstStatementType) AstExpressionType.ConditionalAccess:
+                    WriteConditionalAccess((AstConditionalAccess) obj);
+                    break;
                 case (AstStatementType) AstExpressionType.Cast:
                     WriteCast((AstCast) obj);
                     break;
@@ -882,6 +885,14 @@ namespace Uno.Compiler.API.Domain.AST
             Write(a.Source);
             Write(a.True);
             Write(a.False);
+        }
+
+        public void WriteConditionalAccess(AstConditionalAccess a)
+        {
+            Write(a.Source);
+            Write(a.Receiver);
+            WriteGlobal(a.ReceiverName);
+            Write(a.Access);
         }
 
         public void WriteBuiltinType(AstBuiltinType a)

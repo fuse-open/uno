@@ -13,6 +13,10 @@ namespace Uno.Compiler.Core.Syntax.Compilers
     {
         public PartialExpression TryResolveLocalIdentifier(AstIdentifier id)
         {
+            for (int i = _conditionalAccessReceivers.Count - 1; i >= 0; i--)
+                if (_conditionalAccessReceivers[i].Key == id.Symbol)
+                    return new PartialVariable(id.Source, _conditionalAccessReceivers[i].Value);
+
             // Check if it is a local variable
             for (int i = VariableScopeStack.Count - 1; i >= 0; i--)
             {

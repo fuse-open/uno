@@ -90,12 +90,12 @@ namespace Uno.Data.Xml
 
         public XmlNodeHandle[] ChildrenHandles
         {
-            get { return (_children != null) ? _children.ToArray() : null; }
+            get { return _children?.ToArray(); }
         }
 
         public XmlAttributeHandle[] AttributeHandles
         {
-            get { return (_attributes != null) ? _attributes.ToArray() : null; }
+            get { return _attributes?.ToArray(); }
         }
 
         //root node
@@ -118,7 +118,7 @@ namespace Uno.Data.Xml
 
         public extern(CIL) XmlNodeHandle(XName name, string value, System.Xml.XmlNodeType nodeType)
         {
-            Name = name != null ? name.LocalName : null;
+            Name = name?.LocalName;
             Value = value;
             NodeType = XmlNodeTypeConverter.Get(nodeType);
             Parent = null;

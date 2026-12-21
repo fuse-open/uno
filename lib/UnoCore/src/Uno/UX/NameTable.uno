@@ -35,7 +35,7 @@ namespace Uno.UX
         object _this;
         public object This
         {
-            get { return _this ?? (ParentTable != null ? ParentTable.This : null); }
+            get { return _this ?? ParentTable?.This; }
             set { _this = value; }
         }
 

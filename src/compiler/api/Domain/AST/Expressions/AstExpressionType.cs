@@ -113,6 +113,7 @@ namespace Uno.Compiler.API.Domain.AST.Expressions
         Long,
         ULong,
         Char,
+        ConditionalAccess,
 
         // Max
         MaxValue

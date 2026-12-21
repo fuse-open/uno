@@ -39,6 +39,7 @@ namespace Uno.Compiler.Core.Syntax.Compilers
         public readonly List<bool> CheckCastStack = new List<bool>();
         public readonly List<DataType> ImplicitCastStack = new List<DataType>();
         public readonly List<VariableScope> VariableScopeStack = new List<VariableScope>() { new VariableScope() };
+        readonly List<KeyValuePair<string, Variable>> _conditionalAccessReceivers = new List<KeyValuePair<string, Variable>>();
 
         List<ReqStatement> _reqStatements;
         public List<ReqStatement> ReqStatements => _reqStatements ?? (_reqStatements = new List<ReqStatement>());

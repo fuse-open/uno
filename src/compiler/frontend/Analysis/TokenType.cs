@@ -138,6 +138,7 @@ namespace Uno.Compiler.Frontend.Analysis
         [Token(",")] Comma,
         [Token(":")] Colon,
         [Token("?", Precedence.Conditional)] QuestionMark,
+        [Token("?.", Precedence.Primary)] QuestionPeriod,
         [Token("::")] DoubleColon,
         [Token("??", Precedence.NullCoalescing, AstBinaryType.Null)] DoubleQuestionMark,
 
