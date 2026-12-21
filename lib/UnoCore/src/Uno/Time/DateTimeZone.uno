@@ -20,35 +20,23 @@ namespace Uno.Time
 
         private static readonly DateTimeZone UtcZone = new FixedDateTimeZone(Offset.Zero);
 
-        public static DateTimeZone Utc { get { return UtcZone; } }
+        public static DateTimeZone Utc => UtcZone;
 
-        public string Id { get { return id; } }
-        internal bool IsFixed { get { return isFixed; } }
+        public string Id => id;
+        internal bool IsFixed => isFixed;
 
-        public Offset MinOffset { get { return Offset.FromTicks(minOffsetTicks); } }
-        public Offset MaxOffset { get { return Offset.FromTicks(maxOffsetTicks); } }
+        public Offset MinOffset => Offset.FromTicks(minOffsetTicks);
+        public Offset MaxOffset => Offset.FromTicks(maxOffsetTicks);
 
-        public ZonedDateTime AtStrictly(LocalDateTime localDateTime)
-        {
-            return new ZonedDateTime(localDateTime, this);
-        }
+        public ZonedDateTime AtStrictly(LocalDateTime localDateTime) => new ZonedDateTime(localDateTime, this);
 
-        public static DateTimeZone ForOffset(Offset offset)
-        {
-            return new FixedDateTimeZone(offset);
-        }
+        public static DateTimeZone ForOffset(Offset offset) => new FixedDateTimeZone(offset);
 
         public abstract Offset GetUtcOffset(LocalDateTime dateTime);
 
-        public override string ToString()
-        {
-            return Id;
-        }
+        public override string ToString() => Id;
 
-        public override sealed bool Equals(object obj)
-        {
-            return Equals(obj as DateTimeZone);
-        }
+        public override sealed bool Equals(object obj) => Equals(obj as DateTimeZone);
 
         public bool Equals(DateTimeZone obj)
         {

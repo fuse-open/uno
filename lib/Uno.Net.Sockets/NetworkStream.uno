@@ -9,7 +9,7 @@ namespace Uno.Net.Sockets
     [DotNetType("System.Net.Sockets.NetworkStream")]
     public class NetworkStream : Stream
     {
-        protected Socket Socket { get { return _socket; } }
+        protected Socket Socket => _socket;
 
         readonly Socket _socket;
 
@@ -18,10 +18,7 @@ namespace Uno.Net.Sockets
             _socket = socket;
         }
 
-        public override long Length
-        {
-            get { return 0; }
-        }
+        public override long Length => 0;
 
         public override long Position
         {
@@ -31,25 +28,14 @@ namespace Uno.Net.Sockets
 
         public override void SetLength(long value) { }
 
-        public override bool CanRead
-        {
-            get { return true; }
-        }
+        public override bool CanRead => true;
 
-        public override bool CanWrite
-        {
-            get { return true; }
-        }
+        public override bool CanWrite => true;
 
-        public override bool CanSeek
-        {
-            get { return false; }
-        }
+        public override bool CanSeek => false;
 
-        public override int Read(byte[] dst, int byteOffset, int byteCount)
-        {
-            return _socket.Receive(dst, byteOffset, byteCount, SocketFlags.None);
-        }
+        public override int Read(byte[] dst, int byteOffset, int byteCount) =>
+            _socket.Receive(dst, byteOffset, byteCount, SocketFlags.None);
 
         public override void Write(byte[] src, int byteOffset, int byteCount)
         {
@@ -59,16 +45,10 @@ namespace Uno.Net.Sockets
                 throw new Exception("sent != byteCount");
         }
 
-        public override long Seek(long byteOffset, SeekOrigin origin)
-        {
-            return 0;
-        }
+        public override long Seek(long byteOffset, SeekOrigin origin) => 0;
 
         public override void Flush() { }
 
-        public virtual bool DataAvailable
-        {
-            get { return _socket.Available > 0; }
-        }
+        public virtual bool DataAvailable => _socket.Available > 0;
     }
 }

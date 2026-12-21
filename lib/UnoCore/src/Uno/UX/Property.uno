@@ -16,7 +16,7 @@ namespace Uno.UX
     {
         public abstract Selector Name { get; }
         public abstract Type PropertyType { get; }
-        public virtual bool SupportsOriginSetter { get { return false; } }
+        public virtual bool SupportsOriginSetter => false;
         public virtual void SetAsObject(PropertyObject obj, object value, IPropertyListener origin) { throw new NotSupportedException("Property '" + Name + "' cannot be written to."); }
         public virtual object GetAsObject(PropertyObject obj) { throw new NotSupportedException("Property '" + Name + "' cannot be read."); }
     }
@@ -27,7 +27,7 @@ namespace Uno.UX
         public abstract PropertyObject Object { get; }
 
         readonly Selector _name;
-        public override Selector Name { get { return _name; } }
+        public override Selector Name => _name;
 
         protected Property(Selector name)
         {
@@ -54,12 +54,9 @@ namespace Uno.UX
             return p.Object == Object && p.Name == _name;
         }
 
-        public override int GetHashCode()
-        {
-            return Object.GetHashCode() ^ Name.Handle;
-        }
+        public override int GetHashCode() => Object.GetHashCode() ^ Name.Handle;
 
-        public object GetAsObject() { return GetAsObject(Object); }
+        public object GetAsObject() => GetAsObject(Object);
         public void SetAsObject(object value, IPropertyListener origin) { SetAsObject(Object, value, origin); }
     }
 
@@ -67,12 +64,12 @@ namespace Uno.UX
     {
         protected Property(Selector name) : base(name) {}
 
-        public sealed override Type PropertyType { get { return typeof(T); } }
+        public sealed override Type PropertyType => typeof(T);
 
         public virtual T Get(PropertyObject obj) { throw new NotSupportedException(); }
         public virtual void Set(PropertyObject obj, T value, IPropertyListener origin) { throw new NotSupportedException(); }
 
-        public T Get() { return Get(Object); }
+        public T Get() => Get(Object);
         public void Set(T value, IPropertyListener origin) { Set(Object, value, origin); }
 
         public sealed override object GetAsObject(PropertyObject obj)

@@ -32,39 +32,33 @@ namespace Uno.Time
             _localTime = localTime;
         }
 
-        public CalendarSystem Calendar { get { return _localTime.Calendar; } }
+        public CalendarSystem Calendar => _localTime.Calendar;
 
-        public int Year { get { return _localTime.Year; } }
+        public int Year => _localTime.Year;
 
-        public int Month { get { return _localTime.Month; } }
+        public int Month => _localTime.Month;
 
-        public int Day { get { return _localTime.Day; } }
+        public int Day => _localTime.Day;
 
-        public IsoDayOfWeek IsoDayOfWeek { get { return _localTime.IsoDayOfWeek; } }
+        public IsoDayOfWeek IsoDayOfWeek => _localTime.IsoDayOfWeek;
 
-        public int DayOfWeek { get { return _localTime.DayOfWeek; } }
+        public int DayOfWeek => _localTime.DayOfWeek;
 
-        public int WeekYear { get { return _localTime.WeekYear; } }
+        public int WeekYear => _localTime.WeekYear;
 
-        public int WeekOfWeekYear { get { return _localTime.WeekOfWeekYear; } }
+        public int WeekOfWeekYear => _localTime.WeekOfWeekYear;
 
-        public int YearOfCentury { get { return _localTime.YearOfCentury; } }
+        public int YearOfCentury => _localTime.YearOfCentury;
 
-        public int YearOfEra { get { return _localTime.YearOfEra; } }
+        public int YearOfEra => _localTime.YearOfEra;
 
-        public Era Era { get { return _localTime.Era; } }
+        public Era Era => _localTime.Era;
 
-        public int DayOfYear { get { return _localTime.DayOfYear; } }
+        public int DayOfYear => _localTime.DayOfYear;
 
-        public LocalDateTime AtMidnight()
-        {
-            return _localTime;
-        }
+        public LocalDateTime AtMidnight() => _localTime;
 
-        public LocalDateTime At(LocalTime time)
-        {
-            return this + time;
-        }
+        public LocalDateTime At(LocalTime time) => this + time;
 
         public static LocalDate FromWeekYearWeekAndDay(int weekYear, int weekOfWeekYear, IsoDayOfWeek dayOfWeek)
         {
@@ -79,15 +73,9 @@ namespace Uno.Time
             return new LocalDate(date._localTime + period);
         }
 
-        public static LocalDate Add(LocalDate date, Period period)
-        {
-            return date + period;
-        }
+        public static LocalDate Add(LocalDate date, Period period) => date + period;
 
-        public LocalDate Plus(Period period)
-        {
-            return this + period;
-        }
+        public LocalDate Plus(Period period) => this + period;
 
         public static LocalDateTime operator +(LocalDate date, LocalTime time)
         {
@@ -103,55 +91,25 @@ namespace Uno.Time
             return new LocalDate(date._localTime - period);
         }
 
-        public static LocalDate Subtract(LocalDate date, Period period)
-        {
-            return date - period;
-        }
+        public static LocalDate Subtract(LocalDate date, Period period) => date - period;
 
-        public LocalDate Minus(Period period)
-        {
-            return this - period;
-        }
+        public LocalDate Minus(Period period) => this - period;
 
-        public LocalDate WithCalendar(CalendarSystem calendarSystem)
-        {
-            return new LocalDate(_localTime.WithCalendar(calendarSystem));
-        }
+        public LocalDate WithCalendar(CalendarSystem calendarSystem) => new LocalDate(_localTime.WithCalendar(calendarSystem));
 
-        public LocalDate PlusYears(int years)
-        {
-            return new LocalDate(_localTime.PlusYears(years));
-        }
+        public LocalDate PlusYears(int years) => new LocalDate(_localTime.PlusYears(years));
 
-        public LocalDate PlusMonths(int months)
-        {
-            return new LocalDate(_localTime.PlusMonths(months));
-        }
+        public LocalDate PlusMonths(int months) => new LocalDate(_localTime.PlusMonths(months));
 
-        public LocalDate PlusDays(int days)
-        {
-            return new LocalDate(_localTime.PlusDays(days));
-        }
+        public LocalDate PlusDays(int days) => new LocalDate(_localTime.PlusDays(days));
 
-        public LocalDate PlusWeeks(int weeks)
-        {
-            return new LocalDate(_localTime.PlusWeeks(weeks));
-        }
+        public LocalDate PlusWeeks(int weeks) => new LocalDate(_localTime.PlusWeeks(weeks));
 
-        public LocalDate Next(IsoDayOfWeek targetDayOfWeek)
-        {
-            return new LocalDate(_localTime.Next(targetDayOfWeek));
-        }
+        public LocalDate Next(IsoDayOfWeek targetDayOfWeek) => new LocalDate(_localTime.Next(targetDayOfWeek));
 
-        public LocalDate Previous(IsoDayOfWeek targetDayOfWeek)
-        {
-            return new LocalDate(_localTime.Previous(targetDayOfWeek));
-        }
+        public LocalDate Previous(IsoDayOfWeek targetDayOfWeek) => new LocalDate(_localTime.Previous(targetDayOfWeek));
 
-        public override int GetHashCode()
-        {
-            return _localTime.GetHashCode();
-        }
+        public override int GetHashCode() => _localTime.GetHashCode();
 
         public override bool Equals(object obj)
         {
@@ -162,10 +120,7 @@ namespace Uno.Time
             return false;
         }
 
-        public bool Equals(LocalDate other)
-        {
-            return this == other;
-        }
+        public bool Equals(LocalDate other) => this == other;
 
         public static bool operator ==(LocalDate lhs, LocalDate rhs)
         {
@@ -197,10 +152,7 @@ namespace Uno.Time
             return lhs._localTime >= rhs._localTime;
         }
 
-        public override string ToString()
-        {
-            return LocalDatePattern.GeneralIsoPattern.Format(this);
-        }
+        public override string ToString() => LocalDatePattern.GeneralIsoPattern.Format(this);
 
     }
 }

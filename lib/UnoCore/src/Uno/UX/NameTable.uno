@@ -9,7 +9,7 @@ namespace Uno.UX
         public readonly string[] Entries;
 
         readonly IList<object> _objects;
-        public IList<object> Objects { get { return _objects; } }
+        public IList<object> Objects => _objects;
 
         IList<Property> _properties = new List<Property>();
         public IList<Property> Properties
@@ -63,7 +63,7 @@ namespace Uno.UX
             public object Strong;
             [WeakReference]
             public object Weak;
-            public object Value { get { return Strong ?? Weak; } }
+            public object Value => Strong ?? Weak;
         }
 
         readonly bool[] _weak;
@@ -88,7 +88,7 @@ namespace Uno.UX
         public void Insert(int index, object item) { _entries.Insert(index, Make(index, item)); }
         public void RemoveAt(int index) { _entries.RemoveAt(index); }
         public void Clear() { _entries.Clear(); }
-        public int Count { get { return _entries.Count; } }
+        public int Count => _entries.Count;
         public object this[int index] { get { return _entries[index].Value; } }
 
         public int IndexOf(object item)

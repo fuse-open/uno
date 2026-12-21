@@ -40,7 +40,7 @@ namespace Uno
         public static bool operator == (int2 a, int2 b) { return a.X == b.X && a.Y == b.Y; }
         public static bool operator != (int2 a, int2 b) { return a.X != b.X || a.Y != b.Y; }
 
-        public float Ratio { get { return (float)X / (float)Y; } }
+        public float Ratio => (float)X / (float)Y;
 
         public static implicit operator int2(byte2 v) { return int2(v.X, v.Y); }
         public static implicit operator int2(sbyte2 v) { return int2(v.X, v.Y); }

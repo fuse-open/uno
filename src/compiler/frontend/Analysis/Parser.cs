@@ -745,6 +745,14 @@ namespace Uno.Compiler.Frontend.Analysis
                         goto NEXT_MEMBER;
                     }
 
+                    if (_stack[_index].Type == TokenType.Lambda)
+                    {
+                        VerifyFieldModifiersNotSet(fieldModifierToken, fieldModifiers);
+                        var get = new AstAccessor(name.Source, 0, null, ExpressionBody(false));
+                        members.Add(new AstProperty(comment, attrs, modifiers, cond, type, interfaceType, name, get, null));
+                        goto NEXT_MEMBER;
+                    }
+
                     VerifyExplicitInterfaceNotSet(interfaceType);
 
                     // Field list
@@ -783,7 +791,9 @@ namespace Uno.Compiler.Frontend.Analysis
 
                 members.Add(new AstMethod(comment, attrs, modifiers, cond, type, interfaceType, name, paramList2,
                     OptionalGenericSignature(typeParamList),
-                    FunctionBody()));
+                    _stack[_index].Type == TokenType.Lambda
+                        ? ExpressionBody(type.ExpressionType == AstExpressionType.Void)
+                        : FunctionBody()));
             }
         }
 
@@ -1008,6 +1018,15 @@ namespace Uno.Compiler.Frontend.Analysis
                     Expected(token, "unary or binary operator");
                     return 0;
             }
+        }
+
+        AstScope ExpressionBody(bool returnsVoid)
+        {
+            var token = Pop(TokenType.Lambda);
+            var value = Expression(ParseContext.Default, "expression", TokenType.Semicolon);
+            return returnsVoid
+                ? new AstScope(token, value)
+                : new AstScope(token, new AstValueStatement(token, AstValueStatementType.Return, value));
         }
 
         AstScope FunctionBody()
