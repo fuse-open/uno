@@ -228,7 +228,9 @@ namespace Uno.IO
         [extern(WIN32) Require("source.include", "uno/WinAPI.h")]
         public static string GetTempPath()
         {
-            if defined(WIN32)
+            if defined(WEBGL)
+                return "/tmp";
+            else if defined(WIN32)
             @{
                 WCHAR path[4096];
                 GetTempPathW(sizeof(path), path);

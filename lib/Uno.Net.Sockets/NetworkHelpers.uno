@@ -4,7 +4,7 @@ namespace Uno.Net
 {
     [extern(MSVC) Require("source.include", "winsock2.h")]
     [extern(MSVC) Require("linkLibrary", "ws2_32")]
-    [extern(UNIX) Require("source.include", "errno.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "errno.h")]
     extern(CPLUSPLUS) internal class NetworkHelpers
     {
         extern(MSVC) public static string GetError()
@@ -24,7 +24,7 @@ namespace Uno.Net
             return ret;
         @}
 
-        extern(UNIX) public static string GetError()
+        extern(UNIX || WEBGL) public static string GetError()
         @{
             return uString::Utf8(strerror(errno));
         @}

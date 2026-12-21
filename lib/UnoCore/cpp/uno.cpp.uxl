@@ -9,7 +9,7 @@
     <require linkDirectory="/usr/local/lib" condition="MAC" />
 
     <!-- Config -->
-    <define SDL2="0" />
+    <define SDL2="WEBGL" />
     <define SDL3="(MAC || LINUX) && !SDL2" />
 
     <!-- Dependencies -->
@@ -21,7 +21,7 @@
     <require linkLibrary="opengl32" condition="WIN32" />
     <require linkLibrary="user32" condition="WIN32" />
     <require linkLibrary="gdi32" condition="WIN32" />
-    <require linkLibrary="SDL2" condition="SDL2" />
+    <require linkLibrary="SDL2" condition="SDL2 && !WEBGL" />
     <require linkLibrary="SDL3" condition="SDL3" />
     <require linkLibrary="GL" condition="LINUX" />
     <require linkLibrary="pthread" condition="LINUX" />
@@ -49,14 +49,15 @@
     <processFile headerFile="uno/ThreadUtils.h" />
     <processFile headerFile="uno/WinAPI.h" condition="WIN32" />
 
-    <!-- Graphics headers -->
+    <!-- Platform helpers -->
     <processFile headerFile="uPlatform/GLHelper.h" condition="OPENGL || !MOBILE && !CONSOLE" />
+    <processFile sourceFile="uPlatform/Win32Window.cpp" condition="WIN32 && !CONSOLE" />
 
     <!-- Entrypoint -->
-    <processFile sourceFile="main-app.cpp" condition="!MOBILE && !CONSOLE"/>
-    <processFile sourceFile="uPlatform/Win32Window.cpp" condition="WIN32 && !CONSOLE" />
+    <processFile sourceFile="main-app.cpp" condition="!MOBILE && !CONSOLE && !WEBGL"/>
     <processFile sourceFile="main-console.cpp" condition="!MOBILE && CONSOLE"/>
     <processFile sourceFile="main-mobile.cpp" condition="MOBILE" />
+    <processFile sourceFile="main-webgl.cpp" condition="WEBGL && !CONSOLE" />
 
     <!-- Android dependencies -->
     <require condition="ANDROID" linkLibrary="android" />
@@ -90,5 +91,8 @@
     <require condition="MAC" xcode.framework="CoreHaptics" />
     <require condition="MAC" xcode.framework="GameController" />
     <require condition="MAC" xcode.framework="Metal" />
+
+    <!-- WebGL dependencies -->
+    <require port="sdl2" condition="WEBGL" />
 
 </extensions>

@@ -7,15 +7,15 @@ namespace Uno.IO
     [Require("source.include", "sys/types.h")]
     [Require("source.include", "sys/stat.h")]
     [Require("source.include", "unistd.h")]
-    extern(UNIX) internal static class FileStatusHelpers
+    extern(UNIX || WEBGL) internal static class FileStatusHelpers
     {
-        extern(UNIX) private static ZonedDateTime UnixTimeToZoned(long sec)
+        extern(UNIX || WEBGL) private static ZonedDateTime UnixTimeToZoned(long sec)
         {
             var ticks = sec * Constants.TicksPerSecond;
             return new ZonedDateTime(new Instant(ticks), DateTimeZone.Utc);
         }
 
-        extern(UNIX) public static FileStatus GetFileStatus(string path)
+        extern(UNIX || WEBGL) public static FileStatus GetFileStatus(string path)
         @{
             struct stat s;
 

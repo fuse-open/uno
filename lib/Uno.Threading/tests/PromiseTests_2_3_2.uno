@@ -12,6 +12,7 @@ namespace ThreadingTests
         DummyException _rejectReason = null;
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void FromFulfilledPromise()
         {
             var promise = new Promise<int>();
@@ -23,6 +24,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void FromRejectedPromise()
         {
             var promise = new Promise<int>();
@@ -34,6 +36,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void FulfillWithTheSameValue()
         {
             var promise = new Promise<int>();
@@ -45,6 +48,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyFulfillWithTheSameValue()
         {
             var promise = new Promise<int>();
@@ -56,6 +60,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void RejectWithTheSameReason()
         {
             var promise = new Promise<int>();
@@ -67,6 +72,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyRejectWithTheSameReason()
         {
             var promise = new Promise<int>();

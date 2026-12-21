@@ -10,6 +10,7 @@ namespace ThreadingTests
         List<int> _callIndexes = new List<int>();
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void CallOrder1()
         {
             var promise = new Promise<int>();
@@ -22,6 +23,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void CallOrder2()
         {
             var promise = new Promise<int>();
@@ -34,6 +36,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void CallOrder3()
         {
             var promise = new Promise<int>();

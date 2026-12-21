@@ -26,6 +26,10 @@ namespace Uno.Graphics.OpenGL
 
         static bool SupportsGLES3TextureFormats()
         {
+            // WebGL 2 reports ES 3.0 but does not support texture swizzle.
+            if defined(WEBGL)
+                return false;
+
             var version = GL.GetString(GLStringName.Version);
             return version != null && version.StartsWith("OpenGL ES 3.");
         }

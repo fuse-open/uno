@@ -8,6 +8,7 @@ namespace Diagnostics.Test
     public class ClockTest
     {
         [Test]
+        [Ignore("Thread.Sleep does not block on WebGL", "WEBGL")]
         public void GetTicks()
         {
             var start = Clock.GetTicks();

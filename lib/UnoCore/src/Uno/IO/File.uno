@@ -6,10 +6,10 @@ using Uno.Text;
 namespace Uno.IO
 {
     [extern(DOTNET) DotNetType("System.IO.File")]
-    [extern(CPLUSPLUS && UNIX) Require("source.include", "fcntl.h")]
-    [extern(CPLUSPLUS && UNIX) Require("source.include", "unistd.h")]
-    [extern(CPLUSPLUS && UNIX) Require("source.include", "sys/stat.h")]
-    [extern(CPLUSPLUS && UNIX) Require("source.include", "sys/types.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "fcntl.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "unistd.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "sys/stat.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "sys/types.h")]
     [extern(CPLUSPLUS && WIN32) Require("source.include", "uno/WinAPI.h")]
     public static class File
     {

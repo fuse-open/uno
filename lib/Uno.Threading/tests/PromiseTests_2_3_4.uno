@@ -10,6 +10,7 @@ namespace ThreadingTests
         DummyException _rejectReason = null;
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void FulfilledPromise()
         {
             var promise = new Promise<int>();
@@ -19,6 +20,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void RejectedPromise()
         {
             var promise = new Promise<int>();

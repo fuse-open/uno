@@ -14,6 +14,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void RunFreesItsFunctionAndFuture()
         {
             var holder = new WeakReference<Holder>(null);
@@ -39,6 +40,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void ResolvedFreesTheRejectCallbacks()
         {
             var promise = new Promise<int>();
@@ -51,6 +53,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void RejectedFreesTheResolveCallbacks()
         {
             var promise = new Promise<int>();

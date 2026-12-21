@@ -17,6 +17,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Thread.Start does not create a thread on WebGL", "WEBGL")]
         public void Basic()
         {
             Assert.AreNotEqual(null, Thread.CurrentThread);
@@ -84,6 +85,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Thread.Start does not create a thread on WebGL", "WEBGL")]
         public void Name()
         {
             var thread  = new Thread(NameFunc);

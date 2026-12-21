@@ -12,6 +12,7 @@ namespace ThreadingTests
         DummyObject _dummyObject = new DummyObject("test");
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void AlreadyResolved()
         {
             var promise = new Promise<DummyObject>();
@@ -20,6 +21,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void ImmediatelyResolved()
         {
             var promise = new Promise<DummyObject>();
@@ -28,6 +30,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyResolved()
         {
             var promise = new Promise<DummyObject>();
@@ -36,6 +39,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void NeverResolved()
         {
             var promise = new Promise<DummyObject>();
@@ -46,6 +50,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void AlreadyResolvedMoreThanOnce()
         {
             var promise = new Promise<DummyObject>();
@@ -57,6 +62,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void ImmediatelyResolvedMoreThanOnce()
         {
             var promise = new Promise<DummyObject>();
@@ -68,6 +74,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyResolvedWithFewThen()
         {
             var promise = new Promise<DummyObject>();
@@ -79,6 +86,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyResolvedWithFewThenInterleaved()
         {
             var promise = new Promise<DummyObject>();

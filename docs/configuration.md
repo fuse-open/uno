@@ -84,3 +84,24 @@ To support building native apps, we need [CMake](https://cmake.org/) and C++ com
 
 - **macOS:** Xcode with command line tools
 - **Windows:** Visual Studio 2019
+
+### WebGL
+
+The `webgl` target uses Emscripten to compile Uno applications to WebAssembly,
+with SDL2 and WebGL for rendering and input.
+
+Install CMake and the [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html):
+
+```sh
+git clone https://github.com/emscripten-core/emsdk.git ~/emsdk
+cd ~/emsdk
+./emsdk install latest
+./emsdk activate latest
+source ./emsdk_env.sh
+```
+
+Activate Emscripten in each new terminal session:
+
+```sh
+source ~/emsdk/emsdk_env.sh
+```

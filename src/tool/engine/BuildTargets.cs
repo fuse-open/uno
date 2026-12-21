@@ -17,6 +17,7 @@ namespace Uno.Build
             new AndroidBuild(),
             new AndroidEmulatorBuild(),
             new NativeBuild(),
+            new WebGLBuild(),
             new iOSBuild(),
             new iOSSimulatorBuild(),
             Default,

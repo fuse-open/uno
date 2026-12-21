@@ -42,7 +42,7 @@ Uno is a collection of compiler and platform abstraction technologies.
 * [Standard library](lib)
 * [Test runner](src/test)
 
-Uno is used on Linux, macOS and Windows, and makes native apps for the following platforms:
+Uno is used on Linux, macOS and Windows, and builds apps for the following platforms:
 
 | Platform  | Build targets            |
 |:----------|:-------------------------|
@@ -51,6 +51,7 @@ Uno is used on Linux, macOS and Windows, and makes native apps for the following
 | Linux     | `native`, `dotnet`       |
 | macOS     | `native`, `dotnet`       |
 | Windows   | `native`, `dotnet`       |
+| Browser   | `webgl` (experimental)   |
 
 [Fuse Open]: https://fuseopen.com/
 
