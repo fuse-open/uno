@@ -348,6 +348,26 @@ namespace Uno.Compiler.Frontend.Analysis
                                     case '\\':
                                         Read();
                                         continue;
+                                    case '{':
+                                    {
+                                        if (Peek() == '{')
+                                        {
+                                            Read();
+                                            continue;
+                                        }
+
+                                        var end = FindInterpolationEnd(_text, _index, _length);
+                                        if (end < 0)
+                                            goto UNEXPECTED_EOF;
+
+                                        while (_index <= end)
+                                            Read();
+                                        continue;
+                                    }
+                                    case '}':
+                                        if (Peek() == '}')
+                                            Read();
+                                        continue;
                                     case '"':
                                         c = Read();
                                         Emit(TokenType.DollarString);
@@ -487,6 +507,40 @@ namespace Uno.Compiler.Frontend.Analysis
                     _linePosition++;
                     return retval;
             }
+        }
+
+        internal static int FindInterpolationEnd(string text, int start, int end)
+        {
+            var depth = 0;
+            for (var i = start; i < end; i++)
+            {
+                switch (text[i])
+                {
+                    case '"':
+                    case '\'':
+                    {
+                        var quote = text[i];
+                        for (i++; i < end; i++)
+                        {
+                            if (text[i] == '\\')
+                                i++;
+                            else if (text[i] == quote)
+                                break;
+                        }
+                        if (i >= end)
+                            return -1;
+                        break;
+                    }
+                    case '{':
+                        depth++;
+                        break;
+                    case '}':
+                        if (depth-- == 0)
+                            return i;
+                        break;
+                }
+            }
+            return -1;
         }
 
         bool IsAdvancedWhitespace(char c)

@@ -44,7 +44,7 @@ namespace Uno
         public static bool operator == (int3 a, int3 b) { return a.X == b.X && a.Y == b.Y && a.Z == b.Z; }
         public static bool operator != (int3 a, int3 b) { return a.X != b.X || a.Y != b.Y || a.Z != b.Z; }
 
-        public override string ToString() { return X.ToString() + ", " + Y.ToString() + ", " + Z.ToString(); }
+        public override string ToString() => $"{X}, {Y}, {Z}";
 
         public override bool Equals(object o) { return base.Equals(o); }
         public override int GetHashCode() { return base.GetHashCode(); }

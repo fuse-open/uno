@@ -119,12 +119,12 @@ namespace Uno.UX
         {
             switch (Unit)
             {
-                case Unit.Unspecified: return Value.ToString() + " (unspecified unit)";
-                case Unit.Points: return Value.ToString() + "pt";
-                case Unit.Pixels: return Value.ToString() + "px";
-                case Unit.Percent: return Value.ToString() + "%";
+                case Unit.Unspecified: return $"{Value} (unspecified unit)";
+                case Unit.Points: return $"{Value}pt";
+                case Unit.Pixels: return $"{Value}px";
+                case Unit.Percent: return $"{Value}%";
                 case Unit.Auto: return "(auto)";
-                default: return Value.ToString() + " (" + Unit.ToString() + ")";
+                default: return $"{Value} ({Unit})";
             }
         }
 
@@ -255,7 +255,7 @@ namespace Uno.UX
 
         public override string ToString()
         {
-            return X.ToString() + ", " + Y.ToString();
+            return $"{X}, {Y}";
         }
 
         public override bool Equals(object obj)

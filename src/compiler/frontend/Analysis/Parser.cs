@@ -2730,6 +2730,12 @@ namespace Uno.Compiler.Frontend.Analysis
                     root = new AstDouble(token, value);
                     goto NEXT_EXPR;
                 }
+                case TokenType.DollarString:
+                {
+                    --_index;
+                    root = InterpolatedString(token);
+                    goto NEXT_EXPR;
+                }
                 case TokenType.StringLiteral:
                 {
                     --_index;
@@ -3403,6 +3409,87 @@ namespace Uno.Compiler.Frontend.Analysis
 
             Backtrack(old);
             return oldExpression;
+        }
+
+        AstExpression InterpolatedString(Token token)
+        {
+            var literal = new StringBuilder();
+            AstExpression result = null;
+            var end = token.EndOffset - 1;
+
+            for (var i = token.Offset + 2; i < end; i++)
+            {
+                var c = _text[i];
+                if (c == '\\')
+                {
+                    var next = EscapeSequence(token, end, ref i);
+                    if (next < 0x10000)
+                        literal.Append((char) next);
+                    else
+                    {
+                        next -= 0x10000;
+                        literal.Append((char) (next / 0x400 + 0xD800));
+                        literal.Append((char) (next % 0x400 + 0xDC00));
+                    }
+                }
+                else if (c == '{')
+                {
+                    if (i + 1 < end && _text[i + 1] == '{')
+                    {
+                        literal.Append('{');
+                        i++;
+                        continue;
+                    }
+
+                    var expressionStart = i + 1;
+                    var expressionEnd = Lexer.FindInterpolationEnd(_text, expressionStart, end);
+                    if (expressionEnd < 0)
+                        return Error(token, ErrorCode.E0000, "Unterminated interpolation expression");
+
+                    var expressionText = _text.Substring(expressionStart, expressionEnd - expressionStart);
+                    if (string.IsNullOrWhiteSpace(expressionText))
+                        return Error(token, ErrorCode.E0000, "Interpolation expression cannot be empty");
+
+                    if (result == null)
+                        result = new AstString(token, literal.ToString());
+                    else if (literal.Length > 0)
+                        result = new AstBinary(AstBinaryType.Add, result, token, new AstString(token, literal.ToString()));
+                    literal.Clear();
+
+                    var line = token.Line;
+                    var column = token.Column;
+                    for (var j = token.Offset; j < expressionStart; j++)
+                    {
+                        if (_text[j] == '\n')
+                        {
+                            line++;
+                            column = 1;
+                        }
+                        else
+                            column++;
+                    }
+
+                    var source = new Source(token.File, line, column);
+                    var expression = ParseExpression(Log, source, expressionText);
+                    result = new AstBinary(AstBinaryType.Add, result, token, expression);
+                    i = expressionEnd;
+                }
+                else if (c == '}')
+                {
+                    if (i + 1 >= end || _text[i + 1] != '}')
+                        return Error(token, ErrorCode.E0000, "Unexpected '}' in interpolated string");
+                    literal.Append('}');
+                    i++;
+                }
+                else
+                    literal.Append(c);
+            }
+
+            if (result == null)
+                return new AstString(token, literal.ToString());
+            return literal.Length > 0
+                ? new AstBinary(AstBinaryType.Add, result, token, new AstString(token, literal.ToString()))
+                : result;
         }
 
         AstFloat Float(Token token, int suffixLength)

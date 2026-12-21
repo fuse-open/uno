@@ -325,16 +325,16 @@ namespace Uno.Time
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("P");
-            if (_years != 0) sb.Append(string.Format("{0}Y", _years));
-            if (_months != 0) sb.Append(string.Format("{0}M", _months));
-            if (_weeks != 0) sb.Append(string.Format("{0}W", _weeks));
-            if (_days != 0) sb.Append(string.Format("{0}D", _days));
+            if (_years != 0) sb.Append($"{_years}Y");
+            if (_months != 0) sb.Append($"{_months}M");
+            if (_weeks != 0) sb.Append($"{_weeks}W");
+            if (_days != 0) sb.Append($"{_days}D");
             if (HasTimeComponent) sb.Append("T");
-            if (_hours != 0) sb.Append(string.Format("{0}H", _hours));
-            if (_minutes != 0) sb.Append(string.Format("{0}M", _minutes));
-            if (_seconds != 0) sb.Append(string.Format("{0}S", _seconds));
-            if (_milliseconds != 0) sb.Append(string.Format("{0}s", _milliseconds));
-            if (_ticks != 0) sb.Append(string.Format("{0}t", _ticks));
+            if (_hours != 0) sb.Append($"{_hours}H");
+            if (_minutes != 0) sb.Append($"{_minutes}M");
+            if (_seconds != 0) sb.Append($"{_seconds}S");
+            if (_milliseconds != 0) sb.Append($"{_milliseconds}s");
+            if (_ticks != 0) sb.Append($"{_ticks}t");
             return sb.ToString();
         }
     }

@@ -131,7 +131,7 @@ namespace Uno
 
         public override string ToString()
         {
-            return Left.ToString() + ", " + Top.ToString() + ", " + Right.ToString() + ", " + Bottom.ToString();
+            return $"{Left}, {Top}, {Right}, {Bottom}";
         }
 
         public static implicit operator Rect(Recti r)
@@ -365,7 +365,7 @@ namespace Uno
 
         public override string ToString()
         {
-            return Left.ToString() + ", " + Top.ToString() + ", " + Right.ToString() + ", " + Bottom.ToString();
+            return $"{Left}, {Top}, {Right}, {Bottom}";
         }
 
         public static explicit operator Recti(Rect r)
