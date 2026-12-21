@@ -36,7 +36,7 @@ namespace Uno.Net
 
         public override string ToString()
         {
-            return Address.ToString() + ":" + Port;
+            return $"{Address.ToString()}:{Port}";
         }
 
     }

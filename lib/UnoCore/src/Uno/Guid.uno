@@ -66,7 +66,7 @@ namespace Uno
 
             if (bytes.Length != 8)
             {
-                throw new ArgumentException("The length of the 'bytes' array for Guid(byte[] bytes) was " + bytes.Length + ", it must be 8.");
+                throw new ArgumentException($"The length of the 'bytes' array for Guid(byte[] bytes) was {bytes.Length}, it must be 8.");
             }
 
             Data1 = (uint)d1;
@@ -91,7 +91,7 @@ namespace Uno
 
             if (bytes.Length != 16)
             {
-                throw new ArgumentException("The length of the 'bytes' array for Guid(byte[] bytes) was " + bytes.Length + ", it must be 16.");
+                throw new ArgumentException($"The length of the 'bytes' array for Guid(byte[] bytes) was {bytes.Length}, it must be 16.");
             }
 
             Data1 = ((uint)bytes[3] << 24 | (uint)bytes[2] << 16 | (uint)bytes[1] << 8 | (uint)bytes[0]);

@@ -4,6 +4,7 @@
     "Uno.Testing"
   ],
   "includes": [
-    "ExpressionBodiedMembers.uno:source"
+    "ExpressionBodiedMembers.uno:source",
+    "StringInterpolation.uno:source"
   ]
 }

@@ -76,7 +76,7 @@ namespace Uno.Compiler
         {
             return GetOffset(line) + (
                 column > 0
-                    ? column - 1
+                    ? column - (line == StartLine && StartColumn > 0 ? StartColumn : 1)
                     : 0);
         }
 

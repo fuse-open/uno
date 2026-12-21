@@ -48,6 +48,6 @@ namespace Uno
 
         public override bool Equals(object o) { return base.Equals(o); }
         public override int GetHashCode() { return base.GetHashCode(); }
-        public override string ToString() { return X.ToString() + ", " + Y.ToString(); }
+        public override string ToString() => $"{X}, {Y}";
     }
 }

@@ -34,7 +34,7 @@ namespace Uno.Data.Xml
 
         public override string ToString()
         {
-            return Name + "=\"" + Value.AsString() + "\"";
+            return $"{Name}=\"{Value.AsString()}\"";
         }
     }
 }
