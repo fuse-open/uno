@@ -9,7 +9,8 @@
         <!-- FreeType headers on Linux (standard system installation). -->
         <require includeDirectory="/usr/include/freetype2" condition="LINUX" />
 
-        <require linkLibrary="freetype" condition="!ANDROID" />
+        <require port="freetype" condition="WEBGL" />
+        <require linkLibrary="freetype" condition="!ANDROID && !WEBGL" />
         <require staticLibrary="@(base.linkDirectory)/libfreetype.a" condition="ANDROID" />
 
         <processFile headerFile="CppFreeType.h" />

@@ -7,6 +7,7 @@ namespace ThreadingTests
     public class DisposeTests
     {
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventWaitHandleDisposeTwice()
         {
             var e = new ManualResetEvent(false);
@@ -17,6 +18,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void SemaphoreDisposeTwice()
         {
             var s = new Semaphore(1, 1);
@@ -27,6 +29,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void MutexDisposeTwice()
         {
             var m = new Mutex();
@@ -37,6 +40,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void UndisposedHandlesCanBeDropped()
         {
             for (int i = 0; i < 100; i++)

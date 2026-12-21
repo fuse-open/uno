@@ -35,6 +35,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void WaitOne1()
         {
             using (var x = new AutoResetEvent(false))
@@ -43,6 +44,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void WaitOne2()
         {
             using (var x = new AutoResetEvent(false))
@@ -55,6 +57,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void WaitOneTimeout1()
         {
             using (var x = new AutoResetEvent(false))
@@ -63,6 +66,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void WaitOneTimeout2()
         {
             using (var x = new AutoResetEvent(false))
@@ -70,6 +74,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void WaitOneTimeout3()
         {
             using (var x = new AutoResetEvent(false))
@@ -77,6 +82,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void WaitOneTimeout4()
         {
             using (var x = new AutoResetEvent(false))
@@ -84,6 +90,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void AutoReset1()
         {
             using (var x = new AutoResetEvent(true))
@@ -97,6 +104,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void AutoReset2()
         {
             using (var x = new AutoResetEvent(true))

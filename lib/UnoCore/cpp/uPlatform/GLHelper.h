@@ -1,6 +1,11 @@
 #pragma once
 
-#ifdef WIN32
+#ifdef __EMSCRIPTEN__
+# include <GLES2/gl2.h>
+# include <GLES2/gl2ext.h>
+# define U_GL_ES2
+
+#elif defined(WIN32)
 # ifndef GLEW_STATIC
 #   define GLEW_STATIC
 # endif

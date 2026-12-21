@@ -41,7 +41,7 @@ namespace Uno.Net
 
     }
 
-    [extern(UNIX) Require("source.include", "arpa/inet.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "arpa/inet.h")]
     [extern(MSVC) Require("source.include", "ws2tcpip.h")]
     [extern(MSVC) Require("linkLibrary", "ws2_32")]
     [DotNetType("System.Net.IPAddress")]

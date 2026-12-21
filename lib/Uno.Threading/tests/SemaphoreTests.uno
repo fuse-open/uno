@@ -8,6 +8,7 @@ namespace ThreadingTests
     public class SemaphoreTests
     {
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void Construct()
         {
             var sem = new Semaphore(0, 1);
@@ -58,6 +59,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void SemaphoreOrdering()
         {
             _sem = new Semaphore(2, 2);
@@ -90,6 +92,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void WaitOneTimeout()
         {
             var sem = new Semaphore(0, 1);
@@ -103,6 +106,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void Release()
         {
             var sem = new Semaphore(0, 2);

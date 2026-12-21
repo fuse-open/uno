@@ -9,6 +9,7 @@ namespace ThreadingTests
         bool _onRejectedCalled = false;
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void AlreadyRejected()
         {
             var promise = new Promise<int>();
@@ -17,6 +18,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void ImmediatelyRejected()
         {
             var promise = new Promise<int>();
@@ -25,6 +27,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyRejected()
         {
             var promise = new Promise<int>();
@@ -33,6 +36,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void RejectAndImmediatelyFulfill()
         {
             var promise = new Promise<int>();

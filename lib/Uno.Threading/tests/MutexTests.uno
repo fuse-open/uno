@@ -6,6 +6,7 @@ namespace ThreadingTests
     public class MutexTests
     {
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void TryLockLockedRecursive()
         {
             var m = new Mutex();
@@ -15,6 +16,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void TryLockUnlocked()
         {
             var m = new Mutex();
@@ -47,6 +49,7 @@ namespace ThreadingTests
         bool _started = false;
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void TryLockLocked()
         {
             var m = new Mutex();
@@ -78,6 +81,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         [Ignore("https://github.com/fusetools/uno/issues/1642", "CIL && HOST_OSX")]
         public void WaitOneTimeout()
         {

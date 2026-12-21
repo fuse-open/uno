@@ -132,6 +132,7 @@ Available build targets
   * android            C++/JNI/GLES2 code and APK. Runs on device.
   * android-emu        C++/JNI/GLES2 code and APK. Runs on emulator (x86_64).
   * native             C++/GL code, CMake project and native executable.
+  * webgl              C++/WebGL code and an Emscripten CMake project (experimental).
   * ios                (Objective-)C++/GLES2 code and Xcode project. (macOS only)
   * ios-sim            (Objective-)C++/GLES2 code and Xcode project. Runs in Simulator. (macOS only)
   * dotnet             .NET/GL bytecode and executable. (default)
@@ -178,6 +179,7 @@ Available build targets
   * android            C++/JNI/GLES2 code and APK. Runs on device.
   * android-emu        C++/JNI/GLES2 code and APK. Runs on emulator (x86_64).
   * native             C++/GL code, CMake project and native executable.
+  * webgl              C++/WebGL code and an Emscripten CMake project (experimental).
   * ios                (Objective-)C++/GLES2 code and Xcode project. (macOS only)
   * ios-sim            (Objective-)C++/GLES2 code and Xcode project. Runs in Simulator. (macOS only)
   * dotnet             .NET/GL bytecode and executable. (default)
@@ -217,11 +219,13 @@ Available options
   -D, --define=STRING         Add define, to enable a feature
   -U, --undefine=STRING       Remove define, to disable a feature
   -o, --out-dir=PATH          Override output directory
+  -z, --clean                 Clean the output directory before building
 
 Available build targets
   * android            C++/JNI/GLES2 code and APK. Runs on device.
   * android-emu        C++/JNI/GLES2 code and APK. Runs on emulator (x86_64).
   * native             C++/GL code, CMake project and native executable.
+  * webgl              C++/WebGL code and an Emscripten CMake project (experimental).
   * ios                (Objective-)C++/GLES2 code and Xcode project. (macOS only)
   * ios-sim            (Objective-)C++/GLES2 code and Xcode project. Runs in Simulator. (macOS only)
   * dotnet             .NET/GL bytecode and executable. (default)

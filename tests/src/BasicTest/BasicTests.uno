@@ -109,6 +109,7 @@ namespace BasicTest
         }
 
         [Test]
+        [Ignore("Thread.Start does not create a thread on WebGL", "WEBGL")]
         public void ThreadJoin()
         {
             var thread = new Thread(SetThreadResult);

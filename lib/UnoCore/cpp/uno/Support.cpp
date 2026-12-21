@@ -165,6 +165,14 @@ uArray* uGetNativeStackTrace(int skipFrames)
     return uArray::New(@{Uno.IntPtr[]:typeof}, callStackDepth - skipFrames, callStack + skipFrames);
 }
 
+#elif defined(__EMSCRIPTEN__)
+
+// Emscripten does not provide the libunwind entry points used below.
+uArray* uGetNativeStackTrace(int skipFrames)
+{
+    return nullptr;
+}
+
 #elif defined(__GNUC__)
 
 #include <unwind.h>

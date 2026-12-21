@@ -1,12 +1,14 @@
 <extensions backend="cplusplus">
     <template name="jpeg">
         <processFile headerFile="JpegHelper.h" />
-        <require linkLibrary="jpeg" condition="!ANDROID" />
+        <require port="libjpeg" condition="WEBGL" />
+        <require linkLibrary="jpeg" condition="!ANDROID && !WEBGL" />
         <require staticLibrary="@(base.linkDirectory)/libjpeg.a" condition="ANDROID" />
     </template>
 
     <template name="png">
-        <require linkLibrary="png" condition="!ANDROID" />
+        <require port="libpng" condition="WEBGL" />
+        <require linkLibrary="png" condition="!ANDROID && !WEBGL" />
         <require staticLibrary="@(base.linkDirectory)/libpng.a" condition="ANDROID" />
     </template>
 

@@ -20,10 +20,11 @@ namespace Uno.IO
     }
 
     [extern(DOTNET) DotNetType("System.IO.Directory")]
-    [extern(CPLUSPLUS && UNIX) Require("source.include", "errno.h")]
-    [extern(CPLUSPLUS && UNIX) Require("source.include", "fcntl.h")]
-    [extern(CPLUSPLUS && UNIX) Require("source.include", "sys/stat.h")]
-    [extern(CPLUSPLUS && UNIX) Require("source.include", "sys/types.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "errno.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "fcntl.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "sys/stat.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "sys/types.h")]
+    [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "unistd.h")]
     [extern(CPLUSPLUS && WIN32) Require("source.include", "uno/WinAPI.h")]
     [extern(CPLUSPLUS && APPLE) Require("source.fileExtension", "mm")]
     public static class Directory
@@ -31,7 +32,17 @@ namespace Uno.IO
         [DotNetOverride]
         public static string GetUserDirectory(UserDirectory dir)
         {
-            if defined(DOTNET)
+            if defined(WEBGL)
+            {
+                switch (dir)
+                {
+                    case UserDirectory.Cache:
+                    case UserDirectory.Config:
+                    case UserDirectory.Data:
+                        return Path.GetTempPath();
+                }
+            }
+            else if defined(DOTNET)
             {
                 switch (dir)
                 {
@@ -226,6 +237,8 @@ namespace Uno.IO
                 NSString* exe = [arguments objectAtIndex:0];
                 return @{Path.GetDirectoryName(string):call(uString::Utf8([exe UTF8String]))};
             @}
+            else if defined(WEBGL)
+                return GetCurrentDirectory();
             else if defined(CPLUSPLUS)
             @{
                 char path[4096];
@@ -421,7 +434,7 @@ namespace Uno.IO
             }
         }
 
-        [extern(CPLUSPLUS && UNIX) Require("source.include", "dirent.h")]
+        [extern(CPLUSPLUS && (UNIX || WEBGL)) Require("source.include", "dirent.h")]
         class Enumerator : IEnumerator<string>
         {
             extern(WIN32) readonly string _filter;
@@ -475,7 +488,7 @@ namespace Uno.IO
                     FindClose((HANDLE) @{$$._handle});
                     @{$$._handle} = nullptr;
                 @}
-                else if defined(UNIX)
+                else if defined(UNIX || WEBGL)
                 @{
                     closedir((DIR*) @{$$._handle});
                     @{$$._handle} = nullptr;
@@ -525,7 +538,7 @@ namespace Uno.IO
                         return true;
                     }
                 }
-                else if defined(UNIX)
+                else if defined(UNIX || WEBGL)
                 {
                     if (_handle == IntPtr.Zero)
                         _handle = extern<IntPtr> "opendir(uCString(@{$$._prefix}).Ptr)";

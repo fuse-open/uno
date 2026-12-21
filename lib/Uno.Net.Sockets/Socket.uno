@@ -47,12 +47,12 @@ namespace Uno.Net.Sockets
         None = 0
     }
 
-    [extern(UNIX) Require("source.include", "sys/socket.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "sys/socket.h")]
     [extern(MSVC) Require("source.declaration", "typedef ULONG in_addr_t;")]
     [extern(MSVC) Require("source.declaration", "#define SHUT_RD SD_RECEIVE")]
     [extern(MSVC) Require("source.declaration", "#define SHUT_WR SD_SEND")]
     [extern(MSVC) Require("source.declaration", "#define SHUT_RDWR SD_BOTH")]
-    [extern(UNIX) Require("source.include", "errno.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "errno.h")]
     extern(CPLUSPLUS) internal class SocketHelpers
     {
         public static int GetFamily(AddressFamily addressFamily)
@@ -228,7 +228,7 @@ namespace Uno.Net.Sockets
             return ret;
         @}
 
-        extern(UNIX) public static int Ioctl(Socket.SocketHandle sock, int request, out int arg)
+        extern(UNIX || WEBGL) public static int Ioctl(Socket.SocketHandle sock, int request, out int arg)
         @{
             return ioctl(sock, request, arg);
         @}
@@ -241,7 +241,7 @@ namespace Uno.Net.Sockets
             return result;
         @}
 
-        extern(UNIX) public static int Shutdown(Socket.SocketHandle sock, int how)
+        extern(UNIX || WEBGL) public static int Shutdown(Socket.SocketHandle sock, int how)
         @{
             int result = shutdown(sock, how);
             if (result < 0 && errno == ENOTCONN)
@@ -254,19 +254,19 @@ namespace Uno.Net.Sockets
     [extern(MSVC) Require("header.include", "ws2tcpip.h")]
     [extern(MSVC) Require("linkLibrary", "ws2_32")]
     [extern(ANDROID) Require("source.include", "arpa/inet.h")]
-    [extern(UNIX) Require("source.include", "netdb.h")]
-    [extern(UNIX) Require("source.include", "netinet/in.h")]
-    [extern(UNIX) Require("source.include", "sys/ioctl.h")]
-    [extern(UNIX) Require("source.include", "sys/socket.h")]
-    [extern(UNIX) Require("source.include", "sys/types.h")]
-    [extern(UNIX) Require("source.include", "unistd.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "netdb.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "netinet/in.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "sys/ioctl.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "sys/socket.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "sys/types.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "unistd.h")]
     public class Socket : IDisposable
     {
         [TargetSpecificType]
         [extern(MSVC) Set("typeName", "SOCKET")]
         [extern(MSVC) Set("defaultValue", "INVALID_SOCKET")]
-        [extern(CPLUSPLUS && UNIX) Set("typeName", "int")]
-        [extern(CPLUSPLUS && UNIX) Set("defaultValue", "-1")]
+        [extern(CPLUSPLUS && (UNIX || WEBGL)) Set("typeName", "int")]
+        [extern(CPLUSPLUS && (UNIX || WEBGL)) Set("defaultValue", "-1")]
         extern(CPLUSPLUS) internal struct SocketHandle
         {
             public static readonly SocketHandle Invalid;

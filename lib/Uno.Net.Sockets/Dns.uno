@@ -7,9 +7,9 @@ namespace Uno.Net
 {
     [DotNetType("System.Net.Dns")]
     [extern(APPLE || LINUX) Require("source.include", "ifaddrs.h")]
-    [extern(UNIX) Require("source.include", "sys/socket.h")]
-    [extern(UNIX) Require("source.include", "netdb.h")]
-    [extern(UNIX) Require("source.include", "netinet/in.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "sys/socket.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "netdb.h")]
+    [extern(UNIX || WEBGL) Require("source.include", "netinet/in.h")]
     [extern(MSVC) Require("source.include", "ws2tcpip.h")]
     [Require("source.include", "vector")]
     public class Dns

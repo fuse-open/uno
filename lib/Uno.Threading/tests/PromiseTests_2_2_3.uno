@@ -12,6 +12,7 @@ namespace ThreadingTests
         DummyException _dummyException = new DummyException("dummy");
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void AlreadyRejected()
         {
             var promise = new Promise<int>();
@@ -20,6 +21,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void ImmediatelyRejected()
         {
             var promise = new Promise<int>();
@@ -28,6 +30,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyRejected()
         {
             var promise = new Promise<int>();
@@ -36,6 +39,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void NeverRejected()
         {
             var promise = new Promise<int>();
@@ -46,6 +50,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void AlreadyRejectedMoreThanOnce()
         {
             var promise = new Promise<int>();
@@ -57,6 +62,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void ImmediatelyRejectedMoreThanOnce()
         {
             var promise = new Promise<int>();
@@ -68,6 +74,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyRejectedWithFewThen()
         {
             var promise = new Promise<int>();
@@ -80,6 +87,7 @@ namespace ThreadingTests
         }
 
         [Test]
+        [Ignore("Synchronization primitives are not implemented on WebGL", "WEBGL")]
         public void EventuallyRejectedWithFewThenInterleaved()
         {
             var promise = new Promise<int>();

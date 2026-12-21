@@ -228,6 +228,31 @@ namespace Uno
                               (@{byte})buf[15])};
         @}
 
+        [Require("source.include", "unistd.h")]
+        extern(WEBGL)
+        public static Guid NewGuid()
+        @{
+            unsigned char buf[16];
+            if (getentropy(buf, sizeof(buf)) != 0)
+                U_THROW_IOE("Unable to generate a GUID");
+
+            buf[7] = (buf[7] & 0x0f) | 0x40;
+            buf[8] = (buf[8] & 0x3f) | 0x80;
+
+            return @{Uno.Guid(uint, ushort, ushort, byte, byte, byte, byte, byte, byte, byte, byte):New(
+                              (@{uint})buf[0] | ((@{uint})buf[1] << 8) | ((@{uint})buf[2] << 16) | ((@{uint})buf[3] << 24),
+                              (@{ushort})(buf[4] | (buf[5] << 8)),
+                              (@{ushort})(buf[6] | (buf[7] << 8)),
+                              (@{byte})buf[8],
+                              (@{byte})buf[9],
+                              (@{byte})buf[10],
+                              (@{byte})buf[11],
+                              (@{byte})buf[12],
+                              (@{byte})buf[13],
+                              (@{byte})buf[14],
+                              (@{byte})buf[15])};
+        @}
+
         string[] ValidateGuid(string guid)
         {
             var parts = guid.Split('-');

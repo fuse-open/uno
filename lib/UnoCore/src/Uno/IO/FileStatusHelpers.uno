@@ -2,7 +2,7 @@ using Uno;
 
 namespace Uno.IO
 {
-    extern(!(MSVC || UNIX)) internal static class FileStatusHelpers
+    extern(!(MSVC || UNIX || WEBGL)) internal static class FileStatusHelpers
     {
         public static FileStatus GetFileStatus(string path)
         {

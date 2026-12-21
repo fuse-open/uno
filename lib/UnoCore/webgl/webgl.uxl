@@ -1,0 +1,11 @@
+<extensions backend="cplusplus" condition="WEBGL">
+    <declare element="port" />
+
+    <set product="@(project.name).html" />
+    <set commands.build="bash build.sh" />
+    <set commands.run="bash run.sh" />
+
+    <processFile name="build.sh" isExecutable="true" />
+    <processFile name="run.sh" isExecutable="true" />
+    <processFile name="CMakeLists.txt" />
+</extensions>

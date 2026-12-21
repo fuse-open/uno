@@ -55,6 +55,7 @@ namespace Exceptions.Test
         }
 
         [Test]
+        [Ignore("Native stack traces are unavailable on WebGL", "WEBGL")]
         public extern(CPLUSPLUS) void NativeStackTrace()
         {
             try
