@@ -16,8 +16,10 @@ namespace Uno.Graphics.Utils
             if defined(CPLUSPLUS)
                 return new CppFontFace(file);
             else if defined(DOTNET)
-                using (var s = file.OpenRead())
-                    return new DotNetFontFace(s);
+            {
+                using var s = file.OpenRead();
+                return new DotNetFontFace(s);
+            }
             else
                 throw new NotImplementedException();
         }
@@ -30,8 +32,10 @@ namespace Uno.Graphics.Utils
             if defined(CPLUSPLUS)
                 return new CppFontFace(data, 0, data.Length);
             else if defined(DOTNET)
-                using (var s = new MemoryStream(data))
-                    return new DotNetFontFace(s);
+            {
+                using var s = new MemoryStream(data);
+                return new DotNetFontFace(s);
+            }
             else
                 throw new NotImplementedException();
         }
