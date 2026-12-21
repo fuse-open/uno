@@ -403,6 +403,7 @@
     "src/Uno/Platform/TextInputEventArgs.uno:source",
     "src/Uno/Platform/TimerEventArgs.uno:source",
     "src/Uno/Platform/Window.Desktop.uno:source",
+    "src/Uno/Platform/WindowBackend.Common.uno:source",
     "src/Uno/Platform/Window.Mobile.uno:source",
     "src/Uno/Platform/WindowBackend.cpp.uno:source",
     "src/Uno/Platform/WindowBackend.net.uno:source",

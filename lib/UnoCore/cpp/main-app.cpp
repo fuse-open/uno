@@ -11,10 +11,8 @@
 #include <thread>
 @{Uno.Diagnostics.Clock:includeDirective}
 @{Uno.Exception:includeDirective}
-@{Uno.Platform.CoreApp:includeDirective}
 @{Uno.Platform.WindowBackend:includeDirective}
 @{Uno.Platform.GraphicsContextBackend:includeDirective}
-@{Uno.Platform.Internal.Bootstrapper:includeDirective}
 @{Uno.Application:includeDirective}
 @{string:includeDirective}
 
@@ -67,7 +65,7 @@ struct uMainLoop
         @{Uno.Platform.GraphicsContextBackend.SwapCurrent():call()};
 
         @{Uno.Platform.WindowBackend.ProcessMessages():call()};
-        @{Uno.Platform.CoreApp.Start():call()};
+        @{Uno.Platform.WindowBackend.StartApp():call()};
 
         while (!@{Uno.Platform.WindowBackend.HasClosed():call()})
         {
@@ -77,7 +75,7 @@ struct uMainLoop
                 break;
             {
                 uAutoReleasePool pool;
-                @{Uno.Platform.Internal.Bootstrapper.OnUpdate():call()};
+                @{Uno.Platform.WindowBackend.OnUpdate():call()};
             }
             if (@{Uno.Platform.WindowBackend.IsVisible():call()})
                 OnDraw();
@@ -98,7 +96,7 @@ struct uMainLoop
         uAutoReleasePool pool;
         if (@{Uno.Application.Current:get()} && @{Uno.Application.Current:get().NeedsRedraw:get()})
         {
-            @{Uno.Platform.Internal.Bootstrapper.OnDraw():call()};
+            @{Uno.Platform.WindowBackend.OnDraw():call()};
             @{Uno.Platform.GraphicsContextBackend.SwapCurrent():call()};
         }
 #ifdef DEBUG_DUMPS

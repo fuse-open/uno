@@ -7,7 +7,6 @@ using System.Windows.Forms;
 using Uno.AppLoader;
 using Uno.AppLoader.WinForms;
 using Uno.Platform;
-using Uno.Platform.Internal;
 
 static class Program
 {
@@ -76,25 +75,25 @@ static class Program
             var glControl = form.Controls.OfType<UnoGLControl>().SingleOrDefault();
             Check(glControl != null, "MainForm did not create an UnoGLControl child.");
 
-            // 1. Bootstrapper.OnUpdate() must allocate 0 bytes per tick after warmup.
+            // 1. WindowBackend.OnUpdate() must allocate 0 bytes per tick after warmup.
             double lastSeenTime = -1;
             EventHandler<TimerEventArgs> tickHandler = (_, e) => lastSeenTime = e.CurrentTime;
             Displays.MainDisplay.Tick += tickHandler;
             try
             {
                 for (int i = 0; i < 64; i++)
-                    Bootstrapper.OnUpdate();
+                    WindowBackend.OnUpdate();
 
                 Check(lastSeenTime > 0, $"Expected positive TimerEventArgs.CurrentTime, got {lastSeenTime}.");
 
                 var beforeBytes = GC.GetAllocatedBytesForCurrentThread();
                 for (int i = 0; i < 1000; i++)
-                    Bootstrapper.OnUpdate();
+                    WindowBackend.OnUpdate();
                 var allocated = GC.GetAllocatedBytesForCurrentThread() - beforeBytes;
 
                 Check(
                     allocated == 0,
-                    $"Bootstrapper.OnUpdate() allocated {allocated} bytes across 1,000 ticks (expected 0).");
+                    $"WindowBackend.OnUpdate() allocated {allocated} bytes across 1,000 ticks (expected 0).");
             }
             finally
             {

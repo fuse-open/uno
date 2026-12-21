@@ -10,7 +10,6 @@ using System.Threading;
 using Uno.AppLoader.Dummy;
 using Uno.Diagnostics;
 using Uno.Platform;
-using Uno.Platform.Internal;
 
 namespace Uno.AppLoader
 {
@@ -24,7 +23,7 @@ namespace Uno.AppLoader
             WindowBackend.SetInstance(new DummyWindow());
 
             UnoGenerated();
-            DotNetApplication.Start();
+            WindowBackend.StartApp();
 
             const double targetTime = 1.0 / 60;
 
@@ -32,8 +31,8 @@ namespace Uno.AppLoader
             {
                 var startTime = Clock.GetSeconds();
 
-                Bootstrapper.OnUpdate();
-                Bootstrapper.OnDraw();
+                WindowBackend.OnUpdate();
+                WindowBackend.OnDraw();
 
                 var renderTime = Clock.GetSeconds() - startTime;
                 var msTimeout = (int)((targetTime - renderTime) * 1000.0 + 0.5);
