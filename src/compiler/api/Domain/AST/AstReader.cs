@@ -619,6 +619,8 @@ namespace Uno.Compiler.API.Domain.AST
                     return ReadGeneric();
                 case (AstStatementType) AstExpressionType.Ternary:
                     return ReadTernary();
+                case (AstStatementType) AstExpressionType.ConditionalAccess:
+                    return ReadConditionalAccess();
                 case (AstStatementType) AstExpressionType.Cast:
                     return ReadCast();
                 case (AstStatementType) AstExpressionType.Member:
@@ -1027,6 +1029,15 @@ namespace Uno.Compiler.API.Domain.AST
                 ReadExpression(),
                 ReadSource(),
                 ReadExpression(),
+                ReadExpression());
+        }
+
+        public AstConditionalAccess ReadConditionalAccess()
+        {
+            return new AstConditionalAccess(
+                ReadSource(),
+                ReadExpression(),
+                ReadGlobalString(),
                 ReadExpression());
         }
 

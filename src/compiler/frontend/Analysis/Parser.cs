@@ -48,6 +48,7 @@ namespace Uno.Compiler.Frontend.Analysis
         int _commentIndex;
         int _commentOffset;
         int _errorIndex;
+        int _conditionalAccessCount;
 
         public Parser(Log log, Source src, string text)
             : this(log, src.Bundle, src.FullPath, text, src.Line, src.Column)
@@ -1658,6 +1659,7 @@ namespace Uno.Compiler.Frontend.Analysis
                         case TokenType.LeftSquareBrace:
                         case TokenType.DoubleColon:
                         case TokenType.Period:
+                        case TokenType.QuestionPeriod:
                         case TokenType.Assign:
                             break;
                         default:
@@ -2420,6 +2422,7 @@ namespace Uno.Compiler.Frontend.Analysis
             var old = _index;
             var token = _stack[old];
             AstExpression root;
+            var continueConditionalAccess = true;
 
             switch (token.Type)
             {
@@ -2553,7 +2556,10 @@ namespace Uno.Compiler.Frontend.Analysis
                     Backtrack(old);
                     root = OptionalExpression(context);
                     if (root != null && Optional(TokenType.RightParen))
+                    {
+                        continueConditionalAccess = false;
                         goto NEXT_EXPR;
+                    }
 
                     ParameterModifier modifier = 0;
                     for (var parameters = new List<AstParameter>();;)
@@ -3005,15 +3011,25 @@ namespace Uno.Compiler.Frontend.Analysis
                 case TokenType.LeftParen:
                 {
                     --_index;
-                    root = new AstCall(AstCallType.Function, root, InnerArgumentList(context));
+                    var conditional = continueConditionalAccess ? root as AstConditionalAccess : null;
+                    if (conditional != null)
+                        conditional.Access = new AstCall(AstCallType.Function, conditional.Access, InnerArgumentList(context));
+                    else
+                        root = new AstCall(AstCallType.Function, root, InnerArgumentList(context));
                     goto NEXT_EXPR;
                 }
                 case TokenType.LeftSquareBrace:
                 {
                     --_index;
-                    root = Optional(TokenType.RightSquareBrace)
-                        ? (AstExpression) new AstUnary(token, AstUnaryType.Array, root)
-                        :                 new AstCall(AstCallType.LookUp, root, InnerArgumentList(context, TokenType.RightSquareBrace));
+                    var conditional = continueConditionalAccess ? root as AstConditionalAccess : null;
+                    var access = conditional != null ? conditional.Access : root;
+                    access = Optional(TokenType.RightSquareBrace)
+                        ? (AstExpression) new AstUnary(token, AstUnaryType.Array, access)
+                        :                 new AstCall(AstCallType.LookUp, access, InnerArgumentList(context, TokenType.RightSquareBrace));
+                    if (conditional != null)
+                        conditional.Access = access;
+                    else
+                        root = access;
                     goto NEXT_EXPR;
                 }
                 case TokenType.DoubleColon:
@@ -3023,10 +3039,27 @@ namespace Uno.Compiler.Frontend.Analysis
                         return root;
 
                     --_index;
-                    root = new AstMember(root, Identifier());
+                    var conditional = continueConditionalAccess ? root as AstConditionalAccess : null;
+                    AstExpression access = new AstMember(conditional != null ? conditional.Access : root, Identifier());
 
                     // This might be a parameterized generic member
-                    root = InnerType(root);
+                    access = InnerType(access);
+                    if (conditional != null)
+                        conditional.Access = access;
+                    else
+                        root = access;
+                    goto NEXT_EXPR;
+                }
+                case TokenType.QuestionPeriod:
+                {
+                    if (Precedence.Primary < prec)
+                        return root;
+
+                    --_index;
+                    var receiverName = ".conditional_" + _conditionalAccessCount++;
+                    var access = new AstMember(new AstIdentifier(token, receiverName), Identifier());
+                    root = new AstConditionalAccess(token, root, receiverName, InnerType(access));
+                    continueConditionalAccess = true;
                     goto NEXT_EXPR;
                 }
                 case TokenType.Lambda:

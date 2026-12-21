@@ -169,7 +169,7 @@ namespace Uno
 
         public static string Concat(object a, object b)
         {
-            return Concat(a == null ? null : a.ToString(), b == null ? null : b.ToString());
+            return Concat(a?.ToString(), b?.ToString());
         }
 
         public static string operator + (string a, string b)

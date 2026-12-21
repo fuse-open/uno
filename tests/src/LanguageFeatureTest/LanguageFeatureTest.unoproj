@@ -5,6 +5,7 @@
   ],
   "includes": [
     "ExpressionBodiedMembers.uno:source",
+    "NullConditionalAccess.uno:source",
     "StringInterpolation.uno:source"
   ]
 }

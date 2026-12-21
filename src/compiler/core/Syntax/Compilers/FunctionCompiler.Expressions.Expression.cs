@@ -1,8 +1,10 @@
-﻿using Uno.Compiler.API.Domain;
+﻿using System.Collections.Generic;
+using Uno.Compiler.API.Domain;
 using Uno.Compiler.API.Domain.AST.Expressions;
 using Uno.Compiler.API.Domain.Graphics;
 using Uno.Compiler.API.Domain.IL;
 using Uno.Compiler.API.Domain.IL.Expressions;
+using Uno.Compiler.API.Domain.IL.Members;
 using Uno.Compiler.Core.IL.Building.Functions;
 
 namespace Uno.Compiler.Core.Syntax.Compilers
@@ -86,6 +88,39 @@ namespace Uno.Compiler.Core.Syntax.Compilers
                     return CompilePartial(ResolveLookUp(e as AstCall));
                 case AstExpressionType.Member:
                     return CompilePartial(ResolveMember(e as AstMember, null));
+                case AstExpressionType.ConditionalAccess:
+                {
+                    var access = (AstConditionalAccess) e;
+                    var receiver = CompileExpression(access.Receiver);
+                    if (receiver.IsInvalid)
+                        return Expression.Invalid;
+                    if (!receiver.ReturnType.IsReferenceType)
+                        return Error(e.Source, ErrorCode.E0000, "Conditional access requires a reference type receiver");
+
+                    var variable = new Variable(e.Source, null, Namescope.GetUniqueIdentifier("conditional"), receiver.ReturnType, VariableType.Indirection);
+                    _conditionalAccessReceivers.Add(new KeyValuePair<string, Variable>(access.ReceiverName, variable));
+                    Expression value;
+                    try
+                    {
+                        value = CompileExpression(access.Access);
+                    }
+                    finally
+                    {
+                        _conditionalAccessReceivers.RemoveAt(_conditionalAccessReceivers.Count - 1);
+                    }
+                    if (value.IsInvalid)
+                        return Expression.Invalid;
+                    if (!value.ReturnType.IsReferenceType)
+                        return Error(e.Source, ErrorCode.E0000, "Conditional access requires a reference type result");
+
+                    var load = new LoadLocal(e.Source, variable);
+                    var condition = new ReferenceOp(e.Source, Essentials.Bool, EqualityType.Equal,
+                        load, new Constant(e.Source, receiver.ReturnType, null));
+                    return new SequenceOp(
+                        new StoreLocal(e.Source, variable, receiver),
+                        new ConditionalOp(e.Source, condition,
+                            new Constant(e.Source, value.ReturnType, null), value));
+                }
                 case AstExpressionType.New:
                     return CompileNewExpression(e as AstNew);
                 case AstExpressionType.This:
