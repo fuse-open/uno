@@ -13,11 +13,11 @@ namespace Uno.UX
     {
         readonly string _key;
         /** A key that can be used to identify this template at runtime. */
-        public string Key { get { return _key; } }
+        public string Key => _key;
 
         readonly bool _isDefault;
         /** Whether this template should be considered the default template within a collection */
-        public bool IsDefault { get { return _isDefault; } }
+        public bool IsDefault => _isDefault;
 
         protected Template(string key, bool isDefault)
         {

@@ -53,10 +53,7 @@ namespace Uno.UX
             get { return _handle == 0; }
         }
 
-        public override int GetHashCode()
-        {
-            return _handle;
-        }
+        public override int GetHashCode() => _handle;
 
         public override bool Equals(object obj)
         {

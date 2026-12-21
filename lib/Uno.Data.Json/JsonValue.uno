@@ -17,17 +17,14 @@ namespace Uno.Data.Json
     abstract class AtomicValue<T> : Value
     {
         T _val;
-        public T Value { get { return _val; } }
+        public T Value => _val;
 
         protected AtomicValue(T val)
         {
             _val = val;
         }
 
-        public override string ToString()
-        {
-            return _val.ToString();
-        }
+        public override string ToString() => _val.ToString();
     }
 
     sealed class Boolean : AtomicValue<bool>
@@ -52,18 +49,9 @@ namespace Uno.Data.Json
     {
         Dictionary<string, Value> _values = new Dictionary<string, Value>();
 
-        public string[] Keys
-        {
-            get
-            {
-                return _values.Keys.ToArray();
-            }
-        }
+        public string[] Keys => _values.Keys.ToArray();
 
-        public int Count
-        {
-            get { return _values.Count; }
-        }
+        public int Count => _values.Count;
 
         public Value this[string key]
         {
@@ -81,10 +69,7 @@ namespace Uno.Data.Json
                 _values.Add(key, val);
         }
 
-        public bool ContainsKey(string key)
-        {
-            return _values.ContainsKey(key);
-        }
+        public bool ContainsKey(string key) => _values.ContainsKey(key);
     }
 
     sealed class Array : Value
@@ -101,6 +86,6 @@ namespace Uno.Data.Json
             get { return _values[index]; }
         }
 
-        public int Count { get { return _values.Count; } }
+        public int Count => _values.Count;
     }
 }

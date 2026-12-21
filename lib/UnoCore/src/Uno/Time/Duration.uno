@@ -37,47 +37,32 @@ namespace Uno.Time
 
         private readonly long ticks;
 
-        public long Ticks { get { return ticks; } }
+        public long Ticks => ticks;
 
         public static Duration operator +(Duration left, Duration right)
         {
             return new Duration(left.Ticks + right.Ticks);
         }
 
-        public static Duration Add(Duration left, Duration right)
-        {
-            return left + right;
-        }
+        public static Duration Add(Duration left, Duration right) => left + right;
 
-        public Duration Plus(Duration other)
-        {
-            return this + other;
-        }
+        public Duration Plus(Duration other) => this + other;
 
         public static Duration operator -(Duration left, Duration right)
         {
             return new Duration(left.Ticks - right.Ticks);
         }
 
-        public static Duration Subtract(Duration left, Duration right)
-        {
-            return left - right;
-        }
+        public static Duration Subtract(Duration left, Duration right) => left - right;
 
-        public Duration Minus(Duration other)
-        {
-            return this - other;
-        }
+        public Duration Minus(Duration other) => this - other;
 
         public static Duration operator /(Duration left, long right)
         {
             return new Duration(left.Ticks / right);
         }
 
-        public static Duration Divide(Duration left, long right)
-        {
-            return left / right;
-        }
+        public static Duration Divide(Duration left, long right) => left / right;
 
         public static Duration operator *(Duration left, long right)
         {
@@ -89,15 +74,9 @@ namespace Uno.Time
             return new Duration(left * right.Ticks);
         }
 
-        public static Duration Multiply(Duration left, long right)
-        {
-            return left * right;
-        }
+        public static Duration Multiply(Duration left, long right) => left * right;
 
-        public static Duration Multiply(long left, Duration right)
-        {
-            return left * right;
-        }
+        public static Duration Multiply(long left, Duration right) => left * right;
 
         public static bool operator ==(Duration left, Duration right)
         {
@@ -134,15 +113,9 @@ namespace Uno.Time
             return new Duration(-duration.Ticks);
         }
 
-        public static Duration Negate(Duration duration)
-        {
-            return -duration;
-        }
+        public static Duration Negate(Duration duration) => -duration;
 
-        public override int GetHashCode()
-        {
-            return Ticks.GetHashCode();
-        }
+        public override int GetHashCode() => Ticks.GetHashCode();
 
         public override bool Equals(object obj)
         {
@@ -153,44 +126,20 @@ namespace Uno.Time
             return false;
         }
 
-        public bool Equals(Duration other)
-        {
-            return Ticks == other.Ticks;
-        }
+        public bool Equals(Duration other) => Ticks == other.Ticks;
 
-        public static Duration FromStandardWeeks(long weeks)
-        {
-            return OneStandardWeek * weeks;
-        }
+        public static Duration FromStandardWeeks(long weeks) => OneStandardWeek * weeks;
 
-        public static Duration FromStandardDays(long days)
-        {
-            return OneStandardDay * days;
-        }
+        public static Duration FromStandardDays(long days) => OneStandardDay * days;
 
-        public static Duration FromHours(long hours)
-        {
-            return OneHour * hours;
-        }
+        public static Duration FromHours(long hours) => OneHour * hours;
 
-        public static Duration FromMinutes(long minutes)
-        {
-            return OneMinute * minutes;
-        }
+        public static Duration FromMinutes(long minutes) => OneMinute * minutes;
 
-        public static Duration FromSeconds(long seconds)
-        {
-            return OneSecond * seconds;
-        }
+        public static Duration FromSeconds(long seconds) => OneSecond * seconds;
 
-        public static Duration FromMilliseconds(long milliseconds)
-        {
-            return OneMillisecond * milliseconds;
-        }
+        public static Duration FromMilliseconds(long milliseconds) => OneMillisecond * milliseconds;
 
-        public static Duration FromTicks(long ticks)
-        {
-            return new Duration(ticks);
-        }
+        public static Duration FromTicks(long ticks) => new Duration(ticks);
     }
 }

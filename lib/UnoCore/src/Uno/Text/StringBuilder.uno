@@ -9,7 +9,7 @@ namespace Uno.Text
         int _totalLength = 0;
         List<string> _strings = new List<string>();
 
-        public int MaxCapacity { get { return int.MaxValue; }}
+        public int MaxCapacity => int.MaxValue;
 
         public StringBuilder()
         {
@@ -47,7 +47,7 @@ namespace Uno.Text
             return result;
         @}
 
-        public int Length { get { return _totalLength; } }
+        public int Length => _totalLength;
 
         public StringBuilder Append(char[] chars)
         {
@@ -72,14 +72,8 @@ namespace Uno.Text
             return this;
         }
 
-        public StringBuilder Append(char c)
-        {
-            return Append(new char[] { c });
-        }
+        public StringBuilder Append(char c) => Append(new char[] { c });
 
-        public StringBuilder AppendLine(string str)
-        {
-            return Append(str).Append(Environment.NewLine);
-        }
+        public StringBuilder AppendLine(string str) => Append(str).Append(Environment.NewLine);
     }
 }

@@ -105,24 +105,15 @@ namespace Uno.UX
             return a.Value != b.Value || a.Unit != b.Unit;
         }
 
-        public static Size Auto { get { return new Size(0, Unit.Auto); } }
+        public static Size Auto => new Size(0, Unit.Auto);
 
-        public bool IsAuto { get { return Unit == Unit.Auto; } }
+        public bool IsAuto => Unit == Unit.Auto;
 
-        public static Size Points(float value)
-        {
-            return new Size(value, Unit.Points);
-        }
+        public static Size Points(float value) => new Size(value, Unit.Points);
 
-        public static Size Pixels(float value)
-        {
-            return new Size(value, Unit.Pixels);
-        }
+        public static Size Pixels(float value) => new Size(value, Unit.Pixels);
 
-        public static Size Percent(float value)
-        {
-            return new Size(value, Unit.Percent);
-        }
+        public static Size Percent(float value) => new Size(value, Unit.Percent);
 
         public override string ToString()
         {
