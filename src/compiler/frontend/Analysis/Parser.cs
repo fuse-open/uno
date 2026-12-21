@@ -1282,9 +1282,13 @@ namespace Uno.Compiler.Frontend.Analysis
 
         AstStatement EmbeddedStatement(ParseContext context = ParseContext.Default)
         {
-            return Optional(TokenType.Semicolon)
+            var statement = Optional(TokenType.Semicolon)
                 ? null
                 : Statement(context, "';' or embedded statement");
+            var declaration = statement as AstUsing;
+            if (declaration != null && declaration.IsDeclaration)
+                Error(declaration.Source, ErrorCode.E0000, "A using declaration must be inside a block");
+            return statement;
         }
 
         SourceValue StringValue()
@@ -1527,10 +1531,18 @@ namespace Uno.Compiler.Frontend.Analysis
                 case TokenType.Using:
                 {
                     --_index;
-                    Scan(TokenType.LeftParen);
-                    return new AstUsing(token,
-                        InitializerStatement(context, TokenType.RightParen),
-                        EmbeddedStatement(context));
+                    if (Optional(TokenType.LeftParen))
+                        return new AstUsing(token,
+                            InitializerStatement(context, TokenType.RightParen),
+                            EmbeddedStatement(context));
+
+                    var initializer = InitializerStatement(context, TokenType.Semicolon) as AstVariableDeclaration;
+                    if (initializer == null)
+                        return Error(token, ErrorCode.E0000, "A using declaration requires a variable declaration");
+                    foreach (var variable in initializer.Variables)
+                        if (variable.OptionalValue == null)
+                            Error(variable.Name.Source, ErrorCode.E0000, "A using declaration requires an initializer");
+                    return new AstUsing(token, initializer, null, true);
                 }
                 case TokenType.Switch:
                 {
@@ -1884,7 +1896,7 @@ namespace Uno.Compiler.Frontend.Analysis
                     case TokenType.Case:
                     case TokenType.Default:
                     case TokenType.RightCurlyBrace:
-                        return new AstScope(token, statements);
+                        return CompleteScope(token, statements);
                     case TokenType.EndOfFile:
                         // Error recovery
                         for (; HasErrors && _index == End && _errorIndex > End; --_errorIndex)
@@ -1916,14 +1928,33 @@ namespace Uno.Compiler.Frontend.Analysis
                                 case TokenType.Interface:
                                 case TokenType.Enum:
                                 case TokenType.Namespace:
-                                    return new AstScope(token, statements);
+                                    return CompleteScope(token, statements);
                             }
                         }
-                        return new AstScope(token, statements);
+                        return CompleteScope(token, statements);
                 }
             NEXT_STATEMENT:
                 statements.Add(Statement(context, "'case', 'default', '}' or statement"));
             }
+        }
+
+        AstScope CompleteScope(Token token, List<AstStatement> statements, bool isClosed = true)
+        {
+            // Wrap each using declaration around the rest of its scope.
+            // Walking backwards nests declarations so they dispose in reverse order.
+            for (int i = statements.Count - 1; i >= 0; i--)
+            {
+                var declaration = statements[i] as AstUsing;
+                if (declaration == null || !declaration.IsDeclaration)
+                    continue;
+
+                var following = statements.GetRange(i + 1, statements.Count - i - 1);
+                statements.RemoveRange(i, statements.Count - i);
+                statements.Add(new AstUsing(declaration.Source, declaration.Initializer,
+                    new AstScope(declaration.Source, following, isClosed)));
+            }
+
+            return new AstScope(token, statements, isClosed);
         }
 
         AstScope InnerScope(Token token, ParseContext context)
@@ -1953,15 +1984,15 @@ namespace Uno.Compiler.Frontend.Analysis
                                 case TokenType.Interface:
                                 case TokenType.Enum:
                                 case TokenType.Namespace:
-                                    return new AstScope(token, statements);
+                                    return CompleteScope(token, statements);
                             }
                         }
 
                         Expected("statement or '}'");
-                        return new AstScope(token, statements, false);
+                        return CompleteScope(token, statements, false);
                     case TokenType.RightCurlyBrace:
                         --_index;
-                        return new AstScope(token, statements);
+                        return CompleteScope(token, statements);
                     case TokenType.Semicolon:
                         --_index;
                         continue;

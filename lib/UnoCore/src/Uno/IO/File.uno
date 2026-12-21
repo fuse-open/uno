@@ -173,52 +173,50 @@ namespace Uno.IO
 
         public static void AppendAllText(string filename, string contents)
         {
-            using (var w = new StreamWriter(Open(filename, FileMode.Append)))
-                w.Write(contents);
+            using var w = new StreamWriter(Open(filename, FileMode.Append));
+            w.Write(contents);
         }
 
         public static string ReadAllText(string filename)
         {
-            using (var r = new StreamReader(OpenRead(filename)))
-                return r.ReadToEnd();
+            using var r = new StreamReader(OpenRead(filename));
+            return r.ReadToEnd();
         }
 
         public static string[] ReadAllLines(string filename)
         {
             var lines = new List<string>();
-            using (var r = new StreamReader(OpenRead(filename)))
-                while (!r.EndOfStream)
-                    lines.Add(r.ReadLine());
+            using var r = new StreamReader(OpenRead(filename));
+            while (!r.EndOfStream)
+                lines.Add(r.ReadLine());
             return lines.ToArray();
         }
 
         public static byte[] ReadAllBytes(string filename)
         {
-            using (var f = OpenRead(filename))
-            {
-                var result = new byte[(int) f.Length];
-                f.Read(result, 0, result.Length);
-                return result;
-            }
+            using var f = OpenRead(filename);
+            var result = new byte[(int) f.Length];
+            f.Read(result, 0, result.Length);
+            return result;
         }
 
         public static void WriteAllText(string filename, string text)
         {
-            using (var w = new StreamWriter(Open(filename, FileMode.Create)))
-                w.Write(text);
+            using var w = new StreamWriter(Open(filename, FileMode.Create));
+            w.Write(text);
         }
 
         public static void WriteAllBytes(string filename, byte[] bytes)
         {
-            using (var f = Open(filename, FileMode.Create))
-                f.Write(bytes, 0, bytes.Length);
+            using var f = Open(filename, FileMode.Create);
+            f.Write(bytes, 0, bytes.Length);
         }
 
         public static void WriteAllLines(string filename, string[] lines)
         {
-            using (var w = new StreamWriter(Open(filename, FileMode.Create)))
-                foreach (var line in lines)
-                    w.WriteLine(line);
+            using var w = new StreamWriter(Open(filename, FileMode.Create));
+            foreach (var line in lines)
+                w.WriteLine(line);
         }
     }
 

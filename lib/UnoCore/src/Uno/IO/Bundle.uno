@@ -109,12 +109,10 @@ namespace Uno.IO
 
         public byte[] ReadAllBytes()
         {
-            using (var stream = OpenRead())
-            {
-                var result = new byte[(int)stream.Length];
-                stream.Read(result, 0, result.Length);
-                return result;
-            }
+            using var stream = OpenRead();
+            var result = new byte[(int)stream.Length];
+            stream.Read(result, 0, result.Length);
+            return result;
         }
 
         public string ReadAllText()
