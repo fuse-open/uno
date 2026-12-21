@@ -7,7 +7,7 @@ using System.Security;
 using System.Threading;
 using System.Windows.Forms;
 using Uno.Diagnostics;
-using Uno.Platform.Internal;
+using Uno.Platform;
 using Uno.AppLoader.WinForms;
 
 namespace Uno.AppLoader
@@ -86,7 +86,7 @@ namespace Uno.AppLoader
             Title = GetAssemblyTitle();
 
             initializeApp();
-            DotNetApplication.Start();
+            WindowBackend.StartApp();
         }
 
         protected override void SetVisibleCore(bool value)

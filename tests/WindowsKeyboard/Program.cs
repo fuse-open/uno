@@ -4,7 +4,6 @@ using System.Runtime.InteropServices;
 using Uno.AppLoader.WinForms;
 using Uno.Platform;
 using Uno.Platform.EventSources;
-using Uno.Platform.Internal;
 using Keys = System.Windows.Forms.Keys;
 
 // SetKeyboardState only changes the calling thread's input queue. No window,
@@ -43,8 +42,8 @@ static class Program
                     throw new Win32Exception();
 
                 down = up = null;
-                Bootstrapper.OnKeyDown(window, Key.D1);
-                Bootstrapper.OnKeyUp(window, Key.D1);
+                WindowBackend.OnKeyDown(window, Key.D1);
+                WindowBackend.OnKeyUp(window, Key.D1);
                 Check(down, modifiers, "KeyDown");
                 Check(up, modifiers, "KeyUp");
             }

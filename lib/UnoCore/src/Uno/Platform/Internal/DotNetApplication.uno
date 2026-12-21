@@ -1,22 +1,24 @@
-using Uno.Compiler.ExportTargetInterop;
-
 namespace Uno.Platform.Internal
 {
-    // The purpose of this class is to make Uno.Platform.CoreApp
-    // entrypoints accessible from C# assemblies and the fusetool without making
-    // the entrypoints otherwise part of the public API for Uno.Platform.
-
+    // Compatibility facade for .NET callers that have not moved to WindowBackend.
     public extern(DOTNET) static class DotNetApplication
     {
-        public static void Start() { Uno.Platform.CoreApp.Start(); }
+        [Obsolete("Use Uno.Platform.WindowBackend.StartApp")]
+        public static void Start() { Uno.Platform.WindowBackend.StartApp(); }
 
-        public static void EnterForeground() { Uno.Platform.CoreApp.EnterForeground(); }
-        public static void EnterInteractive() { Uno.Platform.CoreApp.EnterInteractive(); }
-        public static void ExitInteractive() { Uno.Platform.CoreApp.ExitInteractive(); }
-        public static void EnterBackground() { Uno.Platform.CoreApp.EnterBackground(); }
+        [Obsolete("Use Uno.Platform.WindowBackend.EnterForeground")]
+        public static void EnterForeground() { Uno.Platform.WindowBackend.EnterForeground(); }
+        [Obsolete("Use Uno.Platform.WindowBackend.EnterInteractive")]
+        public static void EnterInteractive() { Uno.Platform.WindowBackend.EnterInteractive(); }
+        [Obsolete("Use Uno.Platform.WindowBackend.ExitInteractive")]
+        public static void ExitInteractive() { Uno.Platform.WindowBackend.ExitInteractive(); }
+        [Obsolete("Use Uno.Platform.WindowBackend.EnterBackground")]
+        public static void EnterBackground() { Uno.Platform.WindowBackend.EnterBackground(); }
 
-        public static void Terminate() { Uno.Platform.CoreApp.Terminate(); }
+        [Obsolete("Use Uno.Platform.WindowBackend.Terminate")]
+        public static void Terminate() { Uno.Platform.WindowBackend.Terminate(); }
 
-        public static void OnReceivedLowMemoryWarning() { Uno.Platform.CoreApp.OnReceivedLowMemoryWarning(); }
+        [Obsolete("Use Uno.Platform.WindowBackend.OnReceivedLowMemoryWarning")]
+        public static void OnReceivedLowMemoryWarning() { Uno.Platform.WindowBackend.OnReceivedLowMemoryWarning(); }
     }
 }

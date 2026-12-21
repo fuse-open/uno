@@ -78,7 +78,7 @@ namespace Uno.Platform
         public static bool OnKeyDown(Key key)
         {
             var window = WindowBackend.Instance;
-            if (Uno.Platform.Internal.Bootstrapper.OnKeyDown(window, key))
+            if (OnKeyDown(window, key))
                 return true;
 
             if (defined(WIN32) && key == Key.F11)
@@ -97,7 +97,7 @@ namespace Uno.Platform
 
         public static bool OnKeyUp(Key key)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnKeyUp(WindowBackend.Instance, key);
+            return OnKeyUp(WindowBackend.Instance, key);
         }
 
         public static bool OnNativeKeyUp(int key)
@@ -107,12 +107,12 @@ namespace Uno.Platform
 
         public static bool OnTextInput(string text)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnTextInput(WindowBackend.Instance, text);
+            return OnTextInput(WindowBackend.Instance, text);
         }
 
         public static bool OnMouseDown(int x, int y, MouseButton button)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnMouseDown(WindowBackend.Instance, x, y, button);
+            return OnMouseDown(WindowBackend.Instance, x, y, button);
         }
 
         public static bool OnNativeMouseDown(int x, int y, int button)
@@ -122,7 +122,7 @@ namespace Uno.Platform
 
         public static bool OnMouseUp(int x, int y, MouseButton button)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnMouseUp(WindowBackend.Instance, x, y, button);
+            return OnMouseUp(WindowBackend.Instance, x, y, button);
         }
 
         public static bool OnNativeMouseUp(int x, int y, int button)
@@ -132,27 +132,27 @@ namespace Uno.Platform
 
         public static bool OnMouseMove(int x, int y)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnMouseMove(WindowBackend.Instance, x, y);
+            return OnMouseMove(WindowBackend.Instance, x, y);
         }
 
         public static bool OnMouseWheel(float x, float y)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnMouseWheel(WindowBackend.Instance, x, y, 1);
+            return OnMouseWheel(WindowBackend.Instance, x, y, 1);
         }
 
         public static bool OnTouchDown(float x, float y, int id)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnTouchDown(WindowBackend.Instance, x, y, id);
+            return OnTouchDown(WindowBackend.Instance, x, y, id);
         }
 
         public static bool OnTouchMove(float x, float y, int id)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnTouchMove(WindowBackend.Instance, x, y, id);
+            return OnTouchMove(WindowBackend.Instance, x, y, id);
         }
 
         public static bool OnTouchUp(float x, float y, int id)
         {
-            return Uno.Platform.Internal.Bootstrapper.OnTouchUp(WindowBackend.Instance, x, y, id);
+            return OnTouchUp(WindowBackend.Instance, x, y, id);
         }
 
         public static void OnSizeChanged()
@@ -160,15 +160,15 @@ namespace Uno.Platform
             if (WindowBackend.Instance == null)
                 return;
 
-            Uno.Platform.Internal.Bootstrapper.OnWindowSizeChanged(WindowBackend.Instance);
+            OnWindowSizeChanged(WindowBackend.Instance);
 
             if ((defined(WIN32) || defined(MAC)) &&
                 WindowBackend.Instance.GetMouseButtonState(MouseButton.Left))
             {
-                Uno.Platform.Internal.Bootstrapper.OnUpdate();
+                OnUpdate();
                 if (Application.Current != null && Application.Current.NeedsRedraw)
                 {
-                    Uno.Platform.Internal.Bootstrapper.OnDraw();
+                    OnDraw();
                     GraphicsContextBackend.SwapCurrent();
                 }
             }

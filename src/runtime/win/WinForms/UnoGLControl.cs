@@ -8,7 +8,6 @@ using OpenTK;
 using OpenTK.Graphics;
 using OpenTK.Platform;
 using Uno.Platform;
-using Uno.Platform.Internal;
 using Uno.AppLoader.OpenTK;
 using GL = Uno.AppLoader.OpenTK.GL;
 
@@ -49,7 +48,7 @@ namespace Uno.AppLoader.WinForms
         {
             if (_hasDown)
             {
-                Bootstrapper.OnMouseUp(CoreWindow, _lastX, _lastY, _lastbutton);
+                WindowBackend.OnMouseUp(CoreWindow, _lastX, _lastY, _lastbutton);
                 _hasDown = false;
             }
         }
@@ -109,7 +108,7 @@ namespace Uno.AppLoader.WinForms
 
         public void NotifySizeChanged()
         {
-            Bootstrapper.OnWindowSizeChanged(CoreWindow);
+            WindowBackend.OnWindowSizeChanged(CoreWindow);
         }
 
         protected override void OnPaintBackground(PaintEventArgs e)
@@ -166,7 +165,7 @@ namespace Uno.AppLoader.WinForms
                     ? (rawDelta / 120.0f) * numLinesPerScroll
                     : rawDelta / 120.0f;
                 // Positive WM_MOUSEHWHEEL tilts right; Uno wheel delta follows scroll-content sign.
-                Bootstrapper.OnMouseWheel(CoreWindow, -delta, 0, (int)deltaMode);
+                WindowBackend.OnMouseWheel(CoreWindow, -delta, 0, (int)deltaMode);
                 m.Result = IntPtr.Zero;
                 return;
             }
@@ -200,7 +199,7 @@ namespace Uno.AppLoader.WinForms
             GraphicsContextBackend.SetInstance(CoreGC);
             WindowBackend.SetInstance(CoreWindow);
 
-            SizeChanged += (sender, e) => Bootstrapper.OnWindowSizeChanged(CoreWindow);
+            SizeChanged += (sender, e) => WindowBackend.OnWindowSizeChanged(CoreWindow);
 
             MouseDown += (sender, e) =>
             {
@@ -212,7 +211,7 @@ namespace Uno.AppLoader.WinForms
                 _lastX = e.X;
                 _lastY = e.Y;
                 _lastbutton = button;
-                Bootstrapper.OnMouseDown(CoreWindow, e.X, e.Y, button);
+                WindowBackend.OnMouseDown(CoreWindow, e.X, e.Y, button);
             };
 
             MouseUp += (sender, e) =>
@@ -221,12 +220,12 @@ namespace Uno.AppLoader.WinForms
                 if (!WinFormsHelper.TryGetUnoMouseButton(e.Button, out button))
                     return;
 
-                Bootstrapper.OnMouseUp(CoreWindow, e.X, e.Y, button);
+                WindowBackend.OnMouseUp(CoreWindow, e.X, e.Y, button);
                 _hasDown = false;
             };
 
-            MouseLeave += (sender, e) => Bootstrapper.OnMouseOut(CoreWindow);
-            MouseMove += (sender, e) => Bootstrapper.OnMouseMove(CoreWindow, e.X, e.Y);
+            MouseLeave += (sender, e) => WindowBackend.OnMouseOut(CoreWindow);
+            MouseMove += (sender, e) => WindowBackend.OnMouseMove(CoreWindow, e.X, e.Y);
 
             MouseWheel += (sender, e) =>
             {
@@ -237,9 +236,9 @@ namespace Uno.AppLoader.WinForms
 
                 var delta = deltaMode == WheelDeltaMode.DeltaLine ? (e.Delta / 120.0f) * numLinesPerScroll : e.Delta / 120.0f;
                 if ((ModifierKeys & Keys.Shift) != 0)
-                    Bootstrapper.OnMouseWheel(CoreWindow, delta, 0, (int)deltaMode);
+                    WindowBackend.OnMouseWheel(CoreWindow, delta, 0, (int)deltaMode);
                 else
-                    Bootstrapper.OnMouseWheel(CoreWindow, 0, delta, (int)deltaMode);
+                    WindowBackend.OnMouseWheel(CoreWindow, 0, delta, (int)deltaMode);
             };
 
             PreviewKeyDown += (sender, e) =>
@@ -287,7 +286,7 @@ namespace Uno.AppLoader.WinForms
                 if (!WinFormsHelper.TryGetUnoKey(e.KeyCode, out key))
                     return;
 
-                e.Handled = Bootstrapper.OnKeyDown(CoreWindow, key);
+                e.Handled = WindowBackend.OnKeyDown(CoreWindow, key);
 
                 if (!e.Handled && key == Key.F11)
                     Window.IsFullscreen = !Window.IsFullscreen;
@@ -299,23 +298,23 @@ namespace Uno.AppLoader.WinForms
                 if (!WinFormsHelper.TryGetUnoKey(e.KeyCode, out key))
                     return;
 
-                e.Handled = Bootstrapper.OnKeyUp(CoreWindow, key);
+                e.Handled = WindowBackend.OnKeyUp(CoreWindow, key);
             };
 
             KeyPress += (sender, e) =>
             {
                 if (CoreWindow.IsTextInputActive() && (ModifierKeys & (Keys.Control | Keys.Alt)) != Keys.Control)
-                    e.Handled = Bootstrapper.OnTextInput(CoreWindow, e.KeyChar.ToString());
+                    e.Handled = WindowBackend.OnTextInput(CoreWindow, e.KeyChar.ToString());
             };
 
-            GotFocus += (sender, e) => DotNetApplication.EnterInteractive();
-            LostFocus += (senders, e) => DotNetApplication.ExitInteractive();
+            GotFocus += (sender, e) => WindowBackend.EnterInteractive();
+            LostFocus += (senders, e) => WindowBackend.ExitInteractive();
         }
 
         public void StartApp(MethodInfo entrypoint)
         {
             entrypoint.Invoke(null, null);
-            DotNetApplication.Start();
+            WindowBackend.StartApp();
         }
 
         Size _oldClientSize;
@@ -367,11 +366,11 @@ namespace Uno.AppLoader.WinForms
                 if (Application.Current != null)
                 {
                     OnPreUpdate();
-                    Bootstrapper.OnUpdate();
-                    redraw = redraw || Bootstrapper.DrawNextFrame;
+                    WindowBackend.OnUpdate();
+                    redraw = redraw || WindowBackend.DrawNextFrame;
                     if (redraw)
                     {
-                        Bootstrapper.OnDraw();
+                        WindowBackend.OnDraw();
                         OnPostDraw();
                     }
                 }
@@ -419,12 +418,11 @@ namespace Uno.AppLoader.WinForms
 
         public bool OnClosing()
         {
-            return Bootstrapper.OnAppTerminating(CoreWindow);
+            return WindowBackend.OnAppTerminating(CoreWindow);
         }
 
         public void OnClosed()
         {
-            //Bootstrapper.OnWindowClosed(CoreWindow);
         }
 
         public WindowBackend GetWindowBackend()
