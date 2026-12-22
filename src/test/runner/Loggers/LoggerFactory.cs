@@ -17,7 +17,7 @@ namespace Uno.TestRunner.Loggers
                 writer = new LogFileWriter(options.LogFile);
             }
 
-            return new ConsoleLogger(writer, options.Trace);
+            return new ConsoleLogger(writer, options.Trace, options.Filter);
         }
     }
 }
