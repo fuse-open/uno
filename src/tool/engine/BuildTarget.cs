@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Uno.CLI;
@@ -57,14 +58,28 @@ namespace Uno.Build
 
         public virtual bool Build(Shell shell, BuildFile file, string args = null)
         {
-            var filename = string.Concat(file.BuildCommand, " ", args).SplitCommand(file.RootDirectory, out args);
+            var filename = PrepareCommand(file.BuildCommand, file.RootDirectory, ref args);
             return shell.Run(filename, args, file.RootDirectory, RunFlags.Colors | RunFlags.Compact) == 0;
         }
 
         public virtual async Task<bool> Run(Shell shell, BuildFile file, string args = null, CancellationToken ct = default(CancellationToken))
         {
-            var filename = string.Concat(file.RunCommand, " ", args).SplitCommand(file.RootDirectory, out args);
+            var filename = PrepareCommand(file.RunCommand, file.RootDirectory, ref args);
             return await shell.Start(filename, args, file.RootDirectory, 0, null, ct) == 0;
+        }
+
+        static string PrepareCommand(string command, string workingDir, ref string args)
+        {
+            var filename = string.Concat(command, " ", args).SplitCommand(workingDir, out args);
+
+            // Generated scripts may be readable even when direct execution is denied.
+            if (Path.GetExtension(filename).Equals(".sh", StringComparison.OrdinalIgnoreCase))
+            {
+                args = filename.QuoteSpace() + (string.IsNullOrEmpty(args) ? "" : " " + args);
+                filename = "sh";
+            }
+
+            return filename;
         }
 
         public override string ToString()
