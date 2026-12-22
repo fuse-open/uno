@@ -80,10 +80,14 @@ namespace Uno.TestRunner
                     var targetLog = new Log(new DebugLogTestFilter(Console.Out, _testRun), Console.Error);
                     targetLog.WriteLine();
 
-                    runTask = Task.Run(() => result.RunAsync(targetLog, cts.Token), cts.Token);
+                    // The app may report ready as soon as it starts.
                     _testRun.Start();
+                    runTask = Task.Run(() => result.RunAsync(targetLog, cts.Token), cts.Token);
 
-                    tests = _testRun.WaitUntilFinished();
+                    var startupTimeout = target is AndroidBuild || target is iOSBuild || target is iOSSimulatorBuild
+                        ? TimeSpan.FromMinutes(5)
+                        : TimeSpan.FromSeconds(30);
+                    tests = _testRun.WaitUntilFinished(runTask, startupTimeout);
                     runFinished = runTask.Wait(100);
                 }
                 finally
@@ -97,11 +101,16 @@ namespace Uno.TestRunner
                         Task.Run(() => target.Run(Shell.Default, result.File, "uninstall", cts.Token)).Wait();
                     }
 
-                    _logger.ProjectEnded(tests);
-
                     if (!runFinished)
                         cts.Cancel();
 
+                    if (target is DotNetBuild && runTask != null && !runTask.IsCompleted)
+                    {
+                        try { runTask.Wait(2000); }
+                        catch (AggregateException) { }
+                    }
+
+                    _logger.ProjectEnded(tests);
                     cts.Dispose();
                 }
             }

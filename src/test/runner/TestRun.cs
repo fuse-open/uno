@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Threading;
+using System.Threading.Tasks;
 using Uno.TestRunner.BasicTypes;
 using Uno.TestRunner.Loggers;
 
@@ -53,8 +54,30 @@ namespace Uno.TestRunner
 
         public List<Test> WaitUntilFinished()
         {
-            while (!_isFinished.WaitOne())
+            return WaitUntilFinished(null, null);
+        }
+
+        public List<Test> WaitUntilFinished(Task runTask, TimeSpan? startupTimeout)
+        {
+            var startupDeadline = startupTimeout.HasValue
+                ? DateTime.UtcNow + startupTimeout.Value
+                : DateTime.MaxValue;
+
+            while (!_isFinished.WaitOne(100))
+            {
                 Update();
+
+                if (runTask != null && runTask.IsCompleted)
+                {
+                    runTask.GetAwaiter().GetResult();
+                    throw new InvalidOperationException("Test app exited before all test results were received");
+                }
+
+                lock (_lock)
+                    if (startupTimeout.HasValue && _currentState == State.WaitingForReady &&
+                        DateTime.UtcNow >= startupDeadline)
+                        throw new TimeoutException("Test app did not report ready within " + startupTimeout.Value.TotalSeconds + " seconds");
+            }
 
             return _tests;
         }
@@ -78,6 +101,8 @@ namespace Uno.TestRunner
                     _testCount = int.Parse(eventDetails.Get("testCount"));
 
                     _currentState = State.Ready;
+                    if (_testCount == 0)
+                        End();
                     return;
                 }
 
