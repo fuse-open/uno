@@ -113,7 +113,7 @@ namespace Uno.Compiler.Foreign
             if (call.Method == null && context is DataType)
                 return GetParamConversion(source, (DataType)context).ForeignType;
 
-            if (call.Method == "Call" && context is DelegateType)
+            if (string.Equals(call.Method, "call", StringComparison.OrdinalIgnoreCase) && context is DelegateType)
                 return GetDelegateCall(source, (DelegateType)context, call.Arguments);
 
             return expansionResult;
