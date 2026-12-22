@@ -15,6 +15,3 @@ if WIN32 {
 
 // Standard library
 searchPaths.sources += lib
-
-// Tooling
-android.emulator.architecture: x86_64
