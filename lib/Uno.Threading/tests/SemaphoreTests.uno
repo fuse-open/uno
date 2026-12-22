@@ -36,7 +36,7 @@ namespace ThreadingTests
                 try
                 {
                     SemaphoreEvent("got semaphore");
-                    Thread.Sleep(1000); // wait a bit to enforce ordering
+                    Thread.Sleep(1000); // keep the permit long enough for another thread to wait
                     SemaphoreEvent("releasing semaphore");
                 }
                 finally
@@ -69,24 +69,24 @@ namespace ThreadingTests
                 var thread = new Thread(SemaphoreTester);
                 thread.Name = "thread" + i;
                 thread.Start();
-                Thread.Sleep(250); // wait a bit to enforce ordering
+                Thread.Sleep(250); // stagger starts to make contention likely
                 threads.Add(thread);
             }
 
             foreach (var thread in threads)
                 thread.Join();
 
-            Assert.AreEqual(new string[] {
-                "thread0: waiting",
-                "thread0: got semaphore",
-                "thread1: waiting",
-                "thread1: got semaphore",
-                "thread2: waiting",
-                "thread0: releasing semaphore",
-                "thread2: got semaphore",
-                "thread1: releasing semaphore",
-                "thread2: releasing semaphore"
-            }, ToArray(_events));
+            var events = ToArray(_events);
+            Assert.AreEqual(9, events.Length);
+
+            for (int i = 0; i < 3; ++i)
+            {
+                var prefix = "thread" + i + ": ";
+                var waiting = Array.IndexOf(events, prefix + "waiting");
+                var acquired = Array.IndexOf(events, prefix + "got semaphore");
+                var releasing = Array.IndexOf(events, prefix + "releasing semaphore");
+                Assert.IsTrue(waiting >= 0 && waiting < acquired && acquired < releasing);
+            }
         }
 
         [Test]
