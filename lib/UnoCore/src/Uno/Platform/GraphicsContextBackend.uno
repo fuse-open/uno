@@ -2,7 +2,6 @@ using OpenGL;
 
 namespace Uno.Platform
 {
-    extern(!MOBILE)
     public abstract partial class GraphicsContextBackend
     {
         internal static GraphicsContextBackend Instance;
