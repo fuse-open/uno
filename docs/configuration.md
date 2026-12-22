@@ -75,7 +75,7 @@ To support building iOS apps, we need macOS and Xcode.
 This is usually automatically detected, but configuring a signing identity can be useful.
 
 ```javascript
-ios.developerTeam: ABCD012345
+ios.developmentTeam: ABCD012345
 ```
 
 ### Native

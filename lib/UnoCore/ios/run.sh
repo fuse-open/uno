@@ -30,14 +30,28 @@ if [ ! -f sim-devices.txt ]; then
     ios-sim showdevicetypes > sim-devices.txt
 fi
 
-DEVICE="@(config.ios.simulator.device || 'undefined')"
+DEVICE="@(config.ios.simulator.device || '')"
 
-if ! cat sim-devices.txt | grep "$DEVICE" > /dev/null; then
-    echo "WARNING: Simulator '$DEVICE' not found; using first iPhone" >&2
-    DEVICE="iPhone-"
+if [ -n "$DEVICE" ]; then
+    MATCH=`grep -F "$DEVICE" sim-devices.txt | head -n 1`
+    if [ -z "$MATCH" ]; then
+        echo "WARNING: Simulator '$DEVICE' not found; using newest available iPhone" >&2
+    fi
 fi
 
-DEVICE=`cat sim-devices.txt | grep $DEVICE | head -n 1`
+if [ -z "$MATCH" ]; then
+    MATCH=`awk 'match($0, /iPhone-[0-9]+/) {
+        model = substr($0, RSTART + 7, RLENGTH - 7) + 0
+        if (model > newest) { newest = model; device = $0 }
+    } END { print device }' sim-devices.txt`
+fi
+
+if [ -z "$MATCH" ]; then
+    echo "ERROR: No iPhone simulator found" >&2
+    exit 1
+fi
+
+DEVICE="$MATCH"
 
 echo "Simulator: $DEVICE"
 

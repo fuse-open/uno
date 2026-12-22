@@ -18,4 +18,3 @@ searchPaths.sources += lib
 
 // Tooling
 android.emulator.architecture: x86_64
-ios.simulator.device: iPhone-14
