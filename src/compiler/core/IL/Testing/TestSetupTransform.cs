@@ -151,19 +151,17 @@ namespace Uno.Compiler.Core.IL.Testing
 
         public TestMethod CreateTestMethod(Method method)
         {
-            var ignoreAttribs = method.Attributes.Where(x => x.ReturnType == _ignoreAttributeType).ToList();
-            if (ignoreAttribs.Count == 0)
-                return new TestMethod(method.FullName, false, "");
-
-            if (ignoreAttribs.Count == 1)
+            foreach (var ignoreAttrib in method.Attributes.Where(x => x.ReturnType == _ignoreAttributeType))
             {
-                var args = ignoreAttribs[0].Arguments;
-                var ignoreReason = args.Length > 0 ? args[0].ToString().Trim('"') : null;
-                var ignoreOnPlatform = ShouldIgnoreForThisPlatform(method, args);
-                return new TestMethod(method.FullName, ignoreOnPlatform, ignoreReason);
+                var args = ignoreAttrib.Arguments;
+                if (ShouldIgnoreForThisPlatform(method, args))
+                {
+                    var ignoreReason = args.Length > 0 ? args[0].ToString().Trim('"') : null;
+                    return new TestMethod(method.FullName, true, ignoreReason);
+                }
             }
 
-            throw new SourceException(method.Source, "Can not specify more than one Ignore attribute.");
+            return new TestMethod(method.FullName, false, "");
         }
 
         private void RegisterTestMethods()
