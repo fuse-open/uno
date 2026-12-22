@@ -11,10 +11,12 @@ namespace Uno.TestRunner.Loggers
         private int _microseconds;
         private readonly Stopwatch _watch = new Stopwatch();
         private readonly IWriter _writer;
+        private readonly string _filter;
 
-        public ConsoleLogger(IWriter writer, bool trace=false) : base(trace)
+        public ConsoleLogger(IWriter writer, bool trace=false, string filter=null) : base(trace)
         {
             _writer = writer;
+            _filter = filter;
         }
 
         public override void TestPassed(Test test)
@@ -70,6 +72,8 @@ namespace Uno.TestRunner.Loggers
             base.ProjectStarting(projectName, targetName);
             ColorHelper.SetForeground(ConsoleColor.Cyan);
             Write("Starting project '{0}', target '{1}'", projectName, targetName.ToLower());
+            if (_filter != null)
+                Write("Running tests matching '{0}'", _filter);
             ColorHelper.SetDefault();
             _microseconds = 0;
             _watch.Restart();
