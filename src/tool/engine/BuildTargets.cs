@@ -34,6 +34,13 @@ namespace Uno.Build
         public static BuildTarget Get(string name, List<string> args = null, string def = null,
                                       bool canReturnNull = false)
         {
+            if (string.IsNullOrEmpty(name))
+            {
+                name = null;
+                if (args != null && args.Count > 0 && args[0] == "")
+                    args.RemoveAt(0);
+            }
+
             BuildTarget result;
             if (name == null && args != null)
             {
@@ -75,7 +82,7 @@ namespace Uno.Build
             {
                 foreach (var n in t.FormerNames)
                 {
-                    if (n.ToUpperInvariant() == nameUpper)
+                    if (n.ToUpperInvariant() == nameUpper && nameUpper.Length > 0)
                     {
                         Log.Default.Warning($"The build target '{n}' is deprecated -- use '{t.Identifier}' to silence this message.");
                         return t;
