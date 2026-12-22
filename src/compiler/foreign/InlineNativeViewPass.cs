@@ -17,7 +17,7 @@ namespace Uno.Compiler.Foreign
         readonly bool Swift;
         readonly bool Kotlin;
 
-        class Block
+        class InlineViewBlock
         {
             public string Name;
             public string Id;
@@ -54,8 +54,8 @@ namespace Uno.Compiler.Foreign
 
         public override void Run()
         {
-            var swift = new List<Block>();
-            var kotlin = new List<Block>();
+            var swift = new List<InlineViewBlock>();
+            var kotlin = new List<InlineViewBlock>();
             var seen = new List<SourceBundle>();
             var toProcess = new List<SourceBundle> {Bundle};
 
@@ -80,7 +80,7 @@ namespace Uno.Compiler.Foreign
                 WriteKotlin(kotlin);
         }
 
-        void Collect(string path, List<Block> swift, List<Block> kotlin)
+        void Collect(string path, List<InlineViewBlock> swift, List<InlineViewBlock> kotlin)
         {
             if (!File.Exists(path))
                 return;
@@ -115,7 +115,7 @@ namespace Uno.Compiler.Foreign
                     name = NameOf(code);
 
                 var info = (System.Xml.IXmlLineInfo) e;
-                var block = new Block
+                var block = new InlineViewBlock
                 {
                     Name = name,
                     Id = IdOf(NameOf(code)),
@@ -137,7 +137,7 @@ namespace Uno.Compiler.Foreign
             }
         }
 
-        void WriteSwift(List<Block> blocks)
+        void WriteSwift(List<InlineViewBlock> blocks)
         {
             var sb = new StringBuilder();
             sb.AppendLine("import SwiftUI");
@@ -167,7 +167,7 @@ namespace Uno.Compiler.Foreign
             Environment.Require("sourceFile", "Foreign/FuseInlinePlatformViews.swift");
         }
 
-        void WriteKotlin(List<Block> blocks)
+        void WriteKotlin(List<InlineViewBlock> blocks)
         {
             var sb = new StringBuilder();
             sb.AppendLine("package com.fuse.platformview");
