@@ -58,6 +58,18 @@ namespace Uno.Compiler.Core.IL.Bytecode
             }
         }
 
+        Opcodes ToUnsignedOp(Opcodes op)
+        {
+            switch (op)
+            {
+                case Opcodes.Lt: return Opcodes.Lt_Unsigned;
+                case Opcodes.Lte: return Opcodes.Lte_Unsigned;
+                case Opcodes.Gt: return Opcodes.Gt_Unsigned;
+                case Opcodes.Gte: return Opcodes.Gte_Unsigned;
+                default: return op;
+            }
+        }
+
         public void CompileBinOp(CallBinOp s, bool pop, Condition cond)
         {
             Opcodes builtInOp = Opcodes.Null;
@@ -134,15 +146,7 @@ namespace Uno.Compiler.Core.IL.Bytecode
                 }
 
                 if (s.Left.ReturnType.IsUnsignedType)
-                {
-                    switch (s.Operator.Type)
-                    {
-                        case OperatorType.LessThan: builtInOp = Opcodes.Lt_Unsigned; break;
-                        case OperatorType.LessThanOrEqual: builtInOp = Opcodes.Lte_Unsigned; break;
-                        case OperatorType.GreaterThan: builtInOp = Opcodes.Gt_Unsigned; break;
-                        case OperatorType.GreaterThanOrEqual: builtInOp = Opcodes.Gte_Unsigned; break;
-                    }
-                }
+                    builtInOp = ToUnsignedOp(builtInOp);
 
                 if (builtInOp != Opcodes.Null)
                 {
@@ -154,6 +158,11 @@ namespace Uno.Compiler.Core.IL.Bytecode
                         if (cond.Sequence == ConditionSequence.TrueFollows)
                         {
                             builtInOp = InvertOp(builtInOp);
+
+                            // A comparison with NaN is false, so the inverted branch must be taken. The unsigned opcodes do that
+                            if (s.Left.ReturnType.IsFloatingPointType)
+                                builtInOp = ToUnsignedOp(builtInOp);
+
                             builtInOp = ToBranchOp(builtInOp);
                             Branch(builtInOp, cond.FalseLabel ?? (cond.FalseLabel = NewLabel()));
                         }
@@ -172,6 +181,10 @@ namespace Uno.Compiler.Core.IL.Bytecode
                         cond.Handled = true;
                         return;
                     }
+
+                    // Lte and Gte are emitted as inverted Gt and Lt, so they need the unsigned opcodes for NaN as well
+                    if (s.Left.ReturnType.IsFloatingPointType && (builtInOp == Opcodes.Lte || builtInOp == Opcodes.Gte))
+                        builtInOp = ToUnsignedOp(builtInOp);
 
                     Emit(builtInOp);
                     return;
