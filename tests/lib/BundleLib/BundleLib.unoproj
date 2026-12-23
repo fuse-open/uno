@@ -1,4 +1,5 @@
 {
+  "outputType": "library",
   "includes": [
     "js/*:bundle",
     "Test.uno:source"
