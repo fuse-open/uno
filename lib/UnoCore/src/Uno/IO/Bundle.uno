@@ -216,7 +216,7 @@ namespace Uno.IO
             }
         }
 
-        public static Bundle Get([CallerPackageName] string name = null)
+        public static Bundle Get([CallerBundleName] string name = null)
         {
             Load();
 
