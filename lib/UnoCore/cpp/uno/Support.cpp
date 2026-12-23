@@ -2,7 +2,13 @@
 // @(MSG_EDIT_WARNING)
 
 #include <uno/ThreadUtils.h>
+#include <cstdlib>
 #include <mutex>
+#include <sstream>
+#include <string>
+#if defined(__APPLE__) || (defined(__linux__) && !defined(__ANDROID__))
+#include <execinfo.h>
+#endif
 @{Uno.IntPtr:includeDirective}
 @{byte:includeDirective}
 
@@ -157,7 +163,6 @@ void uExitCritical()
 
 #ifdef __APPLE__
 
-#include <execinfo.h>
 uArray* uGetNativeStackTrace(int skipFrames)
 {
     void* callStack[64];
@@ -240,3 +245,33 @@ uArray* uGetNativeStackTrace(int skipFrames)
 }
 
 #endif
+
+uString* uNativeStackTraceString(uArray* frames)
+{
+    if (!frames || frames->Length() == 0)
+        return nullptr;
+
+    int count = frames->Length();
+    void* const* addresses = (void* const*)frames->Ptr();
+#if defined(__APPLE__) || (defined(__linux__) && !defined(__ANDROID__))
+    char** symbols = backtrace_symbols(addresses, count);
+#else
+    char** symbols = nullptr;
+#endif
+
+    std::stringstream result;
+    for (int i = 0; i < count; ++i)
+    {
+        if (i)
+            result << '\n';
+        result << "  ";
+        if (symbols)
+            result << symbols[i];
+        else
+            result << addresses[i];
+    }
+    std::free(symbols);
+
+    std::string text = result.str();
+    return uString::Utf8(text.c_str(), text.length());
+}

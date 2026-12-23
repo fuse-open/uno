@@ -108,20 +108,26 @@ struct uMainLoop
     }
 };
 
-static void uUnhandledException(const char* msg, const char* function = nullptr, int line = 0)
+static void uUnhandledException(const char* msg, const char* function = nullptr, int line = 0, uArray* nativeStackTrace = nullptr)
 {
     std::stringstream ss;
     ss << msg;
     if (function)
         ss << "\n\nFunction: " << function << "\nLine: " << line;
 
-    std::string str = ss.str();
-    uLog(uLogLevelFatal, "Unhandled Exception: %s", str.c_str());
+    uString* nativeTrace = uNativeStackTraceString(nativeStackTrace);
+    if (nativeTrace)
+    {
+        uCString trace(nativeTrace);
+        ss << "\n\nNative stack trace:\n" << trace.Ptr;
+    }
+
+    uLog(uLogLevelFatal, "Unhandled Exception: %s", ss.str().c_str());
 #if WIN32
-    uString* message = uString::Utf8(str.c_str());
+    uString* message = uString::Utf8(msg);
     MessageBoxW(nullptr, (LPCWSTR)message->Ptr(), L"Unhandled Exception", MB_OK | MB_ICONERROR);
 #else
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Unhandled Exception", str.c_str(), nullptr);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Unhandled Exception", msg, nullptr);
 #endif
 }
 
@@ -140,7 +146,7 @@ int main(int argc, char** argv)
     catch (const uThrowable& t)
     {
         uCString cstr(t.Exception->ToString());
-        uUnhandledException(cstr.Ptr, t.Function, t.Line);
+        uUnhandledException(cstr.Ptr, t.Function, t.Line, t.Exception->NativeStackTrace);
         return 1;
     }
     catch (const std::system_error& e)
