@@ -50,6 +50,7 @@ private:
 
 uString* uGetStackTrace();
 uArray* uGetNativeStackTrace(int skipFrames);
+uString* uNativeStackTraceString(uArray* frames);
 
 struct uAutoReleasePool
 {
