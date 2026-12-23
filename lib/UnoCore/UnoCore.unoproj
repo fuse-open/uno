@@ -424,6 +424,7 @@
     "src/Uno/Runtime/Implementation/Internal/Unsafe.uno:source",
     "src/Uno/Runtime/InteropServices/GCHandle.uno:source",
     "src/Uno/Runtime/InteropServices/GCHandleType.uno:source",
+    "src/Uno/Runtime/InteropServices/Marshal.uno:source",
     "src/Uno/SByte.uno:source",
     "src/Uno/SByte2.uno:source",
     "src/Uno/SByte4.uno:source",

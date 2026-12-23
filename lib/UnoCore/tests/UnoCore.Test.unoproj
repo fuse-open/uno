@@ -70,6 +70,7 @@
     "Random.Test.uno:source",
     "Rect.Test.uno:source",
     "Runtime/GCHandle.Test.uno:source",
+    "Runtime/Marshal.Test.uno:source",
     "Short.Test.uno:source",
     "String.Format.Test.uno:source",
     "String.Test.uno:source",
