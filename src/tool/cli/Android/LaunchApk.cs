@@ -143,7 +143,7 @@ namespace Uno.CLI.Android
                     catch (Exception ex)
                     {
                         Log.Trace(ex);
-                        Log.Error("Unhandled exception: " + ex.Message + " (pass --trace for stack trace)");
+                        Log.Error("Unhandled exception: " + ex.Message + Log.TraceHint);
                         Environment.Exit(1);
                     }
                 };

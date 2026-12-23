@@ -145,14 +145,14 @@ namespace Uno.CLI
             {
                 Log.Trace(e);
                 Log.Skip();
-                Log.WriteErrorLine("ERROR: " + e.InnerException.Message.Trailing('.') + " (pass --trace for stack trace)");
+                Log.WriteErrorLine("ERROR: " + e.InnerException.Message.Trailing('.') + Log.TraceHint);
                 return 1;
             }
             catch (Exception e)
             {
                 Log.Trace(e);
                 Log.Skip();
-                Log.WriteErrorLine("ERROR: " + e.Message.Trailing('.') + " (pass --trace for stack trace)");
+                Log.WriteErrorLine("ERROR: " + e.Message.Trailing('.') + Log.TraceHint);
                 return 1;
             }
             finally
