@@ -1,4 +1,5 @@
 {
+  "outputType": "library",
   "includes": [
     "Transitive.B.uno"
   ]

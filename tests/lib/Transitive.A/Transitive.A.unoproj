@@ -1,4 +1,5 @@
 {
+  "outputType": "library",
   "isTransitive": true,
   "projects": [
     "../Transitive.B/Transitive.B.unoproj"
