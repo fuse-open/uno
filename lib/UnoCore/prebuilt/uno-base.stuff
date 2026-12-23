@@ -1,9 +1,9 @@
 if ANDROID {
-    "Android": "https://www.nuget.org/api/v2/package/uno-base-android-static/0.8.730",
+    "Android": "https://www.nuget.org/api/v2/package/uno-base-android-static/0.8.730#sha256=cfb405ba0e2fb2d0a215d68867a92c174166a2f475c40927d103138289d8b85d",
 }
 if IOS {
-    "iOS": "https://www.nuget.org/api/v2/package/uno-base-iOS-static/0.8.733"
+    "iOS": "https://www.nuget.org/api/v2/package/uno-base-iOS-static/0.8.733#sha256=98d011924fb4849f7681fbcbcea1a1dfe0215ad4683b41efa5d7aa239cf3c614"
 }
 if WIN32 {
-    "Win32": "https://www.nuget.org/api/v2/package/uno-base-vc143-static-x64/0.8.732"
+    "Win32": "https://www.nuget.org/api/v2/package/uno-base-vc143-static-x64/0.8.732#sha256=04bd33fb40bc61d5a3ec8c99fa597553f2292040f0f35a426d1b37fbe8563954"
 }

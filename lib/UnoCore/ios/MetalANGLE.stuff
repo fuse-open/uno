@@ -1,4 +1,4 @@
 if METAL {
-    MetalANGLE.framework.ios: "https://github.com/kakashidinho/metalangle/releases/download/gles3-0.0.7/MetalANGLE.framework.ios.zip",
-    MetalANGLE.framework.ios.simulator: "https://github.com/kakashidinho/metalangle/releases/download/gles3-0.0.7/MetalANGLE.framework.ios.simulator.zip",
+    MetalANGLE.framework.ios: "https://github.com/kakashidinho/metalangle/releases/download/gles3-0.0.7/MetalANGLE.framework.ios.zip#sha256=66fcf9eed2ede9e5725bf64e5b3169e0f39d1a515fe425447354c41968fc7999",
+    MetalANGLE.framework.ios.simulator: "https://github.com/kakashidinho/metalangle/releases/download/gles3-0.0.7/MetalANGLE.framework.ios.simulator.zip#sha256=e9aa526d2f19c57e1efbae4ec04d76701da4cf596bf8c6fb6ef6c507dbc2fdc4",
 }
