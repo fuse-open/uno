@@ -224,7 +224,18 @@ namespace Uno.Compiler.Core.Syntax.Compilers
                     var right = CompileExpression(s.False);
 
                     if (!left.ReturnType.IsNull)
-                        right = CompileImplicitCast(s.False.Source, left.ReturnType, right);
+                    {
+                        // Convert the first operand instead when only that one can be converted
+                        var rightCast = TryCompileImplicitCast(s.False.Source, left.ReturnType, right);
+                        var leftCast = rightCast == null && !right.ReturnType.IsNull
+                            ? TryCompileImplicitCast(s.True.Source, right.ReturnType, left)
+                            : null;
+
+                        if (leftCast != null)
+                            left = leftCast;
+                        else
+                            right = rightCast ?? CompileImplicitCast(s.False.Source, left.ReturnType, right);
+                    }
                     else if (!right.ReturnType.IsNull)
                         left = CompileImplicitCast(s.True.Source, right.ReturnType, left);
                     else
