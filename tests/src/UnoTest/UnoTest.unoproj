@@ -24,6 +24,7 @@
     "General/Finalizers.uno:source",
     "General/FixedArrays.uno:source",
     "General/FixOps.uno:source",
+    "General/FloatingPointComparisons.uno:source",
     "General/Foreach.uno:source",
     "General/GenericClasses.uno:source",
     "General/GenericConstraints.uno:source",

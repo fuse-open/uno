@@ -67,6 +67,7 @@ Unreleased
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)
 - Fix false E4040 accessibility errors in generated shader functions (#546)
+- Fix comparisons with `NaN` on .NET, which were true in conditions and with `<=` and `>=`
 
 ### Foreign code
 - Add Kotlin and Swift foreign code support on Android and iOS (#548)
