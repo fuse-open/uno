@@ -5,8 +5,4 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Uno</RootNamespace>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.15" />
-  </ItemGroup>
 </Project>

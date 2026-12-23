@@ -1,92 +1,52 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using Uno.Logging;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using Microsoft.Win32.SafeHandles;
 
 namespace Uno.Diagnostics
 {
     public static class ProcessExtensions
     {
-        private static string FindIndexedProcessName(int pid)
-        {
-            if (OperatingSystem.IsWindows())
-            {
-                try
-                {
-                    var processName = Process.GetProcessById(pid).ProcessName;
-                    var processesByName = Process.GetProcessesByName(processName);
-
-                    for (var index = 0; index < processesByName.Length; index++)
-                    {
-                        var indexedName = index == 0 ? processName : processName + "#" + index;
-                        var processId = new PerformanceCounter("Process", "ID Process", indexedName);
-                        if ((int)processId.NextSample().RawValue == pid)
-                            return indexedName;
-                    }
-                }
-                // Not only InvalidOperationException: PerformanceCounter throws
-                // PlatformNotSupportedException when a host ships the placeholder assembly.
-                catch (Exception e)
-                {
-                    Log.Default.Warning(
-                        "Exception in FindIndexedProcessName(): " + e.Message + "\n\n" +
-                        "This may be resolved when resetting performance counters in Windows.\n" +
-                        "To do this type the following in cmd.exe:\n" +
-                        "    lodctr /R\n" +
-                        "    lodctr \"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.20506\\corperfmonsymbols.ini\"\n" +
-                        "(Source: http://stackoverflow.com/questions/1540777/performancecounters-on-net-4-0-windows-7 )\n");
-                }
-            }
-
-            return null;
-        }
-
+        // Best effort, and Windows only: returns null when the parent has exited, or when we lack
+        // access to one of the processes.
         public static Process GetParent(this Process process)
         {
-            if (OperatingSystem.IsWindows())
+            if (!OperatingSystem.IsWindows())
+                return null;
+
+            Process parent = null;
+
+            try
             {
-                var indexedProcessName = FindIndexedProcessName(process.Id);
+                parent = Process.GetProcessById(GetParentId(process.Id));
 
-                if (indexedProcessName == null)
-                    return null;
-
-                long pid;
-                try
+                // Windows reuses ids. A process that started after its child isn't the parent.
+                if (parent.StartTime <= process.StartTime)
                 {
-                    var parentId = new PerformanceCounter("Process", "Creating Process ID", indexedProcessName);
-                    pid = parentId.NextSample().RawValue;
+                    // Read the name while the parent is running, so that it's cached. It can't be
+                    // read after the parent has exited.
+                    _ = parent.ProcessName;
+                    return parent;
                 }
-                catch (Exception)
-                {
-                    return null;
-                }
-
-                return Process
-                    .GetProcesses()
-                    .FirstOrDefault(
-                        p =>
-                        {
-                            try
-                            {
-                                return p.Id == pid && p.StartTime <= process.StartTime;
-                            }
-                            catch
-                            {
-                                return false;
-                            }
-                        });
+            }
+            catch (Exception)
+            {
             }
 
+            parent?.Dispose();
             return null;
         }
 
         public static List<Process> GetParents(this Process process)
         {
             var parents = new List<Process>();
+            var ids = new HashSet<int>();
             var parent = process.GetParent();
 
-            while (parent != null)
+            // Stop at an id we have already seen, so that a cycle can't loop forever.
+            while (parent != null && ids.Add(parent.Id))
             {
                 parents.Add(parent);
                 parent = parent.GetParent();
@@ -108,5 +68,41 @@ namespace Uno.Diagnostics
             {
             }
         }
+
+        // .NET doesn't expose the parent id, but gets it with the same call to kill process trees.
+        [SupportedOSPlatform("windows")]
+        static int GetParentId(int id)
+        {
+            using (var handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id))
+            {
+                if (handle.IsInvalid ||
+                    NtQueryInformationProcess(handle, ProcessBasicInformation, out var info,
+                        Marshal.SizeOf<PROCESS_BASIC_INFORMATION>(), out _) != 0)
+                    throw new InvalidOperationException("Failed to get the parent id of process " + id);
+
+                return (int)info.InheritedFromUniqueProcessId;
+            }
+        }
+
+        const int PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+        const int ProcessBasicInformation = 0;
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct PROCESS_BASIC_INFORMATION
+        {
+            public int ExitStatus;
+            public IntPtr PebBaseAddress;
+            public IntPtr AffinityMask;
+            public int BasePriority;
+            public IntPtr UniqueProcessId;
+            public IntPtr InheritedFromUniqueProcessId;
+        }
+
+        [DllImport("kernel32.dll")]
+        static extern SafeProcessHandle OpenProcess(int dwDesiredAccess, bool bInheritHandle, int dwProcessId);
+
+        [DllImport("ntdll.dll")]
+        static extern int NtQueryInformationProcess(SafeProcessHandle processHandle, int processInformationClass,
+            out PROCESS_BASIC_INFORMATION processInformation, int processInformationLength, out int returnLength);
     }
 }

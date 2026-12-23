@@ -63,6 +63,8 @@ Unreleased
   idle and minimized `MainLoop` wakeups via `MsgWaitForMultipleObjects`
 - Map resize `PointerCursor` values to standard resize cursors instead of pan cursors and
   balance `Cursor.Hide()`/`Cursor.Show()` when transitioning away from `PointerCursor.None`
+- Find parent processes without performance counters, which could delay `uno` commands that
+  start other programs by more than a minute and made `uno test` time out
 
 ### Compiler
 - Read UX metadata from builds with flattened constructors (#537)

@@ -262,19 +262,7 @@ namespace Uno.Diagnostics
 
                     _timerInited = true;
                     var proc = Process.GetCurrentProcess();
-                    List<Process> parents;
-
-                    // Monitoring is optional; a broken performance counter setup must not
-                    // prevent processes from starting.
-                    try
-                    {
-                        parents = proc.GetParents();
-                    }
-                    catch (Exception e)
-                    {
-                        Log.Default.Verbose("Failed to find parent processes: " + e.Message);
-                        return;
-                    }
+                    var parents = proc.GetParents();
 
                     foreach (var parent in parents)
                     {
