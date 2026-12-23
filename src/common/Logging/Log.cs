@@ -55,6 +55,8 @@ namespace Uno.Logging
         public bool HasWarnings => WarningCount > 0;
         public object Lock => _state;
 
+        public string TraceHint => EnableTrace || IsVeryVerbose ? "" : " (pass --trace for stack trace)";
+
         readonly LogState _state;
         readonly List<string> _errors = new List<string>();
 

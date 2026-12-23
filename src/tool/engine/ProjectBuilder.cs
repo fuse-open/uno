@@ -94,21 +94,21 @@ namespace Uno.Build
             catch (SourceException e)
             {
                 Log.Trace(e);
-                Log.FatalError(e.Source, null, "Exception: " + e.Message + " (pass --trace for stack trace)");
+                Log.FatalError(e.Source, null, "Exception: " + e.Message + Log.TraceHint);
                 return BuildResult.Error(Log, project, _target);
             }
             catch (TargetInvocationException e)
             {
                 Log.Trace(e);
                 Log.Skip();
-                Log.WriteErrorLine("FATAL ERROR: " + e.InnerException.Message + " (pass --trace for stack trace)");
+                Log.WriteErrorLine("FATAL ERROR: " + e.InnerException.Message + Log.TraceHint);
                 return BuildResult.Error(Log, project, _target);
             }
             catch (Exception e)
             {
                 Log.Trace(e);
                 Log.Skip();
-                Log.WriteErrorLine("FATAL ERROR: " + e.Message + " (pass --trace for stack trace)");
+                Log.WriteErrorLine("FATAL ERROR: " + e.Message + Log.TraceHint);
                 return BuildResult.Error(Log, project, _target);
             }
         }
