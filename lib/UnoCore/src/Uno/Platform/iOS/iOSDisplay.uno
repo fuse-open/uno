@@ -68,6 +68,12 @@ namespace Uno.Platform
         static internal Display WrapMainDisplay()
         @{
             uWindow* window = (uWindow*)[[uContext sharedContext] window];
+        #if defined(__IPHONE_13_0) && __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_13_0
+            // In an app with scenes, uAppSceneDelegate shows the window when it has one
+            if (@available(iOS 13.0, *))
+                if ([[NSBundle mainBundle] objectForInfoDictionaryKey:@"UIApplicationSceneManifest"])
+                    return @{iOSDisplay(ObjC.Object):new(window)};
+        #endif
             window.rootViewController = (UIViewController*)[[UIApplication sharedApplication] delegate];
             [window makeKeyAndVisible];
             return @{iOSDisplay(ObjC.Object):new(window)};
