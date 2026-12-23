@@ -21,7 +21,7 @@ endif()
 target_compile_features(@(project.name:quoteSpace) PRIVATE cxx_std_17)
 target_compile_options(@(project.name:quoteSpace) PRIVATE
     @(port:joinSorted(' ', '--use-port='))
-    -fexceptions -Wno-invalid-offsetof -Wno-nontrivial-memcall
+    -fexceptions -Wno-invalid-offsetof -Wno-nontrivial-memcall -Wno-unused-value
     @(preprocessorDefinition:join(' ', '-D')))
 target_link_options(@(project.name:quoteSpace) PRIVATE
     @(port:joinSorted(' ', '--use-port='))
