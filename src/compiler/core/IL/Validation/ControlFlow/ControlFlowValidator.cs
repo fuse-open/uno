@@ -239,10 +239,6 @@ namespace Uno.Compiler.Core.IL.Validation.ControlFlow
 
             for (int i = pos; i >= 0; i--)
             {
-                // Ignore writes within other try-blocks
-                if (b.TryDepth >= origin.TryDepth && b.TryBlock != origin.TryBlock)
-                    continue;
-
                 if (b.Instructions[i].Opcode == Opcodes.WriteNode &&
                     b.Instructions[i].Argument == node)
                     return true;
