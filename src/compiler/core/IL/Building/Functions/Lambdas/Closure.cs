@@ -4,6 +4,7 @@ using Uno.Compiler.API.Domain.IL;
 using Uno.Compiler.API.Domain.IL.Expressions;
 using Uno.Compiler.API.Domain.IL.Members;
 using Uno.Compiler.API.Domain.IL.Statements;
+using Uno;
 
 namespace Uno.Compiler.Core.IL.Building.Functions.Lambdas
 {
@@ -34,7 +35,7 @@ namespace Uno.Compiler.Core.IL.Building.Functions.Lambdas
                 return new LoadField(Source.Unknown, Expression, field);
 
             if (Parent == null)
-                throw new InvalidOperationException("ClosureConversionTransform: No matching closure field for local " + v);
+                throw new SourceException(v.Source, "Internal compiler error: captured local '" + v.Name + "' has no closure field");
 
             return Parent.Load(v);
         }
@@ -58,7 +59,7 @@ namespace Uno.Compiler.Core.IL.Building.Functions.Lambdas
                 return new StoreField(Source.Unknown, Expression, field, value);
 
             if (Parent == null)
-                throw new InvalidOperationException("ClosureConversionTransform: No matching closure field for local " + v);
+                throw new SourceException(v.Source, "Internal compiler error: captured local '" + v.Name + "' has no closure field");
 
             return Parent.Store(v, value);
         }
@@ -110,7 +111,7 @@ namespace Uno.Compiler.Core.IL.Building.Functions.Lambdas
                 return new LoadField(Source.Unknown, thisExpr, field);
 
             if (Parent == null)
-                throw new InvalidOperationException("ClosureConversionTransform: No matching closure field for local " + v);
+                throw new SourceException(v.Source, "Internal compiler error: captured local '" + v.Name + "' has no closure field");
 
             return Parent.LoadInside(v, new LoadField(Source.Unknown, thisExpr, Type.Fields[0]));
         }
@@ -138,7 +139,7 @@ namespace Uno.Compiler.Core.IL.Building.Functions.Lambdas
                 return new StoreField(Source.Unknown, thisExpr, field, value);
 
             if (Parent == null)
-                throw new InvalidOperationException("ClosureConversionTransform: No matching closure field for local " + v);
+                throw new SourceException(v.Source, "Internal compiler error: captured local '" + v.Name + "' has no closure field");
 
             return Parent.StoreInside(v, value, new LoadField(Source.Unknown, thisExpr, Type.Fields[0]));
         }
