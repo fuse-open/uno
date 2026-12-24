@@ -54,7 +54,7 @@ namespace Uno
         public override string ToString()
         {
             return Line > 0 && Column > 0
-                    ? File + "(" + Line + "." + Column + ")" :
+                    ? File + "(" + Line + "," + Column + ")" :
                 Line > 0
                     ? File + "(" + Line + ")"
                     : File.ToString();
