@@ -9,6 +9,7 @@ using Uno.Compiler;
 using Uno.Compiler.API;
 using Uno.Compiler.API.Backends;
 using Uno.Compiler.API.Domain.Extensions;
+using Uno.Compiler.API.Domain.IL;
 using Uno.Compiler.Frontend;
 using Uno.Configuration;
 using Uno.Configuration.Format;
@@ -135,6 +136,13 @@ namespace Uno.Build
         public void Dispose()
         {
             _transpiler.Dispose();
+
+            // Prevent static singletons from retaining data from the last build.
+            DataType.Null.Tag = null;
+            DataType.Void.Tag = null;
+            DataType.Invalid.Tag = null;
+            DataType.MethodGroup.Tag = null;
+            Function.Null.Tag = null;
         }
 
         public void Clean()
