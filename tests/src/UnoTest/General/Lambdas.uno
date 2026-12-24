@@ -447,6 +447,26 @@ namespace UnoTest.General
         }
 
         [Test]
+        public void CaptureAfterEarlierLambdaScope()
+        {
+            string path = null;
+            Action<string> setPath = p => { path = p; };
+            setPath("image.png");
+
+            try
+            {
+                string encoded = null;
+                Action<string> setEncoded = value => { encoded = value; };
+                setEncoded("data");
+                Assert.AreEqual("data", encoded);
+            }
+            finally
+            {
+                Assert.AreEqual("image.png", path);
+            }
+        }
+
+        [Test]
         public void GenericContext()
         {
             var test = new GenericContextHelper<int>(10);

@@ -34,6 +34,10 @@ namespace Uno.Compiler.Core.IL.Building.Functions.Lambdas
 
         readonly Stack<int> _capturedLocalsCursor = new Stack<int>();
 
+        // Lambda bodies are represented in the scope tree gathered by the first pass.
+        // Skip their subtrees, but consume their slot in the enclosing scope.
+        int _skippedLambdaScopeDepth;
+
         // The try-catches, if any, that we are currently inside of
         readonly Stack<TryCatchFinally> _tryCatches = new Stack<TryCatchFinally>();
 
@@ -225,7 +229,14 @@ namespace Uno.Compiler.Core.IL.Building.Functions.Lambdas
         public override void BeginScope(Scope scope)
         {
             if (_lambda != null)
+            {
+                if (_skippedLambdaScopeDepth++ == 0)
+                {
+                    var cursor = _capturedLocalsCursor.Pop();
+                    _capturedLocalsCursor.Push(cursor + 1);
+                }
                 return;
+            }
 
             _capturedLocals.Push(_capturedLocals.Peek().Children[_capturedLocalsCursor.Peek()]);
             _capturedLocalsCursor.Push(_capturedLocalsCursor.Pop() + 1);
@@ -239,7 +250,10 @@ namespace Uno.Compiler.Core.IL.Building.Functions.Lambdas
         public override void EndScope(Scope scope)
         {
             if (_lambda != null)
+            {
+                _skippedLambdaScopeDepth--;
                 return;
+            }
 
             var i = 0;
 
