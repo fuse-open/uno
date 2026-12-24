@@ -31,6 +31,8 @@
 
     <set bundleIdentifier="@(project.mac.bundleIdentifier || 'com.apps.@(project.name:qidentifier:replace('_', '-'):toLower)')" condition="HOST_MAC" />
     <set loaderDirectory="@(HOST_ARM64:defined:test('mac-arm64/uno-app-loader.app/Contents/MonoBundle', 'mac-x64/uno-app-loader.app/Contents/MonoBundle'):path)" condition="HOST_MAC" />
+    <require assemblySearchDirectory="@(loaderDirectory)" condition="HOST_MAC" />
+
     <processFile name="@(appDirectory)/Contents/Info.plist" condition="HOST_MAC" />
     <copyFile name="@(project.mac.icon:path || @//assets/icon.icns)" targetName="@(appDirectory)/Contents/Resources/Icon.icns" condition="HOST_MAC" />
 
