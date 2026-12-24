@@ -37,6 +37,7 @@ namespace Uno.Compiler.Backends.CIL
         readonly Dictionary<DataType, Type> _types = new Dictionary<DataType, Type>();
         readonly bool _isReferenceAssembly;
         readonly string _outputDir;
+        readonly List<string> _assemblySearchDirectories = new List<string>();
 
         public IEnumerable<Assembly> CopyAssemblies => _copyAssemblies;
         public IReadOnlyDictionary<DataType, Type> TypeMap => _types;
@@ -91,10 +92,16 @@ namespace Uno.Compiler.Backends.CIL
 
         Assembly ResolveAssemblyEvent(object sender, ResolveEventArgs args)
         {
-            return ResolveAssembly(args.Name);
+            return ResolveAssembly(args.Name, args.RequestingAssembly);
         }
 
-        Assembly ResolveAssembly(string partialName)
+        public void AddAssemblySearchDirectory(string directory)
+        {
+            if (!string.IsNullOrEmpty(directory) && !_assemblySearchDirectories.Contains(directory))
+                _assemblySearchDirectories.Add(directory);
+        }
+
+        Assembly ResolveAssembly(string partialName, Assembly requestingAssembly = null)
         {
             var filename = GetAssemblyFilename(partialName);
             var path = Path.Combine(_outputDir, filename);
@@ -122,7 +129,43 @@ namespace Uno.Compiler.Backends.CIL
                     return AddAssemblyFile(path);
             }
 
-            throw new FileNotFoundException(partialName);
+            string requesterLocation = null;
+            if (requestingAssembly != null)
+            {
+                try
+                {
+                    requesterLocation = requestingAssembly.Location;
+                }
+                catch (NotSupportedException)
+                {
+                }
+            }
+
+            if (!string.IsNullOrEmpty(requesterLocation))
+            {
+                var requesterDirectory = Path.GetDirectoryName(requesterLocation);
+                if (!string.IsNullOrEmpty(requesterDirectory) && requesterDirectory != _outputDir)
+                {
+                    path = Path.Combine(requesterDirectory, filename);
+                    if (File.Exists(path))
+                        return AddAssemblyFile(path);
+                }
+            }
+
+            foreach (var directory in _assemblySearchDirectories)
+            {
+                if (string.IsNullOrEmpty(directory))
+                    continue;
+
+                path = Path.Combine(directory, filename);
+                if (File.Exists(path))
+                    return AddAssemblyFile(path);
+            }
+
+            var requester = requestingAssembly == null ? "a direct reference" : requestingAssembly.FullName;
+            throw new FileNotFoundException(
+                "Could not resolve assembly " + partialName + " requested by " + requester,
+                partialName);
         }
 
         static string GetAssemblyFilename(string partialName)
