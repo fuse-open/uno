@@ -73,8 +73,7 @@ namespace Uno.Compiler.API.Domain.Serialization
                 {
                     case '\n':
                     {
-                        Write((byte) StringFlags.String);
-                        Write(str);
+                        WriteText(str);
                         _strings.Add(str);
                         return;
                     }
@@ -111,12 +110,41 @@ namespace Uno.Compiler.API.Domain.Serialization
             }
             else
             {
-                Write((byte) StringFlags.String);
-                Write(str);
+                WriteText(str);
             }
 
             _stringIndices.Add(str, _strings.Count);
             _strings.Add(str);
+        }
+
+        void WriteText(string str)
+        {
+            if (!HasUnpairedSurrogate(str))
+            {
+                Write((byte) StringFlags.String);
+                Write(str);
+                return;
+            }
+
+            // UTF-8 can't hold half of a surrogate pair, such as "\uD83D"
+            Write((byte) StringFlags.Utf16);
+            Write7BitEncodedInt(str.Length);
+            foreach (var c in str)
+                Write((ushort) c);
+        }
+
+        static bool HasUnpairedSurrogate(string str)
+        {
+            for (var i = 0; i < str.Length; i++)
+            {
+                if (!char.IsSurrogate(str[i]))
+                    continue;
+                if (!char.IsSurrogatePair(str, i))
+                    return true;
+                i++;
+            }
+
+            return false;
         }
 
         public void Write(Source s, bool flag = false)
