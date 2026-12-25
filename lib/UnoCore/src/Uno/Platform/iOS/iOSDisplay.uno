@@ -14,6 +14,7 @@ namespace Uno.Platform
     {
         ObjC.Object _displayLink = null;
         ObjC.Object _handle = null;
+        bool _hasFrameRateRange;
 
         public Rect Frame
         {
@@ -112,6 +113,21 @@ namespace Uno.Platform
         protected override void SetTicksPerSecond(uint fps)
         @{
             CADisplayLink* displayLink = @{iOSDisplay:of(_this)._displayLink:get()};
+
+            if (@available(iOS 15.0, *))
+            {
+                if (fps > 60)
+                    @{iOSDisplay:of(_this)._hasFrameRateRange:set(true)};
+
+                if (fps > 0 && @{iOSDisplay:of(_this)._hasFrameRateRange:get()})
+                {
+                    float preferred = MIN(fps, (unsigned)UIScreen.mainScreen.maximumFramesPerSecond);
+                    float minimum = fps > 60 ? MIN(80, preferred) : preferred;
+                    displayLink.preferredFrameRateRange = CAFrameRateRangeMake(minimum, preferred, preferred);
+                    @{iOSDisplay:of(_this)._ticksPerSecond:set(fps)};
+                    return;
+                }
+            }
 
             CFTimeInterval duration = displayLink.duration;
             if (duration == 0)
