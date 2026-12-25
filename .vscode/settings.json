@@ -17,5 +17,5 @@
         "*.tgz": true
     },
     "cmake.configureOnOpen": false,
-    "dotnet.defaultSolution": "disable"
+    "dotnet.defaultSolution": "uno.sln"
 }
