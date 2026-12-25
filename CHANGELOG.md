@@ -73,6 +73,7 @@ Unreleased
 - Fix false E4040 accessibility errors in generated shader functions (#546)
 - Fix comparisons with `NaN` on .NET, which were true in conditions and with `<=` and `>=`
 - Convert the first operand of `?:` when only that one can be converted, as in `flag ? 0 : 0.5`
+- Keep half of a surrogate pair in a string, as in `"\uD83D"`, when a file is read from the cache
 
 ### Foreign code
 - Add Kotlin and Swift foreign code support on Android and iOS (#548)

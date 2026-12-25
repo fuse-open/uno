@@ -76,6 +76,16 @@ namespace Uno.Compiler.API.Domain.Serialization
                     _strings.Add(result);
                     return result;
                 }
+                case StringFlags.Utf16:
+                {
+                    var chars = new char[Read7BitEncodedInt()];
+                    for (var i = 0; i < chars.Length; i++)
+                        chars[i] = (char) ReadUInt16();
+
+                    var result = new string(chars);
+                    _strings.Add(result);
+                    return result;
+                }
                 default:
                 {
                     return ((char) flags).ToString();

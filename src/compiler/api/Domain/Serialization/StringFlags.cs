@@ -18,6 +18,7 @@ namespace Uno.Compiler.API.Domain.Serialization
         SingleQuoteSeparated,
         DoubleQuoteSeparated,
         AssignSeparated,
+        Utf16,
         Max,
     }
 }
