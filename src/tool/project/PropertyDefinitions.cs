@@ -82,6 +82,7 @@ namespace Uno.ProjectFormat
             {"ios.icons.ipad_76_2x", PropertyType.Path, "$(icon)"},
             {"ios.icons.ipad_83.5_2x", PropertyType.Path, "$(icon)"},
             {"ios.icons.ios_marketing_1024_1x", PropertyType.Path, "$(icon)"},
+            {"ios.highFrameRate", PropertyType.Bool, false},
             {"ios.launchScreen.contentMode", PropertyType.String, "scaleAspectFit"},
             {"ios.launchScreen.image", PropertyType.Path, "$(ios.icons.iphone_60_3x)"},
             {"ios.launchScreen.width", PropertyType.Integer, 60},

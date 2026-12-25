@@ -227,6 +227,11 @@
 	<@(project.ios.plist.UIRequiresPersistentWiFi:bool)/>
 #endif
 
+#if @(project.ios.highFrameRate:test(1, 0))
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+#endif
+
 	<key>UIStatusBarHidden</key>
 	<@(project.ios.statusBarHidden:bool)/>
 

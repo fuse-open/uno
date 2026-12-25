@@ -44,6 +44,8 @@ Unreleased
 - Add a `PrivacyInfo.xcprivacy` privacy manifest to generated Xcode projects, declaring the
   required reason APIs used by UnoCore. Libraries and apps can add reasons with the new
   `xcode.privacy.*` UXL elements, and `iOS.PrivacyManifest` replaces the manifest with a custom file
+- Add the project property `iOS.HighFrameRate`, `false` by default. When `true`, the app may draw more than
+  60 frames per second on iPhones with a 120 Hz screen
 
 ### macOS
 - Use the `arm64` app loader on Apple Silicon (#533)
