@@ -62,6 +62,9 @@ namespace Uno.Compiler.Backends.CIL
 
         public override void BeginBuild()
         {
+            foreach (var e in Environment.Enumerate("AssemblySearchDirectory"))
+                _linker.AddAssemblySearchDirectory(e.GetFullPath());
+
             foreach (var e in Environment.Enumerate("Assembly"))
             {
                 try

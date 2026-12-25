@@ -5,6 +5,7 @@
 
     <!-- Dependency support -->
     <declare element="assembly" />
+    <declare element="assemblySearchDirectory" />
     <declare element="unmanagedLibrary" />
     <declare element="unmanagedLibrary.x86" />
     <declare element="unmanagedLibrary.x64" />
