@@ -170,7 +170,7 @@ namespace Uno
         @}
 
         [Foreign(Language.Java)]
-        extern(Android)
+        extern(ANDROID)
         public static Guid NewGuid()
         @{
             java.util.UUID guid = java.util.UUID.randomUUID();
@@ -252,6 +252,13 @@ namespace Uno
                               (@{byte})buf[14],
                               (@{byte})buf[15])};
         @}
+
+        // Fallback for unsupported targets to allow compilation.
+        extern(!DOTNET && !MSVC && !ANDROID && !APPLE && !LINUX && !WEBGL)
+        public static Guid NewGuid()
+        {
+            throw new NotImplementedException();
+        }
 
         string[] ValidateGuid(string guid)
         {
