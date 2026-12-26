@@ -14,7 +14,6 @@ namespace Uno.Platform
     {
         ObjC.Object _displayLink = null;
         ObjC.Object _handle = null;
-        bool _hasFrameRateRange;
 
         public Rect Frame
         {
@@ -116,48 +115,25 @@ namespace Uno.Platform
 
             if (@available(iOS 15.0, *))
             {
-                if (fps > 60)
-                    @{iOSDisplay:of(_this)._hasFrameRateRange:set(true)};
-
-                if (fps > 0 && @{iOSDisplay:of(_this)._hasFrameRateRange:get()})
+                if (fps == 0)
                 {
-                    float preferred = MIN(fps, (unsigned)UIScreen.mainScreen.maximumFramesPerSecond);
-                    float minimum = fps > 60 ? MIN(80, preferred) : preferred;
-                    displayLink.preferredFrameRateRange = CAFrameRateRangeMake(minimum, preferred, preferred);
-                    @{iOSDisplay:of(_this)._ticksPerSecond:set(fps)};
-                    return;
+                    displayLink.preferredFrameRateRange = CAFrameRateRangeDefault;
+                    @{iOSDisplay:of(_this)._ticksPerSecond:set(0)};
                 }
+                else
+                {
+                    unsigned preferred = MIN(fps, (unsigned)UIScreen.mainScreen.maximumFramesPerSecond);
+                    unsigned minimum = fps > 60 ? MIN(80, preferred) : preferred;
+                    displayLink.preferredFrameRateRange = CAFrameRateRangeMake(minimum, preferred, preferred);
+                    @{iOSDisplay:of(_this)._ticksPerSecond:set(preferred)};
+                }
+                return;
             }
 
-            CFTimeInterval duration = displayLink.duration;
-            if (duration == 0)
-            {
-                // Assume 60 fps
-                duration = 1./60.;
-            }
-
-            unsigned actualFps;
-            NSInteger frameInterval;
-
-            if (fps == 0)
-            {
-                // Platform default
-                actualFps = 0;
-                frameInterval = 1;
-            }
-            else if (duration * fps > 0.5)
-            {
-                actualFps = 1. / duration;
-                frameInterval = 1;
-            }
-            else
-            {
-                frameInterval = 1. / (duration * fps);
-                actualFps = 1. / (duration * frameInterval);
-            }
-
-            displayLink.frameInterval = frameInterval;
-            @{iOSDisplay:of(_this)._ticksPerSecond:set(actualFps)};
+            unsigned maximum = (unsigned)UIScreen.mainScreen.maximumFramesPerSecond;
+            unsigned preferred = fps == 0 ? 0 : MIN(fps, maximum);
+            displayLink.preferredFramesPerSecond = preferred;
+            @{iOSDisplay:of(_this)._ticksPerSecond:set(preferred)};
         @}
 
         [Foreign(Language.ObjC)]
