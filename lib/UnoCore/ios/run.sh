@@ -19,48 +19,64 @@ esac
 
 #if @(IOS_SIMULATOR:defined)
 
-if ! which ios-sim > /dev/null 2>&1; then
-    echo "ERROR: Unable to find the 'ios-sim' command." >&2
-    echo -e "\nYou can install ios-sim using NPM:" >&2
-    echo -e "\n    npm install ios-sim -g\n" >&2
-    exit 1
-fi
+DEVICES="$(xcrun simctl list devices available)"
+REQUESTED="@(config.ios.simulator.device || '')"
+MATCH=""
 
-if [ ! -f sim-devices.txt ]; then
-    ios-sim showdevicetypes > sim-devices.txt
-fi
-
-DEVICE="@(config.ios.simulator.device || '')"
-
-if [ -n "$DEVICE" ]; then
-    MATCH=`grep -F "$DEVICE" sim-devices.txt | head -n 1`
+if [ -n "$REQUESTED" ]; then
+    DEVICE_NAME="$(printf '%s' "$REQUESTED" | sed 's/,.*//; s/-/ /g')"
+    DEVICE_RUNTIME="$(printf '%s' "$REQUESTED" | sed -n 's/.*, *//p')"
+    MATCH="$(printf '%s\n' "$DEVICES" | awk -v name="$DEVICE_NAME" -v version="$DEVICE_RUNTIME" '
+        /^-- / { runtime = $0 }
+        index($0, name " (") && (version == "" || index(runtime, version)) { print; exit }
+    ')"
     if [ -z "$MATCH" ]; then
-        echo "WARNING: Simulator '$DEVICE' not found; using newest available iPhone" >&2
+        echo "WARNING: Simulator '$REQUESTED' not found; using an available iPhone" >&2
     fi
 fi
 
 if [ -z "$MATCH" ]; then
-    MATCH=`awk 'match($0, /iPhone-[0-9]+/) {
-        model = substr($0, RSTART + 7, RLENGTH - 7) + 0
-        if (model > newest) { newest = model; device = $0 }
-    } END { print device }' sim-devices.txt`
+    MATCH="$(printf '%s\n' "$DEVICES" | awk '/iPhone/ && /\(Booted\)/ { print; exit }')"
 fi
-
 if [ -z "$MATCH" ]; then
+    MATCH="$(printf '%s\n' "$DEVICES" | awk '/iPhone/ { print; exit }')"
+fi
+DEVICE_ID="$(printf '%s\n' "$MATCH" | sed -nE 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/p')"
+if [ -z "$DEVICE_ID" ]; then
     echo "ERROR: No iPhone simulator found" >&2
     exit 1
 fi
 
-DEVICE="$MATCH"
+echo "Simulator: $(printf '%s' "$MATCH" | sed 's/^ *//')"
 
-echo "Simulator: $DEVICE"
+case "$MATCH" in
+    *'(Booted)'*) ;;
+    *)
+        xcrun simctl boot "$DEVICE_ID"
+        ;;
+esac
+
+DEVELOPER_DIR="$(xcode-select -p)"
+if [ -d "$DEVELOPER_DIR/Applications/Simulator.app" ]; then
+    open "$DEVELOPER_DIR/Applications/Simulator.app" --args -CurrentDeviceUDID "$DEVICE_ID"
+elif [ -d "$DEVELOPER_DIR/../Applications/DeviceHub.app" ]; then
+    open "$DEVELOPER_DIR/../Applications/DeviceHub.app"
+else
+    echo "ERROR: Unable to find Simulator.app or DeviceHub.app in Xcode" >&2
+    exit 1
+fi
+
+xcrun simctl bootstatus "$DEVICE_ID" -b
 
 #if @(COCOAPODS:defined)
 pod install
-ios-sim launch -d"$DEVICE" "build/Build/Products/@(pbxproj.configuration)-iphonesimulator/@(project.name).app" "$@"
+APP_PATH="build/Build/Products/@(pbxproj.configuration)-iphonesimulator/@(project.name).app"
 #else
-ios-sim launch -d"$DEVICE" "build/@(pbxproj.configuration)-iphonesimulator/@(project.name).app" "$@"
+APP_PATH="build/@(pbxproj.configuration)-iphonesimulator/@(project.name).app"
 #endif
+
+xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+xcrun simctl launch --console "$DEVICE_ID" "@(bundleIdentifier)" "$@"
 
 #else // @(IOS_SIMULATOR:defined)
 
