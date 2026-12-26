@@ -1,0 +1,21 @@
+{
+  "outputType": "app",
+  "references": [
+    "Uno.Graphics.Hosting",
+    "Uno.Graphics.Utils"
+  ],
+  "includes": [
+    "DemoFont.uno:source",
+    "DemoScene.uno:source",
+    "DemoShaders.uno:source",
+    "GLDemo.uno:source",
+    "Scenes/BitmapScene.uno:source",
+    "Scenes/CubeMapScene.uno:source",
+    "Scenes/CubeScene.uno:source",
+    "Scenes/FramebufferScene.uno:source",
+    "Scenes/GeometryScene.uno:source",
+    "Scenes/SamplingScene.uno:source",
+    "Scenes/ShaderScene.uno:source",
+    "Scenes/TextScene.uno:source"
+  ]
+}
