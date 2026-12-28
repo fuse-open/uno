@@ -108,7 +108,7 @@ Additional options
   -b, --build-only            Build only; don't run or open debugger
   -g, --gen-only              Generate only; don't compile generated code
   -f, --force                 Build even if output is up-to-date
-  -l, --libs                  Rebuild library sources if necessary
+  -l, --build-libs            Rebuild library sources if necessary
   -p, --print-internals       Print a list of build system properties
   -N, --no-native             Disable native build step (faster)
   -P, --no-parallel           Disable multi-threading (slower)
@@ -199,27 +199,36 @@ When a directory is given, uno test searches recursively in that directory
 for projects named '*Test.unoproj'
 
 Examples
-  uno test
-  uno test path/projects
-  uno test path/projects/FooTest.unoproj path/projects/BarTest.unoproj
-  uno test path/projects path/other-projects/FooTest.unoproj
-  uno test native -v path/projects
+  uno test                    Discover tests in the current directory
+  uno test path/projects      Discover tests recursively in a directory
+  uno test native -v          Run native tests with verbose output
+  uno test FooTest.unoproj    Run a specific test project
 
-Available options
-  -l, --logfile=PATH          Write output to this file instead of stdout
+Common options
   -t, --target=STRING         Build target (see: Available build targets)
   -v, --verbose               Verbose, always prints output from compiler and app
   -q, --quiet                 Quiet, only prints output from compiler and app in case of errors
-  -f, --filter=               Only run tests matching this string
+
+Test selection
+  -f, --filter=STRING         Only run tests matching this string
   -e, --regex-filter=STRING   Only run tests matching this regular expression
-      --trace                 Print trace information from unotest
+
+Build options
+  -c, --configuration=STRING  Build configuration (debug|release)
   -b, --build-only            Don't run tests; only build
   -g, --gen-only              Don't run tests; only generate code
-      --no-uninstall          Don't uninstall tests after running on device
-  -D, --define=STRING         Add define, to enable a feature
-  -U, --undefine=STRING       Remove define, to disable a feature
+  -l, --build-libs            Rebuild library sources if necessary
   -o, --out-dir=PATH          Override output directory
   -z, --clean                 Clean the output directory before building
+
+Compiler options
+  -D, --define=STRING         Add define, to enable a feature
+  -U, --undefine=STRING       Remove define, to disable a feature
+
+Additional options
+  -L, --logfile=PATH          Write output to this file instead of stdout
+      --no-uninstall          Don't uninstall tests after running on device
+      --trace                 Print trace information from unotest
 
 Available build targets
   * android            C++/JNI/GLES2 code and APK. Runs on device.
@@ -229,6 +238,8 @@ Available build targets
   * ios                (Objective-)C++/GLES2 code and Xcode project. (macOS only)
   * ios-sim            (Objective-)C++/GLES2 code and Xcode project. Runs in Simulator. (macOS only)
   * dotnet             .NET/GL bytecode and executable. (default)
+
+See 'uno build --help' for target-specific defines.
 ```
 
 ## uno doctor

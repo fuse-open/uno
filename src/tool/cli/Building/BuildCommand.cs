@@ -39,7 +39,7 @@ namespace Uno.CLI.Building
             WriteRow("-b, --build-only",            "Build only; don't run or open debugger");
             WriteRow("-g, --gen-only",              "Generate only; don't compile generated code");
             WriteRow("-f, --force",                 "Build even if output is up-to-date");
-            WriteRow("-l, --libs",                  "Rebuild library sources if necessary");
+            WriteRow("-l, --build-libs",            "Rebuild library sources if necessary");
             WriteRow("-p, --print-internals",       "Print a list of build system properties");
             WriteRow("-N, --no-native",             "Disable native build step (faster)");
             WriteRow("-P, --no-parallel",           "Disable multi-threading (slower)");
@@ -119,7 +119,7 @@ namespace Uno.CLI.Building
                     { "r|run",                  value => run = true },
                     { "b|build-only",           value => buildOnly = true },
                     { "g|gen-only",             value => genOnly = true },
-                    { "l|libs",                 value => options.UpdateLibrary = true },
+                    { "l|build-libs|libs",      value => options.UpdateLibrary = true },
                     { "f|force",                value => options.Force = true },
                     { "cd=",                    value => Directory.SetCurrentDirectory(value.ParseString("cd")) },
                     { "v",                      value => log.Level++ },

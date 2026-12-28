@@ -40,6 +40,7 @@ namespace Uno.TestRunner
                 var options = new BuildOptions
                 {
                     Test = true,
+                    Configuration = _options.Configuration,
                     Force = true,
                     TestFilter = _options.Filter,
                     OutputDirectory = outputDirectory,
