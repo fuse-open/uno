@@ -9,6 +9,7 @@ namespace Uno.TestRunner
         public string LogFile;
         public BuildTarget Target;
         public BuildConfiguration Configuration = BuildConfiguration.Debug;
+        public string Device;
         public bool Verbose;
         public string Filter;
         public bool Trace;

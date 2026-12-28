@@ -96,6 +96,7 @@ Common options
   -t, --target=STRING         Build target (see: Available build targets)
   -d, --debug                 Open IDE for debugging after successful build
   -r, --run                   Start the program after successful build
+  -i, --device=NAME           Run on a device, simulator, or browser
   -z, --clean                 Clean the output directory before building
   -v, -vv, -vvv               Increment verbosity level
 
@@ -206,6 +207,7 @@ Examples
 
 Common options
   -t, --target=STRING         Build target (see: Available build targets)
+  -i, --device=NAME           Run on a device, simulator, or browser
   -v, --verbose               Verbose, always prints output from compiler and app
   -q, --quiet                 Quiet, only prints output from compiler and app in case of errors
 
@@ -259,6 +261,25 @@ Available options
   -n, --version=X.Y.Z-SUFFIX   Override version number for all libraries built [optional]
   -C, --no-cache               Disable in-memory AST & IL caches
   -s, --silent                 Very quiet build log
+```
+
+## uno devices
+
+```
+Usage: uno devices [target]
+
+List devices, simulators, or browsers available to --device.
+
+Examples
+  uno devices                List devices for all supported targets
+  uno devices ios-sim        List simulator names and UUIDs
+  uno devices webgl          List emrun browser aliases
+
+Supported targets
+  android          Connected adb devices (serial or running AVD name)
+  android-emu      Running Android emulators (serial or AVD name)
+  ios-sim          Available iOS simulators (name or UUID)
+  webgl            emrun browsers (alias or executable path)
 ```
 
 ## uno config

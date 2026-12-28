@@ -59,6 +59,7 @@
     <processFile name="@(project.name)/@(project.name).entitlements" />
     <processFile name="@(project.name)/LaunchScreen.storyboard" />
     <processFile name="build.sh" isExecutable="true" />
+    <processFile name="devices.sh" isExecutable="true" />
     <processFile name="run.sh" isExecutable="true" />
     <processFile name="Podfile" condition="COCOAPODS" />
 

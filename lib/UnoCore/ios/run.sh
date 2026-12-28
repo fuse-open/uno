@@ -19,28 +19,43 @@ esac
 
 #if @(IOS_SIMULATOR:defined)
 
-DEVICES="$(xcrun simctl list devices available)"
+DEVICES="$(sh ./devices.sh)"
 REQUESTED="@(config.ios.simulator.device || '')"
 MATCH=""
+
+for arg do
+    shift
+
+    case "$arg" in
+        --device=*) REQUESTED="${arg#--device=}" ;;
+        *) set -- "$@" "$arg" ;;
+    esac
+done
 
 if [ -n "$REQUESTED" ]; then
     DEVICE_NAME="$(printf '%s' "$REQUESTED" | sed 's/,.*//; s/-/ /g')"
     DEVICE_RUNTIME="$(printf '%s' "$REQUESTED" | sed -n 's/.*, *//p')"
-    MATCH="$(printf '%s\n' "$DEVICES" | awk -v name="$DEVICE_NAME" -v version="$DEVICE_RUNTIME" '
+
+    MATCH="$(printf '%s\n' "$DEVICES" | awk -v name="$DEVICE_NAME" -v id="$REQUESTED" -v version="$DEVICE_RUNTIME" '
         /^-- / { runtime = $0 }
+        index($0, "(" id ")") { print; exit }
         index($0, name " (") && (version == "" || index(runtime, version)) { print; exit }
     ')"
+
     if [ -z "$MATCH" ]; then
-        echo "WARNING: Simulator '$REQUESTED' not found; using an available iPhone" >&2
+        echo "ERROR: Simulator '$REQUESTED' not found" >&2
+        exit 1
     fi
 fi
 
 if [ -z "$MATCH" ]; then
     MATCH="$(printf '%s\n' "$DEVICES" | awk '/iPhone/ && /\(Booted\)/ { print; exit }')"
 fi
+
 if [ -z "$MATCH" ]; then
     MATCH="$(printf '%s\n' "$DEVICES" | awk '/iPhone/ { print; exit }')"
 fi
+
 DEVICE_ID="$(printf '%s\n' "$MATCH" | sed -nE 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/p')"
 if [ -z "$DEVICE_ID" ]; then
     echo "ERROR: No iPhone simulator found" >&2

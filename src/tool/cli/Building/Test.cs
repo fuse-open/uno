@@ -32,6 +32,7 @@ namespace Uno.CLI.Building
 
             WriteHead("Common options", 26);
             WriteRow("-t, --target=STRING",         "Build target (see: Available build targets)");
+            WriteRow("-i, --device=NAME",           "Run on a device, simulator, or browser");
             WriteRow("-v, --verbose",               "Verbose, always prints output from compiler and app");
             WriteRow("-q, --quiet",                 "Quiet, only prints output from compiler and app in case of errors");
 
@@ -111,6 +112,7 @@ namespace Uno.CLI.Building
                 { "L|logfile=",             v => options.LogFile = v },
                 { "t|target=",              v => targetName = v },
                 { "c=|configuration=",      v => options.Configuration = v.ParseEnum<BuildConfiguration>("configuration") },
+                { "i=|device=",             v => options.Device = v },
                 { "v|verbose",              v => verbose = v != null },
                 { "q|quiet",                v => quiet = v != null },
                 { "f|filter=",              v => options.Filter = Regex.Escape(v) },
@@ -130,6 +132,8 @@ namespace Uno.CLI.Building
             {
                 var extra = p.Parse(args);
                 options.Target = BuildTargets.Get(targetName, extra);
+                options.Target.WithDevice(null, options.Device);
+
                 options.Paths = extra;
                 options.Verbose = verbose;
 

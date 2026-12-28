@@ -6,6 +6,7 @@
     <set commands.run="bash run.sh" />
 
     <processFile name="build.sh" isExecutable="true" />
+    <processFile name="devices.sh" isExecutable="true" />
     <processFile name="run.sh" isExecutable="true" />
     <processFile name="CMakeLists.txt" />
 </extensions>

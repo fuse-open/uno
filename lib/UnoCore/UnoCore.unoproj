@@ -126,6 +126,7 @@
     "ios/@(schemes)/@(project.name).xcscheme:file",
     "ios/@(schemes)/xcschememanagement.plist:file",
     "ios/build.sh:file",
+    "ios/devices.sh:file",
     "ios/ios.uxl:extensions",
     "ios/MetalANGLE.stuff:stuff",
     "ios/MetalANGLE.uxl:extensions",
@@ -514,6 +515,7 @@
     "UnoCore.nuspec:file",
     "webgl/build.sh:file",
     "webgl/CMakeLists.txt:file",
+    "webgl/devices.sh:file",
     "webgl/run.sh:file",
     "webgl/webgl.uxl:extensions"
   ]

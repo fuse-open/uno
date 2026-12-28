@@ -20,6 +20,7 @@ namespace Uno.CLI
             new Building.Clean(),
             new Building.Test(),
             new Building.Doctor(),
+            new Building.Devices(),
             new Diagnostics.Config(),
             new Diagnostics.Ls(),
             new Diagnostics.Lint(),

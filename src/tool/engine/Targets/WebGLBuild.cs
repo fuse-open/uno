@@ -9,6 +9,7 @@ namespace Uno.Build.Targets
     public class WebGLBuild : BuildTarget
     {
         public override string Identifier => "webgl";
+        public override bool SupportsDeviceSelection => true;
         public override string Description => "C++/WebGL code and an Emscripten CMake project (experimental).";
 
         public override Backend CreateBackend()

@@ -12,7 +12,14 @@ debug)
     ;;
 uninstall)
     echo "Uninstalling @(activity.package)"
-    @(uno) adb uninstall "@(activity.package)"
+    shift
+
+    @(uno) launch-apk "@(product)" \
+        --package=@(activity.package) \
+        --uninstall \
+        @(ANDROID_EMU:defined:test('--emulator', '')) \
+        "$@"
+
     exit $?
     ;;
 esac

@@ -21,6 +21,28 @@ namespace Uno.Build.Adb
             _id = id;
         }
 
+        public string EmulatorName
+        {
+            get
+            {
+                if (!_id.StartsWith("emulator-", StringComparison.Ordinal))
+                    return null;
+
+                int exitCode;
+                var output = _shell.GetOutput(_adb, "-s " + _id + " emu avd name",
+                    null, RunFlags.NoThrow, null, out exitCode);
+
+                return exitCode == 0 && !string.IsNullOrEmpty(output)
+                    ? output.Split('\n')[0].Trim() : null;
+            }
+        }
+
+        public void Uninstall(string package)
+        {
+            if (_shell.Run(_adb, "-s " + _id + " uninstall " + package) != 0)
+                throw new InvalidOperationException("Failed to uninstall " + package + " from " + _id);
+        }
+
         public void Install(string package, string filename)
         {
             string output;

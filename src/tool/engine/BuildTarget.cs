@@ -23,6 +23,22 @@ namespace Uno.Build
         public virtual bool IsObsolete => false;
         public virtual bool DefaultStrip => true;
         public virtual bool SupportsLazy => false;
+        public virtual bool SupportsDeviceSelection => false;
+
+        public string WithDevice(string args, string device)
+        {
+            if (device == null)
+                return args;
+
+            if (!SupportsDeviceSelection)
+                throw new ArgumentException("--device is not supported by target " + Identifier);
+
+            if (string.IsNullOrWhiteSpace(device))
+                throw new ArgumentException("--device requires a device or browser name");
+
+            return (string.IsNullOrEmpty(args) ? "" : args + " ") +
+                "--device=" + device.QuoteSpace();
+        }
 
         public virtual Backend CreateBackend()
         {
