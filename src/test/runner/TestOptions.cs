@@ -8,6 +8,7 @@ namespace Uno.TestRunner
         public List<string> Paths;
         public string LogFile;
         public BuildTarget Target;
+        public BuildConfiguration Configuration = BuildConfiguration.Debug;
         public bool Verbose;
         public string Filter;
         public bool Trace;
