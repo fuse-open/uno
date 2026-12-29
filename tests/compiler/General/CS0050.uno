@@ -7,5 +7,5 @@ public class Main
         return new Foo();
     }
 
-    public static void Main() {} // $E0000 'Main': Member names cannot be the same as their enclosing types
+    public static void Main() {} // $E0000 Main: Member names cannot be the same as their enclosing types
 }

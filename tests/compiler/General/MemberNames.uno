@@ -2,7 +2,7 @@ using Uno;
 
 public class Main
 {
-    public void Main() // $E0000 'Main': Member names cannot be the same as their enclosing types
+    public void Main() // $E0000 Main: Member names cannot be the same as their enclosing types
     {
         int i = 0;
         switch (i)

@@ -32,13 +32,16 @@ namespace Uno.CompilerTestRunner
                 TestSuiteDirectories = new[] { path };
         }
 
-        public void Run(ITestResultLogger logger)
+        public int Run(ITestResultLogger logger)
         {
+            var failures = 0;
             foreach (var testSuiteDir in TestSuiteDirectories)
-                RunTestSuite(logger, testSuiteDir);
+                failures += RunTestSuite(logger, testSuiteDir);
+
+            return failures;
         }
 
-        private void RunTestSuite(ITestResultLogger logger, string directoryName)
+        private int RunTestSuite(ITestResultLogger logger, string directoryName)
         {
             var project = new Project(Path.Combine(directoryName, Path.GetFileName(directoryName) + ".unoproj"));
             project.MutableLibraryReferences.Add(new LibraryReference(project.Source, "Uno.Testing"));
@@ -65,7 +68,8 @@ namespace Uno.CompilerTestRunner
                     logger.TestIgnored(new Test(ignore.ToString()));
 
                 var output = RunBuild(project);
-                var errors = ParseOutput(output);
+                var comparer = new ErrorItemComparer();
+                var errors = ParseOutput(output).Where(error => !ignores.Any(ignore => comparer.Equals(ignore, error))).ToList();
                 var unexpectedErrors = errors.Except(expectations, new ErrorItemComparer()).ToList();
                 var notGivenErrors = expectations.Except(errors, new ErrorItemComparer()).ToList();
 
@@ -89,7 +93,7 @@ namespace Uno.CompilerTestRunner
             }
 
             logger.ProjectEnded(tests);
-            logger.Log("");
+            return tests.Count(t => t.Failed);
         }
 
         private static string RunBuild(Project project)

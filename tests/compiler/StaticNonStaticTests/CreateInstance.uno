@@ -2,7 +2,7 @@ public class Main
 {
     public Main()
     {
-        new Foo(); // $E2090 [Ignore]
+        new Foo(); // $E2090
     }
 }
 

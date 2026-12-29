@@ -18,8 +18,7 @@ namespace Uno.CompilerTestRunner
                     testsPath = string.Format("{0}..{1}..{1}tests{1}compiler", AppDomain.CurrentDomain.BaseDirectory, Path.DirectorySeparatorChar);
 
                 _compilerTestsRunner = new CompilerTestsRunner(testsPath, Filter(args));
-                _compilerTestsRunner.Run(GetLogger(args));
-                return 0;
+                return _compilerTestsRunner.Run(GetLogger(args)) == 0 ? 0 : 1;
             }
             catch (ArgumentException e)
             {

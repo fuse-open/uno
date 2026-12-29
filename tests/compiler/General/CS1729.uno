@@ -3,12 +3,12 @@ class Main
     static void Test()
     {
         // Class Main has only a default constructor, which takes no arguments.
-        var test1 = new Main(2); // $E2009 [Ignore]
+        var test1 = new Main(2); // $E2009
 
         var test2 = new Main();
 
         // Class Parent has only one constructor, which takes two int parameters.
-        var exampleParent1 = new Parent(10); // $E2009 [Ignore]
+        var exampleParent1 = new Parent(10); // $E2009
         // The following line resolves the error.
         var exampleParent2 = new Parent(10, 1);
     }
