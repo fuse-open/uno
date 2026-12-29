@@ -212,7 +212,8 @@ namespace Uno.IO
                             "bundles")
                         .ReadAllText()
                         .Split('\n'))
-                    _bundles[name] = new Bundle(name, true);
+                    if (!string.IsNullOrEmpty(name))
+                        _bundles[name] = new Bundle(name, true);
             }
         }
 
