@@ -39,7 +39,17 @@ namespace Uno.Graphics.OpenGL
         GLCompiledProgram CompileProgram(string[] constStrings)
         {
             var vsPrefix = "#ifdef GL_ES\nprecision highp float;\n#endif\n";
-            var fsPrefix = new StringBuilder("#ifdef GL_ES\n#extension GL_OES_standard_derivatives : enable\n");
+            var fsPrefix = new StringBuilder("#ifdef GL_ES\n");
+
+            // WebGL 1 rejects an extension directive when the extension is absent.
+            // Most generated shaders do not need derivatives at all.
+            var version = GL.GetString(GLStringName.Version);
+            bool es3 = version != null &&
+                (version.StartsWith("OpenGL ES 3.") || version.StartsWith("WebGL 2"));
+            if (!es3 && (_fsSource.IndexOf("dFdx(") >= 0 ||
+                         _fsSource.IndexOf("dFdy(") >= 0 ||
+                         _fsSource.IndexOf("fwidth(") >= 0))
+                fsPrefix.Append("#extension GL_OES_standard_derivatives : enable\n");
 
             if defined(ANDROID)
                 fsPrefix.Append("#extension GL_OES_EGL_image_external : enable\n");  // extension directive must occur before precision specifier
