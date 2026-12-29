@@ -1,4 +1,6 @@
 {
+  "outputType": "test",
+  "buildCondition": "CPLUSPLUS || PINVOKE || ENABLE_CIL_TESTS",
   "references": [
     "Uno.Testing"
   ],

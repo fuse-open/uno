@@ -7,7 +7,7 @@
 
   <!-- Exercise the same Windows loader and UnoCore built by scripts/build.sh. -->
   <ItemGroup>
-    <Reference Include="uno-app" HintPath="../../bin/win/uno-app.dll" />
-    <Reference Include="UnoCore" HintPath="../../bin/win/UnoCore.dll" />
+    <Reference Include="uno-app" HintPath="../../../bin/win/uno-app.dll" />
+    <Reference Include="UnoCore" HintPath="../../../bin/win/UnoCore.dll" />
   </ItemGroup>
 </Project>

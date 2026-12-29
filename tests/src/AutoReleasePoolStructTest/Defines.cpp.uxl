@@ -1,4 +1,4 @@
 <extensions backend="cplusplus">
     <define REFLECTION />
-    <define ARC_DEBUG />
+    <define DEBUG_DUMPS />
 </extensions>

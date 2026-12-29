@@ -40,6 +40,7 @@ namespace Uno.TestRunner
                 var options = new BuildOptions
                 {
                     Test = true,
+                    Configuration = _options.Configuration,
                     Force = true,
                     TestFilter = _options.Filter,
                     OutputDirectory = outputDirectory,
@@ -62,6 +63,14 @@ namespace Uno.TestRunner
 
                 if (result.ErrorCount != 0)
                     throw new Exception("Build failed.");
+
+                if (result.IsSkipped)
+                {
+                    log.Skip();
+                    log.WriteLine($"Skipping {_project.Name}: Target '{target}' does not satisfy the build condition", ConsoleColor.Yellow);
+                    log.WriteLine();
+                    return tests;
+                }
 
                 if (_options.OnlyBuild || _options.OnlyGenerate)
                     return tests;

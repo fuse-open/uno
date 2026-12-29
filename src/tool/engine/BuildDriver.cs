@@ -37,10 +37,11 @@ namespace Uno.Build
         readonly BundleCache _cache;
         readonly LazyTranspiler _transpiler;
         IDisposable _anim;
+        bool _skipped;
 
         public bool IsUpToDate => !_options.Force && _env.HasUpToDateOptions &&
                                   !_input.HasAnythingChangedSince(_file.Timestamp);
-        public bool CanBuildNative => _options.NativeBuild && _target.CanBuild(_file) && (
+        public bool CanBuildNative => !_skipped && _options.NativeBuild && _target.CanBuild(_file) && (
                                       _options.Force ||
                                       !_file.IsProductUpToDate);
 
@@ -178,9 +179,10 @@ namespace Uno.Build
 
             if (!_env.Test(_project.Source, _project.BuildCondition))
             {
+                _skipped = true;
                 if (Log.IsVerbose)
                     Log.Skip();
-                Log.WriteLine("\"buildCondition\" in project file is not satisfied -- stopping build");
+                Log.WriteLine("\"buildCondition\" in the project file is not satisfied -- stopping build");
                 Log.DisableSkip();
                 StopAnim();
                 return null;
@@ -329,7 +331,7 @@ namespace Uno.Build
         }
 
         public BuildResult GetResult(BackendResult result)
-            => new BuildResult(Log, _project, _target, _compiler, _options, _file, result);
+            => new BuildResult(Log, _project, _target, _compiler, _options, _file, result, _skipped);
 
         List<string> GetDirtyStuff(
             IEnvironment env,

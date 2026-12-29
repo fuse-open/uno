@@ -3,7 +3,6 @@ image: Visual Studio 2022
 
 environment:
   nodejs_version: 16
-  BASIC_TESTS_ONLY: 1
   LOG_TRACE: 1
 
 install:
@@ -32,5 +31,5 @@ before_test:
       Copy-Item -Path mesa\opengl32.dll -Destination (Join-Path $basicTestDir opengl32.dll)
 
 test_script:
-  - cmd: set "UNO_TEST_ARGS=-DLAZY" && npm run test-with-timeout -- dotnet Release
-  - cmd: set "UNO_TEST_ARGS=-DDEBUG_UNSAFE" && npm run test-with-timeout -- native Release
+  - cmd: set "UNO_TEST_ARGS=-DLAZY" && npm run test-with-timeout -- dotnet Release --only basic
+  - cmd: set "UNO_TEST_ARGS=-DDEBUG_UNSAFE" && npm run test-with-timeout -- native Release --only basic

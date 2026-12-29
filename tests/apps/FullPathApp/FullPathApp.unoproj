@@ -6,6 +6,6 @@
   "includes": [
     "*",
     "C:/Program Files/*.fjøs",
-    "../UnoTest/Parser/Comment.uno"
+    "../../src/UnoTest/Parser/Comment.uno"
   ]
 }

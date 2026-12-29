@@ -78,7 +78,7 @@ namespace Uno.TestRunner
                 case OutputType.Undefined:
                     if (project.Name.EndsWith("Test", "test"))
                     {
-                        logger.Log(project.Name + ": Missing \"outputType\" property in project file (assuming \"test\")");
+                        logger.Log(project.Name + ": Missing \"outputType\" property in the project file (assuming \"test\")");
                         return true;
                     }
 
