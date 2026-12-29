@@ -222,7 +222,7 @@ namespace Uno.Build.Libraries
                 switch (outputType)
                 {
                     case OutputType.Undefined:
-                        Log.Warning(project.Source, ErrorCode.W0000, "Missing \"outputType\" property in project file (assuming \"library\")");
+                        Log.Warning(project.Source, ErrorCode.W0000, "Missing \"outputType\" property in the project file (assuming \"library\")");
                         break;
 
                     case OutputType.Library:

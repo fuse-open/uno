@@ -21,6 +21,7 @@ namespace Uno.Build
         public int ErrorCount { get; private set; }
         public int WarningCount { get; private set; }
         public bool IsAborted { get; private set; }
+        public bool IsSkipped { get; private set; }
         public string OutputDirectory { get; }
         public string RunArguments { get; }
         public BackendResult BackendResult { get; }
@@ -32,7 +33,7 @@ namespace Uno.Build
         {
         }
 
-        internal BuildResult(Log log, Project project, BuildTarget target, ICompiler compiler, BuildOptions options, BuildFile file, BackendResult result)
+        internal BuildResult(Log log, Project project, BuildTarget target, ICompiler compiler, BuildOptions options, BuildFile file, BackendResult result, bool isSkipped)
         {
             Log = log;
             Project = project;
@@ -44,6 +45,7 @@ namespace Uno.Build
             OutputDirectory = compiler.Environment.OutputDirectory;
             RunArguments = options.RunArguments;
             BackendResult = result;
+            IsSkipped = isSkipped;
             IL = compiler.Data.IL;
             Entrypoint = compiler.Data.Entrypoint;
             IsDebug = compiler.Environment.Debug;
