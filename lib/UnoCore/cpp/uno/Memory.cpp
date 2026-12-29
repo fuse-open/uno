@@ -10,6 +10,10 @@
 @{Uno.Type:includeDirective}
 @{string:includeDirective}
 
+#ifdef DEBUG_DUMPS
+#include <cstdio>
+#endif
+
 static bool _Initialized;
 static std::mutex _Mutex;
 static uThreadLocal* _Storage;
@@ -237,7 +241,7 @@ void uAutoRelease(uObject* object)
 #endif
 #if DEBUG_ARC >= 4
         U_LOG("autorelease %s #%d (%d bytes, %d retains)%s",
-              object->__type->FullName, object->__id, object->__size, object->__retains, uGetCaller().c_str());
+              object->__type->FullName, object->__id, object->__size, object->__retains.load(), uGetCaller().c_str());
 #endif
     }
 }
@@ -283,7 +287,7 @@ void uRetain(uObject* object)
         ++object->__retains;
 #if DEBUG_ARC >= 3
         U_LOG("retain %s #%d (%d bytes, %d retains)%s",
-              object->__type->FullName, object->__id, object->__size, object->__retains, uGetCaller().c_str());
+              object->__type->FullName, object->__id, object->__size, object->__retains.load(), uGetCaller().c_str());
 #endif
     }
 }
@@ -395,7 +399,7 @@ void uRelease(uObject* object)
         {
 #if DEBUG_ARC >= 4
             U_ERROR("*** BAD OBJECT: %s #%d (%d retains) ***%s",
-                    object->__type->FullName, object->__id, object->__retains, uGetCaller().c_str());
+                    object->__type->FullName, object->__id, object->__retains.load(), uGetCaller().c_str());
 #else
             U_ERROR("*** BAD OBJECT: 0x%p ***", object);
 #endif
@@ -405,7 +409,7 @@ void uRelease(uObject* object)
         {
 #if DEBUG_ARC >= 3
             U_LOG("release %s #%d (%d bytes, %d retains)%s",
-                  object->__type->FullName, object->__id, object->__size, object->__retains, uGetCaller().c_str());
+                  object->__type->FullName, object->__id, object->__size, object->__retains.load(), uGetCaller().c_str());
 #endif
         }
     }
@@ -786,7 +790,7 @@ uString* uString::New(size_t length)
 static void uDumpObject(FILE* fp, uObject* object, const char* label)
 {
     fprintf(fp, "\tobject_at_%p [label=\"%s refcount: %d\"]\n",
-            object, label, object->__retains);
+            object, label, object->__retains.load());
 }
 
 static void uDumpGlobalRef(FILE* fp, uObject** object, const char* label)
@@ -822,8 +826,9 @@ static void uDumpAllStrongRefs(FILE* fp, uObject* object, void* base, uType* typ
                 if (target)
                 {
                     uCString fieldName(field->Name);
-                    char *label = new char[strlen(labelPrefix) + fieldName.Length + 1];
-                    sprintf(label, "%s%s", labelPrefix, fieldName.Ptr);
+                    size_t labelSize = strlen(labelPrefix) + fieldName.Length + 1;
+                    char *label = new char[labelSize];
+                    snprintf(label, labelSize, "%s%s", labelPrefix, fieldName.Ptr);
 
                     uDumpStrongRef(fp, object, label, target);
 
@@ -833,8 +838,9 @@ static void uDumpAllStrongRefs(FILE* fp, uObject* object, void* base, uType* typ
             else if (U_IS_VALUE(fieldInfo.Type))
             {
                 uCString fieldName(field->Name);
-                char *newLabelPrefix = new char[strlen(labelPrefix) + fieldName.Length + 2];
-                sprintf(newLabelPrefix, "%s%s.", labelPrefix, fieldName.Ptr);
+                size_t labelSize = strlen(labelPrefix) + fieldName.Length + 2;
+                char *newLabelPrefix = new char[labelSize];
+                snprintf(newLabelPrefix, labelSize, "%s%s.", labelPrefix, fieldName.Ptr);
 
                 void* target = (void*)((uint8_t*)base + fieldInfo.Offset);
                 uDumpAllStrongRefs(fp, object, target, fieldInfo.Type, newLabelPrefix);
@@ -895,7 +901,7 @@ static void uDumpObjectAndStrongRefs(FILE* fp, uObject* object)
             {
                 uObject* target = ((uObject**)array->Ptr())[i];
                 char label[20];
-                sprintf(label, "[%d]", i);
+                snprintf(label, sizeof(label), "[%d]", i);
                 uDumpStrongRef(fp, object, label, target);
             }
             break;
@@ -908,7 +914,7 @@ static void uDumpObjectAndStrongRefs(FILE* fp, uObject* object)
             {
                 uint8_t* address = (uint8_t*)array->Ptr() + i * elmType->ValueSize;
                 char labelPrefix[20];
-                sprintf(labelPrefix, "[%d].", i);
+                snprintf(labelPrefix, sizeof(labelPrefix), "[%d].", i);
                 uDumpAllStrongRefs(fp, object, address, elmType, labelPrefix);
             }
             break;
@@ -942,8 +948,9 @@ static void uDumpStaticStrongRefs(FILE* fp, uType* type)
             if (target)
             {
                 uCString fieldName(field->Name);
-                char *label = new char[fullNameLength + fieldName.Length + 2];
-                sprintf(label, "%s.%s", type->FullName, fieldName.Ptr);
+                size_t labelSize = fullNameLength + fieldName.Length + 2;
+                char *label = new char[labelSize];
+                snprintf(label, labelSize, "%s.%s", type->FullName, fieldName.Ptr);
                 uDumpGlobalRef(fp, (uObject**)fieldInfo.Address, label);
                 delete[] label;
             }
