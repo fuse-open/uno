@@ -1,3 +1,5 @@
+using Uno;
+
 [AttributeUsage(AttributeTargets.Struct)]
 class StructAttribute : Attribute
 {

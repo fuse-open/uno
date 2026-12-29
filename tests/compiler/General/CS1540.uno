@@ -1,6 +1,6 @@
 class Main
 {
-    static void Main() // $E 'Main': Member names cannot be the same as their enclosing types
+    static void Main() // $E Main: Member names cannot be the same as their enclosing types
     {
         Employee.PreparePayroll();
     }
