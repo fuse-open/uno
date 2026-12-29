@@ -48,16 +48,10 @@ if [[ "$TARGET" == dotnet ]]; then
         src/test/tests/bin/$CONFIGURATION/net10.0/Uno.TestRunner.Tests.dll \
         src/ux/tests/bin/$CONFIGURATION/net10.0/Uno.UX.Markup.Tests.dll
     if [[ "$OS" == Windows_NT ]]; then
-        h1 "Testing Windows keyboard modifiers"
-        dotnet run --project tests/WindowsKeyboard --configuration "$CONFIGURATION"
-        h1 "Testing Windows custom title bar"
-        dotnet run --project tests/WindowsTitleBar --configuration "$CONFIGURATION"
-        h1 "Testing Windows windowing, DPI, and wheel input"
-        dotnet run --project tests/WindowsWindowing --configuration "$CONFIGURATION"
-        h1 "Testing Windows idle loop and zero-alloc ticks"
-        dotnet run --project tests/WindowsIdleLoop --configuration "$CONFIGURATION"
-        h1 "Testing Windows pointer cursors"
-        dotnet run --project tests/WindowsCursor --configuration "$CONFIGURATION"
+        h1 "Running Windows tests"
+        for project in tests/win/*/*.csproj; do
+            dotnet run --project "$project" --configuration "$CONFIGURATION"
+        done
     fi
 fi
 
