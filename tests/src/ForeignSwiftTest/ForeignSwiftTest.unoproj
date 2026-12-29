@@ -1,4 +1,6 @@
 {
+  "outputType": "test",
+  "buildCondition": "IOS",
   "rootNamespace": "",
   "references": [
     "Uno.Testing",
