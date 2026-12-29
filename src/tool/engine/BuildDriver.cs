@@ -319,13 +319,13 @@ namespace Uno.Build
 
         public override int GetHashCode()
         {
-            var hash = 13 * _options.GetHashCode() + _target.Identifier.GetHashCode();
+            var hash = 13 * _options.GetHashCode() + StableHash.Get(_target.Identifier);
 
             foreach (var bundle in _compiler.Input.Bundles)
                 if (bundle.IsCached && bundle.Version != null)
-                    hash = hash * 13 + bundle.Version.GetHashCode();
+                    hash = hash * 13 + StableHash.Get(bundle.Version);
 
-            return hash * 13 + UnoVersion.InformationalVersion.GetHashCode();
+            return hash * 13 + StableHash.Get(UnoVersion.InformationalVersion);
         }
 
         public BuildResult GetResult(BackendResult result)

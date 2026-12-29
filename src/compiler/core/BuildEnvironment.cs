@@ -9,6 +9,7 @@ using Uno.Compiler.API.Domain.IL.Members;
 using Uno.Compiler.Core.IL.Utilities;
 using Uno.Compiler.Core.Syntax.Macros;
 using Uno.Compiler.Frontend.Preprocessor;
+using Uno.IO;
 using Uno.Logging;
 
 namespace Uno.Compiler.Core
@@ -60,7 +61,8 @@ namespace Uno.Compiler.Core
             Extensions = extensions;
             Options = options;
             BundleDirectory = Path.Combine(project.CacheDirectory, "bundle");
-            CacheDirectory = Path.Combine(project.CacheDirectory, "builds", (options.BuildTarget + options.Configuration).GetHashCode().ToString("x8"));
+            CacheDirectory = Path.Combine(project.CacheDirectory, "builds", StableHash.Get(options.BuildTarget + options.Configuration).ToString("x8"));
+
             Essentials = ilf.Essentials;
             MacroExpander = new MacroExpander(backend, this, extensions, ilf, compiler);
             Compiler = compiler;
