@@ -1,0 +1,10 @@
+{
+  "outputType": "test",
+  "buildCondition": "DOTNET",
+  "references": [
+    "Uno.Testing"
+  ],
+  "includes": [
+    "EmptyBundleList.uno:source"
+  ]
+}

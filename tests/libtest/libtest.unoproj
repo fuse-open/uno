@@ -4,6 +4,7 @@
     "Uno.Collections",
     "Uno.Data.Json",
     "Uno.Data.Xml",
+    "Uno.Graphics.Hosting",
     "Uno.Graphics.Utils",
     "Uno.Net.Http",
     "Uno.Net.Sockets",

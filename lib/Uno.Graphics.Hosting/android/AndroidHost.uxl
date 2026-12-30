@@ -1,0 +1,4 @@
+<extensions backend="cplusplus" condition="ANDROID">
+    <processFile headerFile="AndroidHost.h" />
+    <processFile sourceFile="AndroidHost.cpp" />
+</extensions>

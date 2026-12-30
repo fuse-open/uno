@@ -1,0 +1,4 @@
+<extensions backend="cplusplus" condition="IOS">
+    <processFile headerFile="iOSHost.h" />
+    <processFile sourceFile="iOSHost.mm" />
+</extensions>

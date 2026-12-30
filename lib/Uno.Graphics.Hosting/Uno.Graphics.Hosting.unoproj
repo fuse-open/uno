@@ -1,0 +1,16 @@
+{
+  "copyright": "Copyright (c) Fuse Open",
+  "description": "Minimal OpenGL window host for Uno mobile apps",
+  "publisher": "Fuse Open",
+  "outputType": "library",
+  "includes": [
+    "GLApplication.uno:source",
+    "GraphicsHost.uno:source",
+    "android/AndroidHost.uxl:extensions",
+    "android/AndroidHost.h:file",
+    "android/AndroidHost.cpp:file",
+    "ios/iOSHost.uxl:extensions",
+    "ios/iOSHost.h:file",
+    "ios/iOSHost.mm:file"
+  ]
+}

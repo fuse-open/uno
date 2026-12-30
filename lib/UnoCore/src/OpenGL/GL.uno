@@ -1034,7 +1034,14 @@ namespace OpenGL
                     (GLint)cstr.Length
                 };
 
+#ifdef U_GL_DESKTOP
+                bool hasVersion = strncmp(cstr.Ptr, "#version ", 9) == 0;
+                glShaderSource($0, hasVersion ? 1 : 2,
+                    hasVersion ? code + 1 : code,
+                    hasVersion ? len + 1 : len);
+#else
                 glShaderSource($0, 2, code, len);
+#endif
             @}
             else if defined(DOTNET)
             {
