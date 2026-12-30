@@ -2,11 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using FuseOpen.Native.Images;
 using Uno.Collections;
 using Uno.Compiler.API.Domain.Extensions;
 using Uno.Compiler.API.Domain.IL;
@@ -14,7 +10,6 @@ using Uno.Compiler.API.Domain.IL.Members;
 using Uno.Compiler.API.Domain.IL.Types;
 using Uno.Compiler.API.Domain.UXL;
 using Uno.Compiler.Core.IL.Utilities;
-using Uno.Diagnostics;
 using Uno.IO;
 using Uno.Logging;
 using Uno.Macros;
@@ -650,9 +645,9 @@ namespace Uno.Compiler.Core.Syntax
                 Log.Event(IOEvent.Write, dst);
                 _disk.CreateDirectory(Path.GetDirectoryName(dst));
 
-                // Hosts other than Windows never checked for transparency, so the warning
-                // stays Windows-only to keep their output unchanged.
-                if (OperatingSystem.IsWindows() && _env.IsDefined("IOS") && HasAlpha(src))
+                using var image = new Image(src);
+
+                if (_env.IsDefined("IOS") && image.HasAlphaChannel)
                 {
                     var source = new Source(src);
                     Log.Warning(source, ErrorCode.W0000, "iOS App Store doesn't accept Images with transparency.");
@@ -664,17 +659,24 @@ namespace Uno.Compiler.Core.Syntax
                     return;
                 }
 
-                using var image = Image.Load(src);
                 int width = f.TargetWidth ?? f.TargetHeight.Value;
                 int height = f.TargetHeight ?? f.TargetWidth.Value;
 
-                if (width != image.Width || height != image.Height)
-                    image.Mutate(x => x.Resize(width, height, KnownResamplers.Bicubic));
+                using var resized = width != image.Width || height != image.Height
+                    ? image.Resize(width, height)
+                    : image;
 
                 // Encoded in memory first so a failure can't leave a truncated file that
                 // looks up to date on the next build.
                 using var stream = new MemoryStream();
-                image.Save(stream, GetEncoder(dst, image));
+                var extension = Path.GetExtension(dst);
+
+                // Unknown extensions use PNG.
+                resized.Save(stream,
+                    extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                    extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)
+                        ? extension : ".png");
+
                 File.WriteAllBytes(dst, stream.ToArray());
             }
             catch (Exception e)
@@ -682,51 +684,6 @@ namespace Uno.Compiler.Core.Syntax
                 Log.Error(new Source(src), ErrorCode.E0000, e.Message);
                 Log.Error(f.SourceName.Source, ErrorCode.E0000, "Failed to convert " + src.Quote());
             }
-        }
-
-        // ImageSharp 2.x leaves PixelType.AlphaRepresentation unset, but decodes to a pixel
-        // type that follows the file, so that type tells whether there is an alpha channel.
-        static bool HasAlpha(string filename)
-        {
-            using var image = Image.Load(filename);
-            return image is Image<Rgba32> || image is Image<Rgba64> ||
-                   image is Image<Bgra32> || image is Image<Argb32> ||
-                   image is Image<La16> || image is Image<La32>;
-        }
-
-        // The format follows the target's extension, PNG when it has none we know.
-        static IImageEncoder GetEncoder(string filename, Image image)
-        {
-            var formats = SixLabors.ImageSharp.Configuration.Default.ImageFormatsManager;
-            var format = formats.FindFormatByFileExtension(Path.GetExtension(filename).TrimStart('.'));
-            var encoder = format != null ? formats.FindEncoder(format) : null;
-            if (encoder != null && !(encoder is PngEncoder))
-                return encoder;
-
-            // The PNG encoder keeps the source's color type, so a palette icon would be quantized
-            // and dithered again after resizing. Write truecolor, with alpha only when it is
-            // used, as sips did: the App Store rejects an icon with an alpha channel.
-            if (image.Metadata.GetPngMetadata().ColorType == PngColorType.Palette)
-                return new PngEncoder { ColorType = IsOpaque(image) ? PngColorType.Rgb : PngColorType.RgbWithAlpha };
-
-            return new PngEncoder();
-        }
-
-        static bool IsOpaque(Image image)
-        {
-            using var rgba = image.CloneAs<Rgba32>();
-            var opaque = true;
-            rgba.ProcessPixelRows(accessor =>
-            {
-                for (int y = 0; y < accessor.Height && opaque; y++)
-                    foreach (var pixel in accessor.GetRowSpan(y))
-                        if (pixel.A != 255)
-                        {
-                            opaque = false;
-                            break;
-                        }
-            });
-            return opaque;
         }
 
         string GetTargetName(SourceValue sourceName, SourceValue? targetName, SourceValue? type = null)
