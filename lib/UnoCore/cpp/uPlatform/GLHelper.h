@@ -1,9 +1,15 @@
 #pragma once
 
 #ifdef __EMSCRIPTEN__
-# include <GLES2/gl2.h>
-# include <GLES2/gl2ext.h>
-# define U_GL_ES2
+# ifdef U_USE_GLES3
+#  include <GLES3/gl3.h>
+#  include <GLES2/gl2ext.h>
+#  define U_GL_ES3
+# else
+#  include <GLES2/gl2.h>
+#  include <GLES2/gl2ext.h>
+#  define U_GL_ES2
+# endif
 
 #elif defined(WIN32)
 # ifndef GLEW_STATIC

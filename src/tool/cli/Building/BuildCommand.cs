@@ -50,8 +50,10 @@ namespace Uno.CLI.Building
             WriteRow("-U, --undefine=STRING",       "Remove define, to disable a feature");
             WriteRow("-E, --max-errors=NUMBER",     "Set max error count (0 = disable)");
             WriteRow("-W<0..3>",                    "Set warning level (0 = disable)");
+
+            WriteHead("Graphics options", 26);
             WriteRow("-DGLES3",                     "Request GLES3 on Android/iOS/Linux ARM and .NET Windows;\n" +
-                                                    "GL 3.0 on native Windows/Linux (not macOS desktop)");
+                                                    "WebGL 2 on webgl; GL 3.0 on native Windows/Linux (not macOS)");
 
             WriteHead("C++ options", 26);
             WriteRow("-DREFLECTION",                "Enable run-time type reflection");

@@ -25,7 +25,7 @@ target_compile_options(@(project.name:quoteSpace) PRIVATE
     @(preprocessorDefinition:join(' ', '-D')))
 target_link_options(@(project.name:quoteSpace) PRIVATE
     @(port:joinSorted(' ', '--use-port='))
-    -fexceptions -sMAX_WEBGL_VERSION=1 --emrun)
+    -fexceptions @(GLES3:defined:test('-sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2', '-sMAX_WEBGL_VERSION=1')) --emrun)
 set_target_properties(@(project.name:quoteSpace) PROPERTIES
     SUFFIX ".html"
     RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}"

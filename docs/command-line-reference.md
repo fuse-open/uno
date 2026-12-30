@@ -119,8 +119,10 @@ Compiler options
   -U, --undefine=STRING       Remove define, to disable a feature
   -E, --max-errors=NUMBER     Set max error count (0 = disable)
   -W<0..3>                    Set warning level (0 = disable)
+
+Graphics options
   -DGLES3                     Request GLES3 on Android/iOS/Linux ARM and .NET Windows;
-                              GL 3.0 on native Windows/Linux (not macOS desktop)
+                              WebGL 2 on webgl; GL 3.0 on native Windows/Linux (not macOS)
 
 C++ options
   -DREFLECTION                Enable run-time type reflection
