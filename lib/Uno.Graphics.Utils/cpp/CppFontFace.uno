@@ -21,6 +21,7 @@ namespace Uno.Graphics.Utils.Cpp
     extern(CPLUSPLUS) struct FontDataHandle {}
 
     [Require("source.include", "CppFreeType.h")]
+    [Require("source.include", "Uno.Byte.h")]
     [Require("source.include", "cstdlib")]
     [Require("source.include", "cstring")]
     [Require("template", "freetype")]
@@ -73,6 +74,7 @@ namespace Uno.Graphics.Utils.Cpp
             FT_Library library = nullptr;
             if (FT_Init_FreeType(&library))
                 U_THROW_IOE("Error initializing FreeType");
+
             return library;
         @}
 
@@ -81,7 +83,9 @@ namespace Uno.Graphics.Utils.Cpp
             FT_Byte* copy = (FT_Byte*)std::malloc($2 ? $2 : 1);
             if (!copy)
                 U_THROW_IOE("Could not allocate font data");
+
             std::memcpy(copy, (const char*)$0->Ptr() + $1, $2);
+
             return copy;
         @}
 
@@ -90,6 +94,7 @@ namespace Uno.Graphics.Utils.Cpp
             FT_Face face = nullptr;
             if (FT_New_Memory_Face($0, $1, $2, 0, &face))
                 U_THROW_IOE("Error loading font face");
+
             return face;
         @}
 
@@ -97,13 +102,16 @@ namespace Uno.Graphics.Utils.Cpp
         {
             if (_disposed)
                 return;
+
             _disposed = true;
+
             extern(_face, _fontData, _library)
             @{
                 FT_Done_Face($0);
                 std::free($1);
                 FT_Done_FreeType($2);
             @}
+
             _face = extern<FreeTypeFaceHandle> "nullptr";
             _fontData = extern<FontDataHandle> "nullptr";
             _library = extern<FreeTypeLibraryHandle> "nullptr";
@@ -153,6 +161,7 @@ namespace Uno.Graphics.Utils.Cpp
             int height = slot->bitmap.rows;
             uArray* bytes = uArray::New(@{byte[]:typeof}, width * height);
             unsigned char* dst = (unsigned char*)bytes->Ptr();
+
             for (int y = 0; y < height; y++)
             {
                 const unsigned char* src = slot->bitmap.buffer +
@@ -180,8 +189,10 @@ namespace Uno.Graphics.Utils.Cpp
                 $3->X = $3->Y = 0;
                 return false;
             }
+
             $3->X = (float)kerning.x / 64.0f;
             $3->Y = (float)kerning.y / 64.0f;
+
             return true;
         @}
     }

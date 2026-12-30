@@ -1,0 +1,11 @@
+{
+  "outputType": "test",
+  "references": [
+    "Uno.Graphics.Utils",
+    "Uno.Testing"
+  ],
+  "includes": [
+    "BitmapTests.uno:source",
+    "TestData/rgb.png:file"
+  ]
+}

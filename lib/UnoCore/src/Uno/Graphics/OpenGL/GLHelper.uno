@@ -92,6 +92,10 @@ namespace Uno.Graphics.OpenGL
                 GL.TexImage2D(target, mip, GLPixelFormat.Rgb, w, h, 0, GLPixelFormat.Rgb, GLPixelType.UnsignedShort565, data);
                 break;
 
+            case Format.RGB888:
+                GL.TexImage2D(target, mip, GLPixelFormat.Rgb, w, h, 0, GLPixelFormat.Rgb, GLPixelType.UnsignedByte, data);
+                break;
+
             default:
                 throw new GLException("Unsupported texture format");
             }

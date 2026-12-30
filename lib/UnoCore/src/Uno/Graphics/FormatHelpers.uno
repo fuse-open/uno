@@ -14,6 +14,7 @@ namespace Uno.Graphics
                 case Format.RGBA4444: return 2;
                 case Format.RGBA5551: return 2;
                 case Format.RGB565: return 2;
+                case Format.RGB888: return 3;
             }
 
             throw new FormatException("Invalid format <" + format + ">");
