@@ -23,6 +23,7 @@ namespace Uno.CLI.Building
             WriteRow("-b, --build",                 "Execute native build command");
             WriteRow("-d, --debug",                 "Open IDE for debugging");
             WriteRow("-r, --run",                   "Start the program");
+            WriteRow("-i, --device=NAME",           "Run on a device, simulator, or browser");
             WriteRow("-v, -vv, ...",                "Increment verbosity level");
 
             WriteHead("Additional options", 26);
@@ -34,6 +35,7 @@ namespace Uno.CLI.Building
         public override void Execute(IEnumerable<string> args)
         {
             string targetName = null;
+            string device = null;
             string outputDir = null;
             var configuration = BuildConfiguration.Debug;
             var nativeArgs = new List<string>();
@@ -47,6 +49,7 @@ namespace Uno.CLI.Building
                     { "o=|out-dir|output-dir=", value => outputDir = value },
                     { "n=|native-args=",        nativeArgs.Add },
                     { "a=|run-args=",           runArgs.Add },
+                    { "i=|device=",             value => device = value },
                     { "b|build",                value => build = true },
                     { "d|debug",                value => runArgs.Add("debug") },
                     { "r|run",                  value => run = true },
@@ -78,7 +81,7 @@ namespace Uno.CLI.Building
 
             if (run || runArgs.Count > 0)
                 if (!target.CanRun(file) ||
-                    !target.Run(Shell, file, string.Join(" ", runArgs)).Result)
+                    !target.Run(Shell, file, target.WithDevice(string.Join(" ", runArgs), device)).Result)
                     ExitCode = 1;
         }
     }

@@ -29,7 +29,9 @@ namespace Uno.CLI.Android
             WriteRow("-p, --package=NAME",   "Java package name");
             WriteRow("-s, --sym-dir=PATH",   "Symbol directory, for stack traces", true);
             WriteRow("-e, --emulator",       "Consider emulator(s) only");
+            WriteRow("-d, --device=NAME",    "Select adb serial or running emulator name");
             WriteRow("-i, --install",        "Install only, then exit");
+            WriteRow("-u, --uninstall",      "Uninstall only, then exit");
             WriteRow("-C, --no-clear",       "Don't clear logcat logs before launch");
             WriteRow("-L, --no-log",         "Don't run logcat, just launch");
         }
@@ -38,8 +40,10 @@ namespace Uno.CLI.Android
         {
             string activity = null
                 , package = null
-                , symbolDir = null;
+                , symbolDir = null
+                , requestedDevice = null;
             bool installOnly = false
+                , uninstallOnly = false
                 , emulatorsOnly = false
                 , clearLog = true
                 , runLogcat = true;
@@ -48,21 +52,29 @@ namespace Uno.CLI.Android
                     {"p=|package=", value => package = value},
                     {"s=|sym-dir=", value => symbolDir = value},
                     {"e|emulator", value => emulatorsOnly = true},
+                    {"d=|device=", value => requestedDevice = value},
                     {"i|install", value => installOnly = true},
+                    {"u|uninstall", value => uninstallOnly = true},
                     {"C|no-clear", value => clearLog = false},
                     {"L|no-log", value => runLogcat = false},
                 }.Parse(args)
                 .Path();
 
-            if (string.IsNullOrEmpty(activity))
+            if (!uninstallOnly && string.IsNullOrEmpty(activity))
                 throw new ArgumentException("--activity was not given");
+
             if (string.IsNullOrEmpty(package))
                 throw new ArgumentException("--package was not given");
-            if (!File.Exists(filename))
+
+            if (!uninstallOnly && !File.Exists(filename))
                 throw new FileNotFoundException("An APK was not found at " + filename.Quote());
 
             var adb = new AdbRunner(Shell);
             var devices = adb.GetDevices(emulatorsOnly);
+            if (requestedDevice != null)
+                devices = devices.FindAll(d => d.ToString() == requestedDevice ||
+                    d.EmulatorName == requestedDevice);
+
             var deviceOrEmulator = emulatorsOnly
                 ? "emulator"
                 : "device";
@@ -70,14 +82,32 @@ namespace Uno.CLI.Android
             for (int i = Timeout; devices.Count == 0; i--)
             {
                 if (i == 0)
-                    throw emulatorsOnly
-                        ? new NotSupportedException("No Android emulator running.")
-                        : new NotSupportedException("No Android device connected. Please make sure you have developer mode enabled, and any required drivers installed.");
+                    throw new NotSupportedException(requestedDevice != null
+                        ? "Android device or emulator '" + requestedDevice + "' was not found."
+                        : emulatorsOnly
+                            ? "No Android emulator running."
+                            : "No Android device connected. Please make sure you have developer mode enabled, and any required drivers installed.");
 
                 Log.Message("Waiting for " + deviceOrEmulator + " (" + i + "..)");
                 Thread.Sleep(1000);
 
                 devices = adb.GetDevices(emulatorsOnly);
+
+                if (requestedDevice != null)
+                    devices = devices.FindAll(d => d.ToString() == requestedDevice ||
+                        d.EmulatorName == requestedDevice);
+            }
+
+            if (requestedDevice != null && devices.Count > 1)
+                throw new ArgumentException("Multiple Android emulators match '" +
+                    requestedDevice + "'; use an adb serial instead.");
+
+            if (uninstallOnly)
+            {
+                foreach (var dev in devices)
+                    dev.Uninstall(package);
+
+                return;
             }
 
             Log.Message("Installing APK on " + devices.Count + " " + deviceOrEmulator.Plural(devices));

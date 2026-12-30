@@ -40,6 +40,7 @@ namespace Uno.TestRunner
                 var options = new BuildOptions
                 {
                     Test = true,
+                    Configuration = _options.Configuration,
                     Force = true,
                     TestFilter = _options.Filter,
                     OutputDirectory = outputDirectory,
@@ -47,6 +48,8 @@ namespace Uno.TestRunner
                     UpdateLibrary = _options.UpdateLibrary,
                     Clean = _options.Clean
                 };
+
+                options.RunArguments = target.WithDevice(null, _options.Device);
 
                 options.Defines.AddRange(_options.Defines);
                 options.Undefines.AddRange(_options.Undefines);
@@ -98,7 +101,8 @@ namespace Uno.TestRunner
                     {
                         // Wait a little more for app to quit, after that we don't care
                         runTask.Wait(500);
-                        Task.Run(() => target.Run(Shell.Default, result.File, "uninstall", cts.Token)).Wait();
+                        Task.Run(() => target.Run(Shell.Default, result.File,
+                            target.WithDevice("uninstall", _options.Device), cts.Token)).Wait();
                     }
 
                     if (!runFinished)

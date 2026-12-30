@@ -27,6 +27,7 @@ namespace Uno.CLI.Building
             WriteRow("-t, --target=STRING",         "Build target (see: Available build targets)");
             WriteRow("-d, --debug",                 "Open IDE for debugging after successful build");
             WriteRow("-r, --run",                   "Start the program after successful build");
+            WriteRow("-i, --device=NAME",           "Run on a device, simulator, or browser");
             WriteRow("-z, --clean",                 "Clean the output directory before building");
             WriteRow("-v, -vv, -vvv",               "Increment verbosity level");
 
@@ -39,7 +40,7 @@ namespace Uno.CLI.Building
             WriteRow("-b, --build-only",            "Build only; don't run or open debugger");
             WriteRow("-g, --gen-only",              "Generate only; don't compile generated code");
             WriteRow("-f, --force",                 "Build even if output is up-to-date");
-            WriteRow("-l, --libs",                  "Rebuild library sources if necessary");
+            WriteRow("-l, --build-libs",            "Rebuild library sources if necessary");
             WriteRow("-p, --print-internals",       "Print a list of build system properties");
             WriteRow("-N, --no-native",             "Disable native build step (faster)");
             WriteRow("-P, --no-parallel",           "Disable multi-threading (slower)");
@@ -90,6 +91,7 @@ namespace Uno.CLI.Building
                 log = Log;
 
             string targetName = null;
+            string device = null;
             var options = new BuildOptions();
             var nativeArgs = new List<string>();
             var runArgs = new List<string>();
@@ -105,6 +107,7 @@ namespace Uno.CLI.Building
                     { "m=|main=|main-class=",   value => options.MainClass = value },
                     { "n=|native-args=",        nativeArgs.Add },
                     { "a=|run-args=",           runArgs.Add },
+                    { "i=|device=",             value => device = value },
                     { "P|no-parallel",          value => options.Parallel = false },
                     { "N|q|no-native",          value => options.NativeBuild = false },
                     { "S|e|no-strip",           value => options.Strip = false },
@@ -119,7 +122,7 @@ namespace Uno.CLI.Building
                     { "r|run",                  value => run = true },
                     { "b|build-only",           value => buildOnly = true },
                     { "g|gen-only",             value => genOnly = true },
-                    { "l|libs",                 value => options.UpdateLibrary = true },
+                    { "l|build-libs|libs",      value => options.UpdateLibrary = true },
                     { "f|force",                value => options.Force = true },
                     { "cd=",                    value => Directory.SetCurrentDirectory(value.ParseString("cd")) },
                     { "v",                      value => log.Level++ },
@@ -128,8 +131,9 @@ namespace Uno.CLI.Building
 
             var target = BuildTargets.Get(targetName, input);
             var project = input.Path(".").GetProjectFile();
+
             options.NativeArguments = string.Join(" ", nativeArgs);
-            options.RunArguments = string.Join(" ", runArgs);
+            options.RunArguments = target.WithDevice(string.Join(" ", runArgs), device);
 
             if (runArgs.Count > 0 && runArgs[0] == "debug")
             {
