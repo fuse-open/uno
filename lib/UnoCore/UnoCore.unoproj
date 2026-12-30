@@ -5,6 +5,7 @@
   "outputType": "library",
   "internalsVisibleTo": [
     "Fuse.Nodes",
+    "Uno.Graphics.Hosting",
     "UnoCore.Test"
   ],
   "includes": [
