@@ -6,6 +6,20 @@ namespace UnoTest.General
     public class Operators
     {
         [Test]
+        public void CharNumericPromotion()
+        {
+            var digits = "70";
+            int first = digits[0];
+
+            Assert.AreEqual(55, first);
+            Assert.AreEqual(7, digits[0] - digits[1]);
+            Assert.AreEqual(7, digits[0] - (byte)digits[1]);
+            Assert.AreEqual(103, digits[0] + digits[1]);
+            Assert.AreEqual(48, digits[0] & digits[1]);
+            Assert.AreEqual(-55, -digits[0]);
+        }
+
+        [Test]
         public void Cast()
         {
             // NOTE: this test uses {int,long}.Parse() to avoid constant-folding. Please do not try to be clever ;)

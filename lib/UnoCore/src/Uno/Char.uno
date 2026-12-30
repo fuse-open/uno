@@ -46,6 +46,8 @@ namespace Uno
         public static intrinsic bool operator == (char left, char right);
         public static intrinsic bool operator != (char left, char right);
 
+        public static intrinsic implicit operator int(char v);
+
         public static intrinsic explicit operator char(sbyte v);
         public static intrinsic explicit operator char(byte v);
         public static intrinsic explicit operator char(short v);

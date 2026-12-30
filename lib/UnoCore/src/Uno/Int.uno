@@ -138,7 +138,6 @@ namespace Uno
         public static intrinsic implicit operator int(byte v);
         public static intrinsic implicit operator int(short v);
         public static intrinsic implicit operator int(ushort v);
-        public static intrinsic implicit operator int(char v);
         public static intrinsic explicit operator int(uint v);
         public static intrinsic explicit operator int(long v);
         public static intrinsic explicit operator int(ulong v);
