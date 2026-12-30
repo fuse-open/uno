@@ -8,4 +8,5 @@
     <processFile name="build.sh" isExecutable="true" />
     <processFile name="run.sh" isExecutable="true" />
     <processFile name="CMakeLists.txt" />
+    <processFile name="shell.html" />
 </extensions>

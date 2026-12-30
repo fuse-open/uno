@@ -20,11 +20,5 @@ namespace Uno.Build.Targets
         {
             env.Define("WEBGL");
         }
-
-        public override void Configure(ICompiler compiler)
-        {
-            if (compiler.Environment.IsDefined("GLES3"))
-                compiler.Log.Warning("GLES3 is not implemented for WebGL; this target uses WebGL 1.");
-        }
     }
 }
