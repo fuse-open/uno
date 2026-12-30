@@ -1,0 +1,10 @@
+{
+  "outputType": "test",
+  "references": [
+    "Uno.Testing"
+  ],
+  "includes": [
+    "FuseJSTest.uno:source",
+    "Script.ts:fusejs"
+  ]
+}

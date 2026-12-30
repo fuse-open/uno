@@ -6,11 +6,19 @@
   "types": "index.d.ts",
   "dependencies": {
     "@fuse-open/opentk": "^3.2.0",
-    "@fuse-open/transpiler": "^1.18.0",
     "dotnet-run": "^3.0.0",
     "xcode-devteams": "^1.1.0"
   },
+  "peerDependencies": {
+    "@fuse-open/transpiler": "*"
+  },
+  "peerDependenciesMeta": {
+    "@fuse-open/transpiler": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@fuse-open/transpiler": "^1.19.0",
     "concurrently": "^8.2.1",
     "filecompare": "^1.0.4",
     "xbash": "^1.6.0"
