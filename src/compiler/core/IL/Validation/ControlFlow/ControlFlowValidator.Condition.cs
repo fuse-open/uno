@@ -9,7 +9,7 @@ namespace Uno.Compiler.Core.IL.Validation.ControlFlow
         {
             var cond = new Condition(trueBlock, falseBlock);
 
-            CompileExpression(condition);
+            CompileExpression(condition, cond);
 
             if (cond.TrueBlock == null)
                 cond.TrueBlock = NewBlock(condition.Source);
