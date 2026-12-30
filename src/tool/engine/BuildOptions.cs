@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Uno.Build.Libraries;
+using Uno.IO;
 
 namespace Uno.Build
 {
@@ -33,19 +34,25 @@ namespace Uno.Build
             hash = 3 * hash + UpdateLibrary.NullableHashCode();
             hash = 3 * hash + Strip.NullableHashCode();
             hash = 2 * hash + Test.GetHashCode();
-            hash = 13 * hash + MainClass.NullableHashCode();
-            hash = 13 * hash + TestFilter.NullableHashCode();
+            hash = 13 * hash + StableHash.Get(MainClass);
+            hash = 13 * hash + StableHash.Get(TestFilter);
 
             foreach (var d in Defines)
-                hash = 13 * hash + d.GetHashCode();
+                hash = 13 * hash + StableHash.Get(d);
+
             hash <<= 1;
 
             foreach (var d in Undefines)
-                hash = 13 * hash + d.GetHashCode();
+                hash = 13 * hash + StableHash.Get(d);
+
             hash <<= 1;
 
-            foreach (var d in Settings)
-                hash = 13 * hash + d.Key.GetHashCode() + d.Value.GetHashCode();
+            var keys = new List<string>(Settings.Keys);
+            keys.Sort(System.StringComparer.Ordinal);
+
+            foreach (var key in keys)
+                hash = 13 * hash + StableHash.Get(key) + StableHash.Get(Settings[key]);
+
             return hash;
         }
     }
