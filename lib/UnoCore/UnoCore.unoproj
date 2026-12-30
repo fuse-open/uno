@@ -515,6 +515,7 @@
     "webgl/build.sh:file",
     "webgl/CMakeLists.txt:file",
     "webgl/run.sh:file",
+    "webgl/shell.html:file",
     "webgl/webgl.uxl:extensions"
   ]
 }

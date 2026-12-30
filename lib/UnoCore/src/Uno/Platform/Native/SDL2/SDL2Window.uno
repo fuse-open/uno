@@ -5,6 +5,7 @@ namespace Uno.Platform.Native.SDL2
     [Require("source.include", "SDL2/SDL.h")]
     [Require("source.include", "uno/Memory.h")]
     [Require("source.include", "stdexcept")]
+    [extern(WEBGL) Require("source.include", "emscripten/html5.h")]
     extern(CPLUSPLUS && SDL2) class SDL2Window : WindowBackend
     {
         long _handle;
@@ -23,11 +24,21 @@ namespace Uno.Platform.Native.SDL2
                 throw std::runtime_error(SDL_GetError());
             uCString value($0);
             Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+            int width = 375, height = 667;
+#ifdef __EMSCRIPTEN__
+            double cssWidth, cssHeight;
+            if (emscripten_get_element_css_size("#canvas", &cssWidth, &cssHeight) == EMSCRIPTEN_RESULT_SUCCESS &&
+                cssWidth >= 1 && cssHeight >= 1)
+            {
+                width = (int)cssWidth;
+                height = (int)cssHeight;
+            }
+#endif
 #ifdef OSX
             flags |= SDL_WINDOW_ALLOW_HIGHDPI;
 #endif
             SDL_Window* window = SDL_CreateWindow(value.Ptr, SDL_WINDOWPOS_UNDEFINED,
-                SDL_WINDOWPOS_UNDEFINED, 375, 667, flags);
+                SDL_WINDOWPOS_UNDEFINED, width, height, flags);
             if (!window)
                 throw std::runtime_error(SDL_GetError());
             return (int64_t)(intptr_t)window;
@@ -177,6 +188,17 @@ namespace Uno.Platform.Native.SDL2
             };
 
             SDL_Window* window = (SDL_Window*)(intptr_t)@{$$._handle};
+#ifdef __EMSCRIPTEN__
+            double cssWidth, cssHeight;
+            if (emscripten_get_element_css_size("#canvas", &cssWidth, &cssHeight) == EMSCRIPTEN_RESULT_SUCCESS &&
+                cssWidth >= 1 && cssHeight >= 1)
+            {
+                int width, height;
+                SDL_GetWindowSize(window, &width, &height);
+                if (width != (int)cssWidth || height != (int)cssHeight)
+                    SDL_SetWindowSize(window, (int)cssWidth, (int)cssHeight);
+            }
+#endif
             SDL_Event event;
             SDL_PumpEvents();
             while (SDL_PollEvent(&event))

@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>@(project.title)</title>
+<style>
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101820; }
+canvas { display: block; width: 100vw; height: 100vh; }
+#errors { display: none; position: fixed; left: 8px; right: 8px; bottom: 8px;
+    max-height: 45vh; overflow: auto; padding: 10px; color: white;
+    background: #601c22; white-space: pre-wrap; font: 13px monospace; }
+</style></head>
+<body>
+<canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+<pre id="errors"></pre>
+<script>
+function showError(message) {
+    var panel = document.getElementById('errors');
+    panel.style.display = 'block';
+    panel.textContent += message + '\n';
+}
+var Module = {
+    canvas: document.getElementById('canvas'),
+    printErr: function(message) {
+        console.error(message);
+        if (/ERROR|FATAL|exception|abort/i.test(message)) showError(message);
+    },
+    onAbort: showError
+};
+window.addEventListener('error', function(event) { showError(event.message); });
+window.addEventListener('unhandledrejection', function(event) { showError(String(event.reason)); });
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>
