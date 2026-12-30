@@ -14,13 +14,7 @@ namespace Uno.Platform
         [Foreign(Language.Java)]
         static float _getDensity()
         @{
-            android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR1) {
-                com.fuse.Activity.getRootActivity().getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
-            } else {
-                com.fuse.Activity.getRootActivity().getWindowManager().getDefaultDisplay().getMetrics(metrics);
-            }
-            return metrics.density;
+            return com.fuse.Activity.getRootActivity().getResources().getDisplayMetrics().density;
         @}
 
         static bool _initialized = false;
