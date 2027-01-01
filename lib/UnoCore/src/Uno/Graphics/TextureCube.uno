@@ -57,6 +57,15 @@ namespace Uno.Graphics
             Format = format;
             MipCount = mipmap ? TextureHelpers.GetMipCount(size) : 1;
 
+            if defined(METAL)
+            {
+                if (MipCount == 1)
+                {
+                    GL.BindTexture(GLTextureTarget.TextureCubeMap, GLTextureHandle);
+                    GL.TexParameter(GLTextureTarget.TextureCubeMap, GLTextureParameterName.MaxLevel, (GLTextureParameterValue)0);
+                }
+            }
+
             for (int i = 0; i < 6; i++)
                 Update((CubeFace)i, (byte[])null);
         }

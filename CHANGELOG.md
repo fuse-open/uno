@@ -46,6 +46,9 @@ Unreleased
   `xcode.privacy.*` UXL elements, and `iOS.PrivacyManifest` replaces the manifest with a custom file
 - Add the project property `iOS.HighFrameRate`, `false` by default. When `true`, the app may draw more than
   60 frames per second on iPhones with a 120 Hz screen
+- Improve rendering with `-DMETAL`: update MetalANGLE to `gles3-0.0.8`, always use OpenGL ES 3, and
+  use less texture memory
+- Strip every framework architecture the app is not built for, which makes apps with MetalANGLE smaller
 
 ### macOS
 - Use the `arm64` app loader on Apple Silicon (#533)

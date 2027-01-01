@@ -123,6 +123,15 @@ namespace Uno.Graphics
             Format = format;
             MipCount = mipmap ? TextureHelpers.GetMipCount(size) : 1;
 
+            if defined(METAL)
+            {
+                if (MipCount == 1)
+                {
+                    GL.BindTexture(GLTextureTarget.Texture2D, GLTextureHandle);
+                    GL.TexParameter(GLTextureTarget.Texture2D, GLTextureParameterName.MaxLevel, (GLTextureParameterValue)0);
+                }
+            }
+
             Update((byte[])null);
         }
 

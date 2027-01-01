@@ -74,6 +74,7 @@ namespace OpenGL
         WrapT = 0x2803,
         MagFilter = 0x2800,
         MinFilter = 0x2801,
+        MaxLevel = 0x813D,
         // OpenGL ES 3.0 or desktop OpenGL with texture swizzle support.
         SwizzleR = 0x8E42,
         SwizzleG = 0x8E43,
