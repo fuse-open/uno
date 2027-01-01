@@ -12,6 +12,7 @@
     uRuntime* _uno;
 #if @(METAL:defined)
     MGLContext* _glContext;
+    MGLLayer* _backgroundLayer;
 #else
     EAGLContext* _glContext;
 #endif
@@ -23,6 +24,9 @@
 
 @synthesize window = _window;
 @synthesize glContext = _glContext;
+#if @(METAL:defined)
+@synthesize backgroundLayer = _backgroundLayer;
+#endif
 
 struct NotificationSelector
 {
@@ -82,12 +86,10 @@ static uContext* instance = nil;
     {
         _uno = new uRuntime();
 #if @(METAL:defined)
-#if defined(U_USE_GLES3)
         _glContext = [[MGLContext alloc] initWithAPI:kMGLRenderingAPIOpenGLES3];
-#else
-        _glContext = [[MGLContext alloc] initWithAPI:kMGLRenderingAPIOpenGLES2];
-#endif
-        [MGLContext setCurrentContext:_glContext];
+        _backgroundLayer = [[MGLLayer alloc] init];
+        _backgroundLayer.frame = CGRectMake(0, 0, 1, 1);
+        [MGLContext setCurrentContext:_glContext forLayer:_backgroundLayer];
 #else
 #if defined(U_USE_GLES3)
         _glContext = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES3];

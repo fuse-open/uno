@@ -27,6 +27,7 @@
 @property (readonly) UIWindow* window;
 #if @(METAL:defined)
 @property (readonly) MGLContext *glContext;
+@property (readonly) MGLLayer *backgroundLayer;
 #else
 @property (readonly) EAGLContext *glContext;
 #endif
