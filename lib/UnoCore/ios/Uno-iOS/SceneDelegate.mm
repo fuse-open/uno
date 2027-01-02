@@ -31,7 +31,11 @@
     {
         if (@available(iOS 13.0, *))
         {
+            // The root view controller comes after the scene. One from before the scene
+            // keeps the safe area of the first orientation when the screen is turned.
+            window.rootViewController = nil;
             window.windowScene = (UIWindowScene*)scene;
+            window.rootViewController = (UIViewController*)[UIApplication sharedApplication].delegate;
             [window makeKeyAndVisible];
         }
     }

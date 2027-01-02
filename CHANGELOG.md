@@ -37,6 +37,7 @@ Unreleased
 - Enable `arm64` simulator builds (#536, #547)
 - Make iOS 15 the default deployment target (#547)
 - Adopt the `UIScene` life cycle for Xcode 27 (#531)
+- Keep the safe area right when the screen is turned
 - Resolve source and header path casing in generated Xcode projects (#530)
 - Keep App Transport Security enabled by default. Apps that use `Uno.Net.Http` no longer get
   `NSAllowsArbitraryLoads` added to `Info.plist`, so iOS blocks `http://` requests unless the
